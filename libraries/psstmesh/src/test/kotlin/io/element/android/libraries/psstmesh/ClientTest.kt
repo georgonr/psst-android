@@ -93,7 +93,9 @@ class ClientTest {
     private val me = 0xBD46_0DF0L
     private val other = 0xEA25_1718L
 
-    private fun TestScope.ready(node: Long = me, others: List<Long> = listOf(other), store: LabStateStore? = null, identity: LabIdentity = LabIdentity.generate()) =
+    private fun TestScope.ready(node: Long = me, others: List<Long> = listOf(
+        other
+    ), store: LabStateStore? = null, identity: LabIdentity = LabIdentity.generate()) =
         readyClient(backgroundScope, { testScheduler.currentTime }, node, others, store, identity)
 
     @Test

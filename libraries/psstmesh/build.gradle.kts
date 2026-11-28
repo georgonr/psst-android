@@ -54,11 +54,9 @@ dependencies {
     "serialToolImplementation"(libs.serialization.json)
 }
 
-/**
- * Real-device test with a Meshtastic radio on a serial port (macOS / Linux), same communication layer as the app.
- * Opt-in only: ./gradlew :libraries:psstmesh:serialDeviceTest -Pport=/dev/cu.usbserial-0001 -Pto='!ea251718' \
- *   -Preport=/path/report.md -Pframes=/path/frames.json
- */
+// Real-device test with a Meshtastic radio on a serial port (macOS / Linux), same communication layer as the app.
+// Opt-in only: ./gradlew :libraries:psstmesh:serialDeviceTest -Pport=/dev/cu.usbserial-0001 -Pto='!ea251718' \
+//   -Preport=/path/report.md -Pframes=/path/frames.json [-PmeshState=/path/state-dir]
 tasks.register<JavaExec>("serialDeviceTest") {
     group = "verification"
     description = "psst LoRa: real-device test over a serial port (opt-in, needs a Meshtastic radio)"

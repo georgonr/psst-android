@@ -169,7 +169,10 @@ private class DeviceTest(private val opts: Map<String, String>) {
                 val counter = client.peer(target)!!.sendCounter
                 out("sent psst E2E $label: counter $counter, ${text.toByteArray().size} B → ${m.chunks} frame(s)")
                 val r = waitFinal(m.id, 300)
-                check(r?.state == DeliveryState.Delivered, "psst E2E $label (${m.chunks} frame(s)) to ${MeshNode.userId(target)}, all frames ACKed: ${describe(r)}")
+                check(
+                    r?.state == DeliveryState.Delivered,
+                    "psst E2E $label (${m.chunks} frame(s)) to ${MeshNode.userId(target)}, all frames ACKed: ${describe(r)}"
+                )
                 val frames = m.packetIds.mapNotNull { recorder.sentFrames[it] }
                 check(frames.size == m.chunks, "$label: all ${m.chunks} frames handed to the radio (${frames.size})")
                 frameLog += buildJsonObject {
@@ -185,7 +188,10 @@ private class DeviceTest(private val opts: Map<String, String>) {
                 val inbox = LabInbox()
                 var res: LabInbox.Result? = null
                 for (f in frames.reversed()) res = inbox.receive(f, myCard, idB, target)
-                check(res == LabInbox.Result.Message(text, counter, frames.size), "peer side (identity b) reassembles + decrypts the $label message from the on-air frames")
+                check(
+                    res == LabInbox.Result.Message(text, counter, frames.size),
+                    "peer side (identity b) reassembles + decrypts the $label message from the on-air frames"
+                )
             }.onFailure { check(false, "psst E2E $label: $it") }
         }
 
@@ -208,7 +214,11 @@ private class DeviceTest(private val opts: Map<String, String>) {
 
     private fun printInfo() {
         val myNode = client.myNode
-        out("my node: ${client.myNodeNum?.let(MeshNode::userId)} ${myNode?.longName.orEmpty()} (${myNode?.hwModel.orEmpty()}), firmware ${client.firmwareVersion}")
+        out(
+            "my node: ${client.myNodeNum?.let(
+                MeshNode::userId
+            )} ${myNode?.longName.orEmpty()} (${myNode?.hwModel.orEmpty()}), firmware ${client.firmwareVersion}"
+        )
         out("region: ${client.region}, preset ${client.modemPreset}")
         for (ch in client.channels.values.sortedBy { it.index }) {
             val kind = when (ch.security) {
@@ -222,7 +232,11 @@ private class DeviceTest(private val opts: Map<String, String>) {
         out("nodes (${nodes.size} besides mine):")
         for (n in nodes) {
             out(
-                "  ${n.userId} ${n.longName.ifEmpty { "?" }} [${n.shortName}] ${n.hwModel} last heard ${n.lastHeard?.let { Instant.ofEpochMilli(it) } ?: "—"} " +
+                "  ${n.userId} ${n.longName.ifEmpty { "?" }} [${n.shortName}] ${n.hwModel} last heard ${n.lastHeard?.let {
+                    Instant.ofEpochMilli(
+                    it
+                )
+                } ?: "—"} " +
                     "snr ${n.snr ?: "—"} hops ${n.hopsAway ?: "—"} pki ${if (n.hasPkiKey) "yes" else "no"}${n.batteryLevel?.let { " battery $it%" }.orEmpty()}"
             )
         }
@@ -252,4 +266,3 @@ fun main(args: Array<String>) {
     val code = DeviceTest(opts).run()
     exitProcess(code)
 }
-
