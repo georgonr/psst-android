@@ -1,0 +1,36 @@
+# PSST (D111): allowlist of tools/psst/check-no-matrix-to.sh
+# Format: <path glob> | <line regex or *> | <reason>
+# Everything not listed here must not contain matrix.to: psst creates and shows https://psst.pro/… links only.
+
+## The gate itself
+tools/psst/check-no-matrix-to.sh | * | the gate script: the pattern it searches for and its documentation
+tools/psst/matrix-to-allowlist.txt | * | this allowlist
+
+## Upstream documents, licences and developer tools (not part of the app)
+CHANGES.md | * | upstream Element X changelog (history)
+README.md | * | upstream README: links to the upstream Element X community room
+CONTRIBUTING.md | * | upstream contribution guide: badge of the upstream Element X room
+tools/adb/deeplink_matrixto.sh | * | upstream developer script that fires an old matrix.to deep link at a device (tests opening old links)
+
+## Parsers / converters that must keep accepting old links
+appconfig/src/main/kotlin/io/element/android/appconfig/MatrixConfiguration.kt | MATRIX_TO_PERMALINK_BASE_URL | base of old Matrix-standard links, only used to RECOGNISE incoming links (DefaultMatrixToConverter, CommandParser)
+libraries/matrix/api/src/main/kotlin/io/element/android/libraries/matrix/api/permalink/MatrixToConverter.kt | * | interface of the converter of incoming links (documentation)
+libraries/matrix/api/src/main/kotlin/io/element/android/libraries/matrix/api/permalink/PermalinkParser.kt | * | parser of incoming links, documents the accepted old formats
+libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/permalink/DefaultMatrixToConverter.kt | * | converts incoming old links (app.psst.pro/#/room/…, element://) to the internal form the SDK parser takes
+libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/permalink/DefaultPermalinkParser.kt | ^ *(\*|//) | comments of the parser of incoming links (old formats it still accepts)
+app/src/main/AndroidManifest.xml | links from matrix.to website | comment of the element:// intent filter, which keeps old matrix.to links opening in psst (the matrix.to page hands over via element://)
+
+## Rust SDK output converted to psst.pro before it reaches the UI
+libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/permalink/SdkPermalinkConverter.kt | ^ *(\*|/\*\*|//) | documentation of the converter of the SDK room / event permalinks (SDK only exposes Matrix-standard links) to psst.pro
+libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/room/RustBaseRoom.kt | sdkPermalinkToPsst\(innerRoom\.matrixTo(Event)?Permalink\( | SDK room / event permalink (canonical alias or room id + via servers), immediately converted to psst.pro
+
+## Mention exception of the spec: href of mentions inserted by the rich-text (wysiwyg) composer
+libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/permalink/DefaultPermalinkBuilder.kt | matrixTo(User|RoomAlias)Permalink | richTextMentionLink*: the Rust wysiwyg composer only recognises Matrix-standard (matrix.to / matrix: / #/user/) hrefs as mentions; a psst.pro href makes the pill a plain link and drops m.mentions. Only the invisible href in formatted_body, never shown or shared
+
+## Tests (fixtures for parsing old links, fakes)
+*/src/test/* | * | unit tests: old-link parsing fixtures and fake permalink builders
+
+## Built APK (tools/psst/check-no-matrix-to.sh <apk>)
+apk:classes*.dex | ^https://matrix\.to/#/$ | MatrixConfiguration.MATRIX_TO_PERMALINK_BASE_URL inlined into the parsers of incoming old links (DefaultMatrixToConverter, CommandParser)
+apk:lib/*/libmatrix_sdk_ffi.so | * | Rust SDK native library: its matrix.to parser (parseMatrixEntityFrom, used to accept old links) and the helpers whose output is converted to psst.pro
+apk:lib/*/libuniffi_wysiwyg_composer.so | * | Rust wysiwyg composer native library: recognises Matrix-standard mention links (the mention exception above)
