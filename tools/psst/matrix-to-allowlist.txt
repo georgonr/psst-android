@@ -34,3 +34,7 @@ libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/p
 apk:classes*.dex | ^https://matrix\.to/#/$ | MatrixConfiguration.MATRIX_TO_PERMALINK_BASE_URL inlined into the parsers of incoming old links (DefaultMatrixToConverter, CommandParser)
 apk:lib/*/libmatrix_sdk_ffi.so | * | Rust SDK native library: its matrix.to parser (parseMatrixEntityFrom, used to accept old links) and the helpers whose output is converted to psst.pro
 apk:lib/*/libuniffi_wysiwyg_composer.so | * | Rust wysiwyg composer native library: recognises Matrix-standard mention links (the mention exception above)
+apk:classes*.dex | matrixTo[A-Za-z]*Permalink | uniffi Kotlin bindings of the Rust SDK: names of the SDK helper methods (no URL); their only callers are allowlisted above
+apk:assets/element-call/assets/index-*.js | navigateTo\(e\)\{if\(!e\|\|!e\.startsWith\(`https://matrix\.to/#`\)\)throw Error\(`Invalid matrix\.to URI`\) | embedded upstream Element Call bundle (matrix-widget-api): validates a navigation URI it receives (input), never shown
+apk:assets/element-call/assets/*.js.map | * | source maps of the embedded upstream Element Call bundle (sources of the validator above)
+apk:assets/element-call/assets/matrix_sdk_crypto_wasm_bg-*.wasm | * | embedded Element Call: Rust crypto wasm (ruma identifier parser error strings), not a link
