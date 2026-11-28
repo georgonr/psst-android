@@ -268,20 +268,24 @@ class PsstNotificationsCallsActivity : Activity() {
      * PSST (D87): no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (Google Play allows it only for chat apps that cannot use FCM),
      * so psst cannot ask for the exemption directly. Explain the two taps, then open the app's own system page
      * (App info), where Battery / App battery usage → Unrestricted lives on Pixel, Samsung and most other phones.
+     * PSST (D99): labels checked on the Android 14 and 15 emulators (EN + SK): 14 = App battery usage (Spotreba batérie
+     * aplikáciou) → Unrestricted (Bez obmedzení); 15 adds Allow background usage (Povoliť používanie na pozadí) in between.
      */
     private fun showBatteryHelp(): Boolean {
         AlertDialog.Builder(this)
             .setTitle(t("Bez obmedzenia batérie", "No battery restriction"))
             .setMessage(
                 t(
-                    "Otvorí sa stránka „Informácie o aplikácii“ pre psst.\n\n" +
-                        "1. Ťuknite na Batéria (alebo Využitie batérie aplikáciou).\n" +
-                        "2. Zvoľte Bez obmedzení.\n" +
-                        "3. Vráťte sa späť do psst.",
+                    "Otvorí sa stránka „O aplikácii“ pre psst.\n\n" +
+                        "1. Ťuknite na Spotreba batérie aplikáciou (na niektorých telefónoch Batéria).\n" +
+                        "2. Ak tam je Povoliť používanie na pozadí, ťuknite naň a nechajte ho zapnuté.\n" +
+                        "3. Zvoľte Bez obmedzení.\n" +
+                        "4. Vráťte sa späť do psst.",
                     "The App info page for psst opens.\n\n" +
-                        "1. Tap Battery (or App battery usage).\n" +
-                        "2. Choose Unrestricted.\n" +
-                        "3. Come back to psst.",
+                        "1. Tap App battery usage (on some phones: Battery).\n" +
+                        "2. If you see Allow background usage, tap it and keep it on.\n" +
+                        "3. Choose Unrestricted.\n" +
+                        "4. Come back to psst.",
                 )
             )
             .setPositiveButton(t("Otvoriť nastavenia", "Open settings"), null)
