@@ -12,6 +12,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
 import android.os.IBinder
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import dev.zacsweers.metro.Inject
 import io.element.android.features.location.impl.common.userlocation.createLocationProvider
@@ -21,6 +22,8 @@ import io.element.android.libraries.architecture.bindings
 import io.element.android.libraries.core.coroutine.childScope
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.di.annotations.AppCoroutineScope
+import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.preferences.api.store.AppPreferencesStore
 import io.element.android.libraries.push.api.notifications.ForegroundServiceType
 import io.element.android.libraries.push.api.notifications.NotificationIdProvider
@@ -75,10 +78,11 @@ class LiveLocationSharingService : Service() {
                 // id =
                 notificationId,
                 // notification =
-                notificationCreator.createNotification(),
+                notificationCreator.createNotification(coordinator.currentShare()),
                 // foregroundServiceType =
                 FOREGROUND_SERVICE_TYPE_LOCATION,
             )
+            notifiedShare = coordinator.currentShare()
             startLocationUpdatesListener()
         }.onFailure {
             Timber.e(it, "Failed to start live location sharing service")
@@ -111,6 +115,7 @@ class LiveLocationSharingService : Service() {
                             accuracy = locationEvent.measurement.horizontalAccuracy?.inMeters?.toFloat(),
                         )
                         coordinator.dispatch(location)
+                        updateNotificationTarget()
                     }
                     is LocationEvent.Unavailable -> {
                         when (locationEvent.reason) {
@@ -128,6 +133,20 @@ class LiveLocationSharingService : Service() {
                 }
             }
             .launchIn(coroutineScope)
+    }
+
+    // PSST (D97): the notification opens the room of the running share; re-posted when that room changes
+    private var notifiedShare: Pair<SessionId, RoomId>? = null
+
+    @SuppressLint("MissingPermission") // without POST_NOTIFICATIONS the update is simply not shown
+    private fun updateNotificationTarget() {
+        val share = coordinator.currentShare()
+        if (share == notifiedShare) return
+        notifiedShare = share
+        val notificationId = NotificationIdProvider.getForegroundServiceNotificationId(ForegroundServiceType.LIVE_LOCATION)
+        runCatchingExceptions {
+            NotificationManagerCompat.from(this).notify(notificationId, notificationCreator.createNotification(share))
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

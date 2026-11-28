@@ -59,6 +59,9 @@ class DefaultActiveLiveLocationShareManager(
     private val timeouts = ConcurrentHashMap<RoomId, Timeout>()
     private val syncedActiveShareIds = MutableStateFlow<Set<BeaconId>>(emptySet())
     private val localSharingRoomIds = MutableStateFlow<Set<RoomId>>(emptySet())
+
+    // PSST (D97): the live-sharing notification opens this room
+    override fun sharingRoomIds(): Set<RoomId> = localSharingRoomIds.value
     override val sharingRoomIds: StateFlow<Set<RoomId>> = localSharingRoomIds
 
     override suspend fun setup() = withContext(NonCancellable) {

@@ -11,12 +11,30 @@ import com.google.common.truth.Truth.assertThat
 import io.element.android.features.location.api.Location
 import io.element.android.features.location.impl.live.service.LiveLocationReceiver
 import io.element.android.features.location.impl.live.service.LiveLocationSharingCoordinator
+import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.test.A_ROOM_ID
 import io.element.android.libraries.matrix.test.A_SESSION_ID
 import io.element.android.libraries.matrix.test.A_SESSION_ID_2
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class LiveLocationSharingCoordinatorTest {
+    // PSST (D97): the notification of the running share opens its room
+    @Test
+    fun `current share is the session and room of a running share`() = runTest {
+        val coordinator = LiveLocationSharingCoordinator(startService = {}, stopService = {}, nowMillis = { 0L })
+        assertThat(coordinator.currentShare()).isNull()
+        coordinator.register(A_SESSION_ID, liveLocationReceiver())
+        assertThat(coordinator.currentShare()).isNull()
+        var rooms = setOf(A_ROOM_ID)
+        coordinator.register(A_SESSION_ID_2, liveLocationReceiver(rooms = { rooms }))
+        assertThat(coordinator.currentShare()).isEqualTo(A_SESSION_ID_2 to A_ROOM_ID)
+        rooms = emptySet()
+        assertThat(coordinator.currentShare()).isNull()
+        coordinator.unregister(A_SESSION_ID_2)
+        coordinator.unregister(A_SESSION_ID)
+    }
+
     @Test
     fun `first registration starts the service and last unregister stops it`() = runTest {
         var startCount = 0
@@ -115,8 +133,10 @@ class LiveLocationSharingCoordinatorTest {
 }
 
 private fun liveLocationReceiver(
+    rooms: () -> Set<RoomId> = { emptySet() },
     onLocation: suspend (Location) -> Unit = {},
 ) = object : LiveLocationReceiver {
     override suspend fun onLocationUpdate(location: Location) = onLocation(location)
     override suspend fun onUnrecoverableError() = Unit
+    override fun sharingRoomIds(): Set<RoomId> = rooms()
 }

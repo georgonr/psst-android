@@ -16,6 +16,7 @@ import dev.zacsweers.metro.SingleIn
 import io.element.android.features.location.api.Location
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.di.annotations.ApplicationContext
+import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.services.toolbox.api.systemclock.SystemClock
 import timber.log.Timber
@@ -64,6 +65,10 @@ class LiveLocationSharingCoordinator internal constructor(
             dispatch(it)
         }
     }
+
+    /** PSST (D97): session + room of a running share (the first one), for the notification's tap action. */
+    fun currentShare(): Pair<SessionId, RoomId>? =
+        receivers.entries.firstNotNullOfOrNull { (sessionId, receiver) -> receiver.sharingRoomIds().firstOrNull()?.let { sessionId to it } }
 
     fun unregister(sessionId: SessionId) {
         Timber.d("LiveLocationSharingCoordinator unregistering receiver for session $sessionId")

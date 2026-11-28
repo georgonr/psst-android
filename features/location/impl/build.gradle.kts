@@ -45,6 +45,7 @@ dependencies {
     implementation(projects.libraries.dateformatter.api)
     implementation(projects.libraries.preferences.api)
     implementation(projects.libraries.push.api)
+    implementation(projects.libraries.deeplink.api) // PSST (D97): live sharing notification opens the room
     implementation(projects.libraries.sessionStorage.api)
     implementation(libs.androidx.datastore.preferences)
 
