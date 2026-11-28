@@ -116,6 +116,25 @@
                 <data android:path="/" />
             </intent-filter>
             <!--
+              PSST (D111): psst.pro permalinks, the links psst creates (https://psst.pro/u/@alice:psst.pro,
+              https://psst.pro/r/%23room:psst.pro, …). A separate autoVerify filter so that the verification of
+              psst.pro / www.psst.pro is independent of app.psst.pro. Only /u/ and /r/ open in the app, the rest of
+              the site (home page, downloads) stays in the browser.
+              Matching asset file (served by the psst server): https://psst.pro/.well-known/assetlinks.json
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="psst.pro" />
+                <data android:host="www.psst.pro" />
+                <data android:pathPrefix="/u/" />
+                <data android:pathPrefix="/r/" />
+            </intent-filter>
+            <!--
               matrix: links
             -->
             <intent-filter>
