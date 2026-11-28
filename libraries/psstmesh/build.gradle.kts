@@ -66,3 +66,13 @@ tasks.register<JavaExec>("serialDeviceTest") {
     args = props.mapNotNull { name -> project.findProperty(name)?.let { "--$name=$it" } }
     standardInput = System.`in`
 }
+
+// Decode on-air frames another client logged (e.g. `psst-mesh test --log-frames` on iOS/macOS):
+//   ./gradlew :libraries:psstmesh:decodeFrames -Pframes=/path/ios-sent-frames.json
+tasks.register<JavaExec>("decodeFrames") {
+    group = "verification"
+    description = "psst LoRa: decode a frames file logged by another client with the shared test identities"
+    classpath = serialTool.runtimeClasspath
+    mainClass.set("io.element.android.libraries.psstmesh.serial.DecodeFramesKt")
+    args = listOf("frames", "vectors").mapNotNull { name -> project.findProperty(name)?.let { "--$name=$it" } }
+}
