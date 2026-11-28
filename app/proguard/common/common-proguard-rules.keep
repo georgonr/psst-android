@@ -77,3 +77,23 @@
 
 # Rustls Platform Verifier
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
+
+# PSST (D99): rules for obfuscated release builds (names that are looked up at runtime)
+# - matrix-rust-sdk / uniffi / JNA: kept above (no allowobfuscation): JNA maps Structure fields and callbacks by name.
+# - Element Call (embedded WebView + native RTC core): the AARs ship consumer rules (JNA, org.matrix.rtc, libwebrtc,
+#   jni_zero); @JavascriptInterface methods are kept by the default rules.
+# - opusencoder (voice messages): JNI, native code may resolve the Kotlin classes by name.
+-keep class io.element.android.opusencoder.** { *; }
+# - protobuf-javalite (Meshtastic protobufs for psst LoRa, org.meshtastic.proto): the lite runtime reads message
+#   fields by their names (RawMessageInfo), so the generated fields must keep their names.
+#   (keepclassmembers also stops R8 from removing fields the app never reads.)
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }
+# - BouncyCastle (psst LoRa crypto) is called directly, no JCA provider lookup; only warnings to silence.
+-dontwarn org.bouncycastle.**
+# - kotlinx.serialization (psst LoRa state file, room settings): generated serializers, companion lookup kept above;
+#   the library ships the rest of its rules. Serial names come from @SerialName / the source names compiled into the
+#   generated descriptors, so obfuscation does not change the stored JSON.
+# - Appyx / Parcelize nav targets and other Parcelables restored from saved state.
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}

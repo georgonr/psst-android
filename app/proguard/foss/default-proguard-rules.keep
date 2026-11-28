@@ -1,5 +1,7 @@
-# Don't obfuscate anything for non-enterprise builds
--dontobfuscate
+# PSST (D99): obfuscation is ON for psst release builds (upstream FOSS builds used -dontobfuscate). Everything looked up
+# by name at runtime is kept in ../common/common-proguard-rules.keep and by the consumer rules of the libraries.
+# The R8 mapping file (app/build/outputs/mapping/<variant>/mapping.txt) is needed to read stack traces; the AAB carries
+# it for Google Play (BUNDLE-METADATA).
 
 # Strip PostHog's Firebase push token integration. We don't use it and it breaks F-Droid.
 # Removing the contents of this method will mark the Firebase-related classes as unused,

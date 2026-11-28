@@ -130,6 +130,11 @@ android {
             // PSST: release artifacts are built UNSIGNED; they are signed locally with the psst release key
             // (scripts/android/sign-release.sh in georgonr/psst). The key never leaves the release machine.
             signingConfig = null
+            // PSST (D99): native debug symbols of the .so libraries go into the AAB (Play Console symbolicates native
+            // crashes / ANRs with them).
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
 
             optimization {
                 enable = true
