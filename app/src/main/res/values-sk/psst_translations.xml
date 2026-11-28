@@ -5,8 +5,9 @@
   ~ merge time, so a Localazy sync of the libraries does not bring English back (same mechanism as psst_overrides.xml,
   ~ D94). Left out on purpose: screens psst cannot reach (change of account provider, Element Classic migration,
   ~ GitHub issue field of the disabled bug report) and the test-only language identifier.
+  ~ The default (English) texts are in the library modules, hence tools:ignore="ExtraTranslation,MissingDefaultResource" for the app's lint.
   -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ExtraTranslation,MissingDefaultResource">
     <!-- room header / room details: shared history -->
     <string name="common_shared_history">Noví členovia vidia históriu</string>
     <string name="common_world_readable_history">Históriu môže vidieť ktokoľvek</string>
