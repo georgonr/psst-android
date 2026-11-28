@@ -30,26 +30,26 @@ import java.util.Date
 @Composable
 fun PsstLoRaLinkSection(state: PsstLoRaLinkState?, modifier: Modifier = Modifier) {
     state ?: return
-    PreferenceCategory(modifier = modifier, title = stringResource(R.string.psst_lora_link_section)) {
+    PreferenceCategory(modifier = modifier, title = stringResource(R.string.psst_lora_dm_link_section)) {
         ListItem(
             leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Key())),
             trailingContent = if (state.isSending) ListItemContent.Custom { CircularProgressIndicator(modifier = Modifier.size(20.dp)) } else null,
             enabled = !state.isSending,
             onClick = { state.eventSink(PsstLoRaLinkEvent.SendCard) },
-        ) { Text(stringResource(R.string.psst_lora_link_action)) }
+        ) { Text(stringResource(R.string.psst_lora_dm_link_action)) }
         val status = state.status
         val parts = buildList {
-            add(stringResource(R.string.psst_lora_link_footer))
+            add(stringResource(R.string.psst_lora_dm_link_footer))
             val linkedNode = status.linkedNode
             add(
                 if (linkedNode != null) {
-                    stringResource(R.string.psst_lora_link_status_linked, linkedNode, status.fingerprint.orEmpty())
+                    stringResource(R.string.psst_lora_dm_link_status_linked, linkedNode, status.fingerprint.orEmpty())
                 } else {
-                    stringResource(R.string.psst_lora_link_status_not_yet)
+                    stringResource(R.string.psst_lora_dm_link_status_not_yet)
                 }
             )
             status.cardSentAtMs?.let {
-                add(stringResource(R.string.psst_lora_link_status_sent, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))))
+                add(stringResource(R.string.psst_lora_dm_link_status_sent, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it))))
             }
         }
         Text(
@@ -61,13 +61,13 @@ fun PsstLoRaLinkSection(state: PsstLoRaLinkState?, modifier: Modifier = Modifier
     }
     state.result?.let { result ->
         ErrorDialog(
-            title = stringResource(R.string.psst_lora_link_section),
+            title = stringResource(R.string.psst_lora_dm_link_section),
             content = stringResource(
                 when (result) {
-                    PsstLoRaLinkResult.Sent -> R.string.psst_lora_link_result_sent
-                    PsstLoRaLinkResult.Failed -> R.string.psst_lora_link_result_failed
-                    PsstLoRaLinkResult.NoRadio -> R.string.psst_lora_link_result_no_radio
-                    PsstLoRaLinkResult.NotEncrypted -> R.string.psst_lora_link_result_not_encrypted
+                    PsstLoRaLinkResult.Sent -> R.string.psst_lora_dm_link_result_sent
+                    PsstLoRaLinkResult.Failed -> R.string.psst_lora_dm_link_result_failed
+                    PsstLoRaLinkResult.NoRadio -> R.string.psst_lora_dm_link_result_no_radio
+                    PsstLoRaLinkResult.NotEncrypted -> R.string.psst_lora_dm_link_result_not_encrypted
                 }
             ),
             onSubmit = { state.eventSink(PsstLoRaLinkEvent.DismissResult) },
