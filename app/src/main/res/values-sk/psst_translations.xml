@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ PSST (D99): Slovak for upstream strings that Localazy has no Slovak translation for, so a phone in Slovak showed
+  ~ them in English (e.g. "New members see history" in the room header). App-module resources win over library ones at
+  ~ merge time, so a Localazy sync of the libraries does not bring English back (same mechanism as psst_overrides.xml,
+  ~ D94). Left out on purpose: screens psst cannot reach (change of account provider, Element Classic migration,
+  ~ GitHub issue field of the disabled bug report) and the test-only language identifier.
+  -->
+<resources>
+    <!-- room header / room details: shared history -->
+    <string name="common_shared_history">Noví členovia vidia históriu</string>
+    <string name="common_world_readable_history">Históriu môže vidieť ktokoľvek</string>
+    <string name="crypto_history_sharing_room_info_shared_badge_content">Noví členovia vidia históriu</string>
+    <string name="crypto_history_sharing_room_info_hidden_badge_content">Noví členovia nevidia históriu</string>
+    <string name="crypto_history_sharing_room_info_world_readable_badge_content">Históriu môže vidieť ktokoľvek</string>
+
+    <!-- room details -->
+    <string name="screen_room_details_audio_push_to_talk">Stlač a hovor</string>
+    <string name="screen_room_details_audio_title">Zvuk miestnosti</string>
+    <string name="screen_room_details_audio_video_calls">Videohovory</string>
+    <string name="screen_room_notification_settings_mode_mute">Stlmiť</string>
+
+    <!-- create room -->
+    <string name="screen_create_room_private_option_title">Súkromná</string>
+    <string name="screen_create_room_public_option_title">Verejná</string>
+    <string name="screen_create_room_room_access_section_private_option_title">Súkromná</string>
+    <string name="screen_create_room_room_access_section_public_option_title">Verejná</string>
+    <string name="screen_create_room_space_selection_no_space_option">Nepridávať do priestoru</string>
+
+    <!-- sign out / identity -->
+    <string name="screen_identity_confirmation_sign_out">Odhlásiť sa</string>
+    <string name="screen_signout_other_verified_device_dialog_content">Uistite sa, že máte vždy prístup k inému overenému zariadeniu alebo ku kľúču na obnovenie, aby ste neprišli o históriu šifrovaných rozhovorov.</string>
+    <string name="screen_signout_other_verified_device_dialog_title">Naozaj chcete odstrániť toto zariadenie?</string>
+    <string name="screen_signout_save_recovery_key_action_check">Skontrolovať kľúč na obnovenie</string>
+    <string name="screen_signout_save_recovery_key_action_continue">Pokračovať v odstránení zariadenia</string>
+    <string name="screen_signout_save_recovery_key_action_generate">Vytvoriť nový kľúč na obnovenie</string>
+    <string name="screen_signed_out_subtitle_v2">Toto zariadenie bolo odstránené z niektorého z dôvodov uvedených nižšie. Prihláste sa znova, aby ste ho pripojili k svojmu účtu.</string>
+    <string name="screen_session_verification_user_requesting_verification">Používateľ, ktorý žiada o overenie:</string>
+
+    <!-- home -->
+    <string name="banner_swipe_avatar_content">Potiahnutím svojho avatara nahor alebo nadol prepnete medzi účtami bez otvárania nastavení aplikácie.</string>
+    <string name="banner_swipe_avatar_title">Potiahnutím avatara prepnete účty</string>
+    <string name="screen_home_tab_search">Hľadať</string>
+    <string name="screen_multi_account_announcement_action">Pridať účet</string>
+    <string name="screen_multi_account_announcement_description">Ak sa chcete prihlásiť do ďalšieho účtu, prejdite do %1$s. Potom medzi nimi ľahko prepnete.</string>
+    <string name="screen_multi_account_announcement_title">Teraz môžete pridať viac účtov</string>
+    <string name="screen_roomlist_filter_mention">Zmienky</string>
+    <string name="screen_roomlist_filter_mention_empty_state_title">Nemáte žiadne neprečítané zmienky</string>
+
+    <!-- invite -->
+    <string name="screen_invite_users_confirm_dialog_subtitle_multiple_users">S týmito kontaktmi zatiaľ nemáte žiadny rozhovor. Pred pokračovaním potvrďte, že ich chcete pozvať do tejto miestnosti.</string>
+    <string name="screen_invite_users_confirm_dialog_subtitle_one_user">S týmto kontaktom zatiaľ nemáte žiadny rozhovor. Pred pokračovaním potvrďte, že ho chcete pozvať do tejto miestnosti.</string>
+    <string name="screen_invite_users_confirm_dialog_title_mutiple_users">Pozvať nové kontakty do tejto miestnosti?</string>
+    <string name="screen_invite_users_confirm_dialog_title_one_user">Pozvať nový kontakt do tejto miestnosti?</string>
+    <string name="screen_bottom_sheet_create_dm_unknown_user_content">S touto osobou zatiaľ nemáte žiadny rozhovor. Pred pokračovaním potvrďte, že ju chcete pozvať.</string>
+    <string name="screen_bottom_sheet_create_dm_unknown_user_title">Začať rozhovor s týmto novým kontaktom?</string>
+
+    <!-- link new device -->
+    <string name="screen_link_new_device_desktop_warning">QR kód naskenujte, až keď na vlastnom zariadení vykonáte kroky uvedené vyššie. Nikdy neskenujte kód, ktorý vám poslal niekto iný.</string>
+
+    <!-- location -->
+    <string name="vulkan_not_supported_dialog_content_android">Vaše zariadenie je príliš staré, vyžaduje sa zariadenie s Androidom 8 alebo novším.</string>
+    <string name="vulkan_not_supported_dialog_title_android">Zobrazovanie máp nie je podporované</string>
+    <string name="error_location_service_disabled_android">Zapnite polohu (GPS), aby ste mohli používať funkcie založené na polohe.</string>
+    <string name="live_location_sharing_foreground_service_channel_title_android">Živé zdieľanie polohy</string>
+    <string name="live_location_sharing_foreground_service_message_android">Prebieha zdieľanie polohy</string>
+    <string name="live_location_sharing_foreground_service_title_android">%1$s – živá poloha</string>
+    <string name="screen_live_location_sheet_nobody_sharing">Nikto nezdieľa svoju polohu</string>
+    <string name="screen_live_location_sheet_sharing_live_location">Zdieľa sa živá poloha</string>
+    <plurals name="screen_live_location_sheet_subtitle">
+        <item quantity="one">%1$d osoba</item>
+        <item quantity="few">%1$d osoby</item>
+        <item quantity="many">%1$d osoby</item>
+        <item quantity="other">%1$d osôb</item>
+    </plurals>
+    <string name="screen_live_location_sheet_title">Na mape</string>
+    <string name="screen_share_location_live_location_disclaimer_title">História vašej živej polohy sa uloží v miestnosti a členovia ju uvidia aj po skončení zdieľania.</string>
+    <string name="screen_share_location_live_location_duration_picker_title">Vyberte, ako dlho chcete zdieľať svoju živú polohu.</string>
+    <string name="screen_share_location_live_location_missing_permissions">V tejto miestnosti nemáte povolenie zdieľať svoju živú polohu</string>
+    <string name="screen_sharing_location_option_sheet_title">Možnosti zdieľania</string>
+    <string name="screen_static_location_sheet_timestamp_description">Zdieľané %1$s</string>
+    <string name="screen_static_location_sheet_title">Na mape</string>
+    <string name="screen_room_change_permissions_live_location">Zdieľať živú polohu</string>
+
+    <!-- login (reachable parts) -->
+    <string name="error_account_already_logged_in_title">Duplicitné prihlásenie</string>
+    <string name="screen_onboarding_add_account_subtitle">Do aplikácie môžete pridať viac účtov a ľahko medzi nimi prepínať.</string>
+    <string name="screen_onboarding_add_account_title">Prihlásiť sa do ďalšieho účtu</string>
+    <string name="screen_onboarding_checking_account">Kontrolujem účet</string>
+    <string name="screen_onboarding_welcome_back">Vitajte späť</string>
+
+    <!-- messages -->
+    <string name="error_sending_failure_invalid_mime_type">Neplatný typ MIME: %s</string>
+    <string name="error_sending_failure_missing_media_content">Chýba obsah média</string>
+    <string name="error_sending_failure_other">Podrobnosti chyby: %s</string>
+    <string name="error_sending_failure_sending_from_unverified_device">Odosielanie z neovereného zariadenia</string>
+    <string name="error_sending_failure_unknown">Neznáma chyba</string>
+    <string name="screen_image_edition_a11y_flip_image_horizontally">Prevrátiť obrázok vodorovne</string>
+    <string name="screen_image_edition_a11y_flip_image_horizontally_state_flipped">Prevrátený vodorovne</string>
+    <string name="screen_image_edition_a11y_flip_image_horizontally_state_original">Pôvodný</string>
+    <string name="screen_image_edition_a11y_flip_image_vertically">Prevrátiť obrázok zvislo</string>
+    <string name="screen_image_edition_a11y_flip_image_vertically_state_flipped">Prevrátený zvislo</string>
+    <string name="screen_image_edition_a11y_flip_image_vertically_state_original">Pôvodný</string>
+    <string name="screen_image_edition_a11y_rotate_to_the_left">Otočiť obrázok doľava</string>
+    <plurals name="screen_image_edition_a11y_rotation_state">
+        <item quantity="one">%1$d stupeň</item>
+        <item quantity="few">%1$d stupne</item>
+        <item quantity="many">%1$d stupňa</item>
+        <item quantity="other">%1$d stupňov</item>
+    </plurals>
+    <string name="screen_image_edition_title">Upraviť fotku</string>
+    <string name="screen_media_upload_preview_title">Pridať médiá</string>
+    <string name="screen_room_confirm_removal_reason_label">Dôvod (nepovinné)</string>
+    <string name="screen_room_confirm_removal_reason_placeholder">Zadajte dôvod…</string>
+    <string name="screen_room_confirm_removal_reason_supporting_text">(Nepovinné)</string>
+    <string name="screen_room_confirm_removal_title">Odstrániť správu?</string>
+    <string name="screen_room_maximum_messages_selected">Vybraný maximálny počet správ</string>
+    <plurals name="screen_room_messages_forwarded">
+        <item quantity="one">%1$d správa preposlaná</item>
+        <item quantity="few">%1$d správy preposlané</item>
+        <item quantity="many">%1$d správy preposlanej</item>
+        <item quantity="other">%1$d správ preposlaných</item>
+    </plurals>
+    <plurals name="screen_room_selection_count">
+        <item quantity="one">%1$d vybraná správa</item>
+        <item quantity="few">%1$d vybrané správy</item>
+        <item quantity="many">%1$d vybranej správy</item>
+        <item quantity="other">%1$d vybraných správ</item>
+    </plurals>
+    <plurals name="screen_room_timeline_redacted_messages">
+        <item quantity="one">%1$d odstránená správa</item>
+        <item quantity="few">%1$d odstránené správy</item>
+        <item quantity="many">%1$d odstránenej správy</item>
+        <item quantity="other">%1$d odstránených správ</item>
+    </plurals>
+    <plurals name="screen_timeline_active_call_joined_count">
+        <item quantity="one">Pripojený %1$d</item>
+        <item quantity="few">Pripojení %1$d</item>
+        <item quantity="many">Pripojených %1$d</item>
+        <item quantity="other">Pripojených %1$d</item>
+    </plurals>
+    <string name="screen_create_poll_votes_allowed_per_person">Povolený počet hlasov na osobu</string>
+
+    <!-- settings -->
+    <string name="screen_advanced_settings_live_location_section_description">Vzdialenosť, o ktorú sa musíte presunúť, aby sa poloha aktualizovala.</string>
+    <string name="screen_advanced_settings_live_location_section_footer">Uistite sa, že pre túto aplikáciu je zapnutá „Presná poloha“. Povolenie zmeníte v %1$s.</string>
+    <string name="screen_advanced_settings_live_location_section_footer_link">nastaveniach aplikácie</string>
+    <string name="screen_advanced_settings_live_location_section_title">Aktualizácie živej polohy</string>
+    <plurals name="screen_advanced_settings_live_location_update_distance">
+        <item quantity="one">Každý %1$d meter</item>
+        <item quantity="few">Každé %1$d metre</item>
+        <item quantity="many">Každých %1$d metra</item>
+        <item quantity="other">Každých %1$d metrov</item>
+    </plurals>
+    <string name="screen_labs_enable_gallery">Galéria v správach</string>
+    <string name="screen_labs_enable_gallery_description">Pošlite viac obrázkov alebo videí naraz. Na mobile je to stabilné, web to zatiaľ nepodporuje.</string>
+    <string name="screen_labs_enable_knocking">Žiadosť o vstup</string>
+    <string name="screen_labs_enable_knocking_description">Používatelia môžu požiadať o prístup do miestnosti, do ktorej sa nemôže pripojiť ktokoľvek. Na mobile je to stabilné, webová verzia existuje, ale je experimentálna.</string>
+    <string name="screen_moderation_and_safety_invites_heading">Pozvánky</string>
+    <string name="screen_moderation_and_safety_other_users_heading">Ostatní používatelia</string>
+    <string name="screen_moderation_and_safety_share_presence_heading">Váš stav</string>
+    <string name="screen_notification_settings_activity_section_title">Aktivita</string>
+    <string name="screen_notification_settings_call_ringtone_label">Zvonenie hovoru</string>
+    <string name="screen_notification_settings_message_sound_dialog_choose_other">Vybrať iný zvuk…</string>
+    <string name="screen_notification_settings_message_sound_dialog_current_subtitle">Práve sa používa %1$s</string>
+    <string name="screen_notification_settings_message_sound_dialog_title">Zvuk správy</string>
+    <string name="screen_notification_settings_message_sound_label">Zvuk správy</string>
+    <string name="screen_notification_settings_show_all_activity_subtitle">Bodky alebo počet neprečítaných správ</string>
+    <string name="screen_notification_settings_show_all_activity_title">Zobraziť všetku aktivitu v zozname rozhovorov</string>
+    <string name="screen_notification_settings_sound_custom_fallback">Vlastný</string>
+    <string name="screen_notification_settings_sound_custom_sound_button_title">Vlastný zvuk…</string>
+    <string name="screen_notification_settings_sound_delete_sound_error_title">Chyba pri odstraňovaní súboru</string>
+    <string name="screen_notification_settings_sound_import_sound_error_title">Chyba pri importe súboru</string>
+    <string name="screen_notification_settings_sound_preview_sound_error_title">Problém s prehratím zvuku upozornenia</string>
+    <string name="screen_notification_settings_sound_section_title">Zvuk</string>
+    <string name="screen_notification_settings_sound_set_sound_error_dismiss_a11y">Zavrieť chybu zvuku upozornenia</string>
+    <string name="screen_notification_settings_sound_set_sound_error_title">Problém s nastavením zvuku upozornenia</string>
+    <string name="screen_notification_settings_sound_silent">Tichý</string>
+    <string name="screen_notification_settings_sound_system_default">Predvolený zvuk systému</string>
+    <string name="screen_settings_add_account">Pridať účet</string>
+    <string name="screen_settings_user_status_away">Preč</string>
+    <string name="screen_settings_user_status_be_right_back">Hneď som späť</string>
+    <string name="screen_settings_user_status_custom">Vlastný…</string>
+    <string name="screen_settings_user_status_custom_hint">Vlastný stav…</string>
+    <string name="screen_settings_user_status_focus_time">Sústredenie</string>
+    <string name="screen_settings_user_status_in_a_meeting">Na stretnutí</string>
+    <string name="screen_settings_user_status_on_the_road">Na cestách</string>
+    <string name="screen_settings_user_status_placeholder">Aký je váš stav?</string>
+    <string name="theme_black">Čierna</string>
+
+    <!-- secure backup / recovery key -->
+    <string name="screen_chat_backup_recovery_action_setup_description">Vaše rozhovory sa automaticky zálohujú so šifrovaním end-to-end. Na obnovenie tejto zálohy a zachovanie digitálnej identity, keď stratíte prístup ku všetkým svojim zariadeniam, budete potrebovať kľúč na obnovenie.</string>
+    <string name="screen_custom_recovery_key_confirm_error_mismatch">Zadaný kľúč na obnovenie sa nezhoduje</string>
+    <string name="screen_custom_recovery_key_confirm_submit">Dokončiť nastavenie</string>
+    <string name="screen_custom_recovery_key_confirm_subtitle">Zadajte kľúč na obnovenie ešte raz.</string>
+    <string name="screen_custom_recovery_key_confirm_title">Potvrďte kľúč na obnovenie</string>
+    <plurals name="screen_custom_recovery_key_input_notice">
+        <item quantity="one">Aspoň %1$d znak. Nepoužívajte heslo k účtu</item>
+        <item quantity="few">Aspoň %1$d znaky. Nepoužívajte heslo k účtu</item>
+        <item quantity="many">Aspoň %1$d znaku. Nepoužívajte heslo k účtu</item>
+        <item quantity="other">Aspoň %1$d znakov. Nepoužívajte heslo k účtu</item>
+    </plurals>
+    <string name="screen_custom_recovery_key_input_strength">Sila</string>
+    <string name="screen_custom_recovery_key_input_strength_a11y">Sila hesla: %1$s</string>
+    <string name="screen_custom_recovery_key_input_strength_moderate">Stredná</string>
+    <string name="screen_custom_recovery_key_input_strength_strong">Silná</string>
+    <string name="screen_custom_recovery_key_input_strength_very_strong">Veľmi silná</string>
+    <string name="screen_custom_recovery_key_input_strength_very_weak">Veľmi slabá</string>
+    <string name="screen_custom_recovery_key_input_strength_weak">Slabá</string>
+    <string name="screen_custom_recovery_key_input_subtitle">Vyberte si kľúč na obnovenie, ktorý si zapamätáte.</string>
+    <string name="screen_custom_recovery_key_input_title">Zadajte kľúč na obnovenie</string>
+    <string name="screen_custom_recovery_key_loading_a11y">Načítavajú sa požiadavky na kľúč na obnovenie</string>
+    <string name="screen_custom_recovery_key_success_notice">Kľúč na obnovenie zmeníte v Nastavenia → Šifrovanie → Záloha</string>
+    <string name="screen_custom_recovery_key_success_subtitle">Kľúčom na obnovenie môžete potvrdiť nové zariadenia alebo obnoviť šifrované rozhovory, ak stratíte prístup ku všetkým svojim zariadeniam.</string>
+    <string name="screen_custom_recovery_key_success_title">Záloha je teraz úplne nastavená</string>
+    <string name="screen_encryption_reset_bullet_4">Všetky zariadenia, na ktorých ste prihlásení, bude treba znova potvrdiť</string>
+    <string name="screen_encryption_reset_no_chats_message">Zdá sa, že zatiaľ nemáte žiadne rozhovory. Ak je to tak, môžete bez obáv pokračovať v obnovení digitálnej identity</string>
+    <string name="screen_encryption_reset_no_options_subtitle">Nemáte prístup k inému overenému zariadeniu ani ku kľúču na obnovenie, preto musíte obnoviť svoju digitálnu identitu, aby ste mohli aplikáciu ďalej používať.</string>
+    <string name="screen_encryption_reset_no_options_title">Musíte obnoviť svoju digitálnu identitu</string>
+    <string name="screen_encryption_reset_subtitle">Ak nemáte prístup k inému overenému zariadeniu ani kľúč na obnovenie, musíte obnoviť svoju digitálnu identitu, aby ste mohli aplikáciu ďalej používať.</string>
+    <string name="screen_recovery_key_check_key_title">Zadajte kľúč na obnovenie</string>
+    <string name="screen_recovery_key_check_subtitle">Zadajte uložený kľúč na obnovenie a overte, že je správny a aktívny.</string>
+    <string name="screen_recovery_key_check_success_title">Váš kľúč na obnovenie je aktívny</string>
+    <string name="screen_recovery_key_check_title">Skontrolujte kľúč na obnovenie</string>
+    <string name="screen_recovery_key_success_title">Váš nový kľúč na obnovenie je aktívny</string>
+
+    <!-- spaces, security & privacy -->
+    <string name="screen_security_and_privacy_room_access_space_members_option_title">Členovia priestoru</string>
+    <string name="screen_leave_space_subtitle_last_owner">Ste jediný vlastník priestoru %1$s. Pred odchodom musíte odovzdať vlastníctvo niekomu inému.</string>
+    <string name="screen_leave_space_title_last_owner">Odovzdať vlastníctvo</string>
+
+    <!-- accounts, media, permissions -->
+    <string name="screen_select_account_permalink_room_subtitle">Žiadny z vašich účtov zatiaľ nie je v tejto miestnosti, vyberte, ktorý chcete použiť.</string>
+    <string name="screen_select_account_permalink_title">Vyberte účet, ktorým otvoríte odkaz:</string>
+    <string name="content_scanner_not_found">Sťahovanie nie je k dispozícii.</string>
+    <string name="content_scanner_not_found_title">Niečo sa pokazilo</string>
+    <string name="content_scanner_scanning">Kontrolujem…</string>
+    <string name="content_scanner_unsafe_message">Náhľad a sťahovanie sú vypnuté.</string>
+    <string name="content_scanner_unsafe_title">Súbor nie je bezpečný</string>
+    <string name="screen_media_details_title">Informácie o súbore</string>
+    <string name="dialog_allow_access">Povoliť prístup</string>
+    <string name="screen_local_network_opt_in_subtitle">Váš domovský server je vo vašej miestnej sieti. Na pripojenie potrebuje %1$s povolenie pristupovať k zariadeniam v tejto sieti.</string>
+    <string name="screen_local_network_opt_in_title">Povoliť prístup k miestnej sieti</string>
+    <string name="screen_room_select_error_cannot_load_rooms">Zoznam miestností tohto účtu sa nedá načítať.</string>
+
+    <!-- notifications -->
+    <plurals name="notification_fallback_n_content">
+        <item quantity="one">Máte %d novú správu.</item>
+        <item quantity="few">Máte %d nové správy.</item>
+        <item quantity="many">Máte %d novej správy.</item>
+        <item quantity="other">Máte %d nových správ.</item>
+    </plurals>
+    <plurals name="notification_gallery_body">
+        <item quantity="one">Zdieľal(a) %1$d prílohu</item>
+        <item quantity="few">Zdieľal(a) %1$d prílohy</item>
+        <item quantity="many">Zdieľal(a) %1$d prílohy</item>
+        <item quantity="other">Zdieľal(a) %1$d príloh</item>
+    </plurals>
+    <string name="notification_incoming_audio_call">📞 Prichádzajúci hovor</string>
+    <string name="notification_live_location_started_body">Začal(a) zdieľať svoju živú polohu</string>
+    <string name="troubleshoot_notifications_test_push_loop_back_failure_rate_limit">Chyba: brána push obmedzuje toto zariadenie, takže upozornenia nebudú spoľahlivé. Nastavte inú bránu push.</string>
+    <string name="common_fetching_notifications_title_android">Synchronizujem upozornenia…</string>
+
+    <!-- common: accessibility -->
+    <string name="a11y_active">Aktívne</string>
+    <string name="a11y_add_avatar">Pridať avatar</string>
+    <string name="a11y_clear_search_field">Vymazať pole hľadania</string>
+    <string name="a11y_create_poll_votes_allowed_decrease">Znížiť počet povolených hlasov na osobu</string>
+    <string name="a11y_create_poll_votes_allowed_increase">Zvýšiť počet povolených hlasov na osobu</string>
+    <string name="a11y_custom_emoji">Vlastné emoji</string>
+    <string name="a11y_duration">Trvanie: %1$s</string>
+    <string name="a11y_gallery_attachment">Galéria, príloha %1$d</string>
+    <string name="a11y_gallery_failed_scan">Galéria, kontrola zlyhala %1$d</string>
+    <string name="a11y_gallery_image">Galéria, obrázok %1$d</string>
+    <plurals name="a11y_gallery_more_media">
+        <item quantity="one">Galéria, ešte %1$d médium</item>
+        <item quantity="few">Galéria, ešte %1$d médiá</item>
+        <item quantity="many">Galéria, ešte %1$d média</item>
+        <item quantity="other">Galéria, ešte %1$d médií</item>
+    </plurals>
+    <string name="a11y_gallery_scanning">Galéria, kontroluje sa %1$d</string>
+    <string name="a11y_gallery_video">Galéria, video %1$d</string>
+    <string name="a11y_inactive">Neaktívne</string>
+    <string name="a11y_info">Informácie</string>
+    <string name="a11y_jump_to_unread">Prejsť na neprečítané</string>
+    <string name="a11y_jump_to_unread_messages">Prejsť na prvú neprečítanú správu</string>
+    <string name="a11y_photo_preview">Náhľad fotky</string>
+    <string name="a11y_playback_speed">Rýchlosť prehrávania</string>
+    <string name="a11y_position">Pozícia: %1$s</string>
+    <string name="a11y_read_receipts_tap_to_show_all_android">zobraziť všetky potvrdenia o prečítaní</string>
+    <string name="a11y_sender_location">Poloha odosielateľa</string>
+    <string name="a11y_sent_by_sender_at_date">Odoslal(a) %1$s %2$s</string>
+    <string name="a11y_settings_with_required_action">Nastavenia, vyžaduje sa akcia</string>
+    <string name="a11y_state_collapsed">Zbalené</string>
+    <string name="a11y_state_expanded">Rozbalené</string>
+    <string name="a11y_thread_in_room">Vlákno v %1$s</string>
+    <string name="a11y_threads_in_room">Vlákna v %1$s</string>
+    <string name="a11y_video_preview">Náhľad videa</string>
+
+    <!-- common: actions -->
+    <string name="action_choose_file">Vybrať súbor</string>
+    <string name="action_clear_all">Vymazať všetko</string>
+    <string name="action_copy_to_clipboard">Kopírovať do schránky</string>
+    <string name="action_delete">Odstrániť</string>
+    <string name="action_delete_account">Odstrániť účet</string>
+    <string name="action_delete_file">Odstrániť súbor</string>
+    <string name="action_download">Stiahnuť</string>
+    <plurals name="action_forward_messages">
+        <item quantity="one">Preposlať %1$d správu</item>
+        <item quantity="few">Preposlať %1$d správy</item>
+        <item quantity="many">Preposlať %1$d správy</item>
+        <item quantity="other">Preposlať %1$d správ</item>
+    </plurals>
+    <string name="action_got_it">Rozumiem</string>
+    <string name="action_manage_account_and_devices">Spravovať účet a zariadenia</string>
+    <string name="action_mark_as_read">Označiť ako prečítané</string>
+    <string name="action_share_live_location">Zdieľať živú polohu</string>
+    <string name="action_stop">Zastaviť</string>
+    <string name="action_video_call">Videohovor</string>
+    <string name="action_voice_call">Hlasový hovor</string>
+
+    <!-- common -->
+    <string name="common_account_settings">Nastavenia účtu</string>
+    <string name="common_call_declined">Hovor odmietnutý</string>
+    <string name="common_call_in_progress">Prebieha hovor</string>
+    <string name="common_call_you_declined">Odmietli ste hovor</string>
+    <string name="common_chats">Rozhovory</string>
+    <string name="common_code_block">Blok kódu</string>
+    <string name="common_ends_at">Končí o %1$s</string>
+    <string name="common_forward_to">Preposlať do</string>
+    <string name="common_gallery">Galéria</string>
+    <plurals name="common_gallery_reply_media_items">
+        <item quantity="one">%1$d médium…</item>
+        <item quantity="few">%1$d médiá…</item>
+        <item quantity="many">%1$d média…</item>
+        <item quantity="other">%1$d médií…</item>
+    </plurals>
+    <string name="common_group_call_in_progress">Prebieha skupinový hovor</string>
+    <string name="common_live_location">Živá poloha</string>
+    <string name="common_live_location_ended">Živá poloha skončila</string>
+    <string name="common_location_sharing">Zdieľanie polohy</string>
+    <string name="common_media_upload_quality">Kvalita nahrávaných médií</string>
+    <string name="common_moderation_and_safety">Moderovanie a bezpečnosť</string>
+    <string name="common_no_results_for">Pre „%1$s“ sa nič nenašlo. Skúste iný výraz.</string>
+    <string name="common_on_a_call">Prebieha hovor</string>
+    <string name="common_other_options">Ďalšie možnosti</string>
+    <string name="common_poll_summary_prefix">Anketa</string>
+    <string name="common_private">Súkromné</string>
+    <string name="common_public">Verejné</string>
+    <string name="common_results_for">Výsledky pre „%1$s“</string>
+    <string name="common_shared_live_location">Zdieľaná živá poloha</string>
+    <string name="common_signed_in">Prihlásené</string>
+    <string name="common_space_members">Členovia priestoru</string>
+    <string name="common_spoiler">Spoiler</string>
+    <string name="common_switch_accounts">Prepnúť účty</string>
+    <string name="common_threads">Vlákna</string>
+    <string name="common_user_started_a_call">%1$s začal(a) hovor</string>
+    <string name="common_waiting_live_location">Čaká sa na živú polohu…</string>
+    <string name="common_your_account">Váš účet</string>
+    <string name="error_camera_unavailable">Kamera nie je k dispozícii</string>
+    <string name="screen_room_live_location_banner">Zdieľa sa živá poloha</string>
+
+    <!-- slash commands (shown when typing "/" in the composer) -->
+    <string name="slash_command_description_avatar">Zmení váš profilový obrázok vo všetkých miestnostiach</string>
+    <string name="slash_command_description_avatar_for_room">Zmení váš avatar len v tejto miestnosti</string>
+    <string name="slash_command_description_ban_user">Zakáže prístup používateľovi so zadaným ID</string>
+    <string name="slash_command_description_confetti">Pošle správu s konfetami</string>
+    <string name="slash_command_description_crash_application">Zrúti aplikáciu.</string>
+    <string name="slash_command_description_deop_user">Odoberie úroveň oprávnení používateľovi so zadaným ID</string>
+    <string name="slash_command_description_devtools">Otvorí nástroje pre vývojárov</string>
+    <string name="slash_command_description_discard_session">Zahodí aktuálnu odchádzajúcu skupinovú reláciu v šifrovanej miestnosti</string>
+    <string name="slash_command_description_emote">Zobrazí akciu</string>
+    <string name="slash_command_description_ignore_user">Ignoruje používateľa a skryje vám jeho správy</string>
+    <string name="slash_command_description_invite_user">Pozve používateľa so zadaným ID do tejto miestnosti</string>
+    <string name="slash_command_description_join_room">Pripojí sa do miestnosti so zadanou adresou</string>
+    <string name="slash_command_description_leave_room">Opustí túto miestnosť</string>
+    <string name="slash_command_description_lenny">Pridá ( ͡° ͜ʖ ͡°) pred textovú správu</string>
+    <string name="slash_command_description_nick">Zmení vaše zobrazované meno</string>
+    <string name="slash_command_description_nick_for_room">Zmení vaše zobrazované meno len v tejto miestnosti</string>
+    <string name="slash_command_description_op_user">Nastaví úroveň oprávnení používateľa</string>
+    <string name="slash_command_description_plain">Pošle správu ako obyčajný text bez spracovania Markdownu</string>
+    <string name="slash_command_description_rainbow">Pošle správu vo farbách dúhy</string>
+    <string name="slash_command_description_rainbow_emote">Pošle akciu vo farbách dúhy</string>
+    <string name="slash_command_description_remove_user">Odstráni používateľa so zadaným ID z tejto miestnosti</string>
+    <string name="slash_command_description_room_avatar">Zmení avatar tejto miestnosti</string>
+    <string name="slash_command_description_room_name">Nastaví názov miestnosti</string>
+    <string name="slash_command_description_shrug">Pridá ¯\\_(ツ)_/¯ pred textovú správu</string>
+    <string name="slash_command_description_snow">Pošle správu so snežením</string>
+    <string name="slash_command_description_spoiler">Pošle správu ako spoiler</string>
+    <string name="slash_command_description_table_flip">Pridá (╯°□°）╯︵ ┻━┻ pred textovú správu</string>
+    <string name="slash_command_description_topic">Nastaví tému miestnosti</string>
+    <string name="slash_command_description_unban_user">Zruší zákaz prístupu používateľovi so zadaným ID</string>
+    <string name="slash_command_description_unflip">Pridá ┬──┬ ノ( ゜-゜ノ) pred textovú správu</string>
+    <string name="slash_command_description_unignore_user">Prestane ignorovať používateľa, odteraz uvidíte jeho správy</string>
+    <string name="slash_command_description_upgrade_room">Aktualizuje miestnosť na novú verziu</string>
+    <string name="slash_command_description_whois">Zobrazí informácie o používateľovi</string>
+    <string name="slash_command_error">Chyba príkazu</string>
+    <string name="slash_command_error_discard_session_not_handled">Podporované len v šifrovaných miestnostiach</string>
+    <string name="slash_command_not_supported_in_threads">Príkaz „%1$s“ je známy, ale vo vláknach nie je podporovaný.</string>
+    <string name="slash_command_parameters_error">"Príkaz „%1$s“ potrebuje viac parametrov alebo sú niektoré parametre nesprávne. Syntax je
+
+%2$s"</string>
+    <string name="slash_command_unrecognized">Neznámy príkaz: %1$s</string>
+</resources>
