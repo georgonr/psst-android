@@ -151,6 +151,8 @@ class HomeFlowNode(
             RoomListMenuAction.ReportBug -> {
                 callback.navigateToBugReport()
             }
+            // PSST (D99)
+            RoomListMenuAction.LoRa -> callback.navigateToLoRa()
         }
     }
 

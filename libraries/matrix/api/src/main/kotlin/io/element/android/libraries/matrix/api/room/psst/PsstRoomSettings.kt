@@ -72,6 +72,12 @@ interface PsstRoomSettingsService {
 
     /** Sends the screenshot notice (`m.notice` + `eu.macet.psst.screenshot`) with the given body. */
     suspend fun sendScreenshotNotice(roomId: RoomId, body: String): Result<Unit>
+
+    /**
+     * PSST (D99): sends an m.room.message with the given content JSON as is (the SDK encrypts it in an encrypted room).
+     * Used by "Link with LoRa" for the LoRa card (m.text + field eu.macet.psst.lab.lora_card).
+     */
+    suspend fun sendRawMessage(roomId: RoomId, contentJson: String): Result<Unit> = Result.failure(UnsupportedOperationException())
 }
 
 object PsstRoomStateContent {

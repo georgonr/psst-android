@@ -14,9 +14,11 @@ class FakePsstRoomSettingsService(
     private val setRetentionResult: (RoomId, Long?) -> Result<Unit> = { _, _ -> Result.success(Unit) },
     private val setScreenProtectionResult: (RoomId, Boolean) -> Result<Unit> = { _, _ -> Result.success(Unit) },
     private val sendScreenshotNoticeResult: (RoomId, String) -> Result<Unit> = { _, _ -> Result.success(Unit) },
+    private val sendRawMessageResult: (RoomId, String) -> Result<Unit> = { _, _ -> Result.success(Unit) },
 ) : PsstRoomSettingsService {
     val settings = MutableStateFlow(initialSettings)
     val sentScreenshotNotices = mutableListOf<Pair<RoomId, String>>()
+    val sentRawMessages = mutableListOf<Pair<RoomId, String>>()
 
     override fun settingsFlow(roomId: RoomId): Flow<PsstRoomSettings> = settings
 
@@ -30,4 +32,7 @@ class FakePsstRoomSettingsService(
 
     override suspend fun sendScreenshotNotice(roomId: RoomId, body: String): Result<Unit> =
         sendScreenshotNoticeResult(roomId, body).onSuccess { sentScreenshotNotices += roomId to body }
+
+    override suspend fun sendRawMessage(roomId: RoomId, contentJson: String): Result<Unit> =
+        sendRawMessageResult(roomId, contentJson).onSuccess { sentRawMessages += roomId to contentJson }
 }

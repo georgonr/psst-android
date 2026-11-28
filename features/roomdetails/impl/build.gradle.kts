@@ -55,6 +55,8 @@ dependencies {
     implementation(projects.features.securityandprivacy.api)
     implementation(projects.features.roomdetailsedit.api)
     implementation(projects.features.invitepeople.api)
+    // PSST (D99)
+    implementation(projects.features.lora.api)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)
@@ -71,4 +73,5 @@ dependencies {
     testImplementation(projects.features.reportroom.test)
     testImplementation(projects.features.verifysession.test)
     testImplementation(projects.services.analytics.test)
+    testImplementation(projects.features.lora.test)
 }

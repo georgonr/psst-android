@@ -59,6 +59,7 @@ import io.element.android.features.linknewdevice.api.LinkNewDeviceEntryPoint
 import io.element.android.features.location.api.LocalMapTilerConfig
 import io.element.android.features.location.api.LocationService
 import io.element.android.features.location.api.live.ActiveLiveLocationShareManager
+import io.element.android.features.lora.api.LoRaEntryPoint
 import io.element.android.features.networkmonitor.api.NetworkMonitor
 import io.element.android.features.networkmonitor.api.NetworkStatus
 import io.element.android.features.networkmonitor.api.ui.ConnectivityIndicatorContainer
@@ -135,6 +136,8 @@ class LoggedInFlowNode(
     private val sessionCoroutineScope: CoroutineScope,
     private val ftueService: FtueService,
     private val roomDirectoryEntryPoint: RoomDirectoryEntryPoint,
+    // PSST (D99)
+    private val loRaEntryPoint: LoRaEntryPoint,
     private val matrixClient: MatrixClient,
     private val sendingQueue: SendQueues,
     private val nativeCallHost: NativeCallHost,
@@ -294,6 +297,10 @@ class LoggedInFlowNode(
         @Parcelize
         data object RoomDirectory : NavTarget
 
+        // PSST (D99): LoRa (Meshtastic), top level like the room directory
+        @Parcelize
+        data object LoRa : NavTarget
+
         @Parcelize
         data class IncomingVerificationRequest(val data: VerificationRequest.Incoming) : NavTarget
     }
@@ -363,6 +370,10 @@ class LoggedInFlowNode(
 
                     override fun navigateToSession(sessionId: SessionId) {
                         callback.navigateToSession(sessionId)
+                    }
+
+                    override fun navigateToLoRa() {
+                        backstack.singleTop(NavTarget.LoRa)
                     }
                 }
                 homeEntryPoint.createNode(
@@ -573,6 +584,7 @@ class LoggedInFlowNode(
                     },
                 )
             }
+            NavTarget.LoRa -> loRaEntryPoint.createNode(this, buildContext)
             is NavTarget.IncomingVerificationRequest -> {
                 incomingVerificationEntryPoint.createNode(
                     parentNode = this,

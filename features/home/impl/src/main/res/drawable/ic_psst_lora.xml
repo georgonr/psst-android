@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (D99): LoRa entry on the home screen top bar — an antenna with radio waves (drawn for psst). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,9.5 L12,21"
+        android:strokeWidth="2"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M10.25,7a1.75,1.75 0,1 0,3.5 0a1.75,1.75 0,1 0,-3.5 0z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M8.8,3.8A4.5,4.5 0,0 0,8.8 10.2M15.2,3.8A4.5,4.5 0,0 1,15.2 10.2"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6,1.5A8,8 0,0 0,6 12.5M18,1.5A8,8 0,0 1,18 12.5"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+</vector>

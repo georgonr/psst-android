@@ -6,4 +6,6 @@
     <string name="psst_search_no_chats_title">No chat with this name</string>
     <string name="psst_search_no_chats_message">No chat is called “%1$s”. The words may be in your messages.</string>
     <string name="psst_search_in_messages">Search in messages</string>
+    <!-- D99: LoRa entry on the home screen top bar (content description) -->
+    <string name="psst_home_lora">LoRa (Meshtastic)</string>
 </resources>

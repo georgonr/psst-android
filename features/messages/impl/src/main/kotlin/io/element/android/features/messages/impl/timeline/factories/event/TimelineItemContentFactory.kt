@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl.timeline.factories.event
 
 import dev.zacsweers.metro.Inject
 import io.element.android.features.location.api.Location
+import io.element.android.features.lora.api.PsstLoRaService
 import io.element.android.features.messages.impl.timeline.model.event.RtcNotificationState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEventContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLegacyCallInviteContent
@@ -29,6 +30,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.FailedToParse
 import io.element.android.libraries.matrix.api.timeline.item.event.LegacyCallInviteContent
 import io.element.android.libraries.matrix.api.timeline.item.event.LiveLocationContent
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
+import io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.PollContent
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileChangeContent
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
@@ -36,6 +38,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.RedactedConte
 import io.element.android.libraries.matrix.api.timeline.item.event.RoomMembershipContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StateContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerContent
+import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecryptContent
 import io.element.android.libraries.matrix.api.timeline.item.event.UnknownContent
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
@@ -57,8 +60,11 @@ class TimelineItemContentFactory(
     private val sessionId: SessionId,
     private val dateFormatter: DateFormatter,
     private val stringProvider: StringProvider,
+    // PSST (D99): LoRa cards ("Link with LoRa") are picked up from chat messages
+    private val psstLoRaService: PsstLoRaService,
 ) {
     suspend fun create(eventTimelineItem: EventTimelineItem): TimelineItemEventContent {
+        offerToLoRa(eventTimelineItem)
         return create(
             itemContent = eventTimelineItem.content,
             eventId = eventTimelineItem.eventId,
@@ -66,6 +72,18 @@ class TimelineItemContentFactory(
             sender = eventTimelineItem.sender,
             senderProfile = eventTimelineItem.senderProfile,
         )
+    }
+
+    /** PSST (D99): a text / notice message carrying a LoRa card links its sender (only its own card, newest wins). */
+    private fun offerToLoRa(item: EventTimelineItem) {
+        val content = item.content as? MessageContent ?: return
+        val body = when (val type = content.type) {
+            is TextMessageType -> type.body
+            is NoticeMessageType -> type.body
+            else -> return
+        }
+        if (!body.contains(PSST_LORA_CARD_PREFIX)) return
+        psstLoRaService.onMatrixTextMessage(body, item.sender.value, isOwn = item.sender == sessionId, timestampMs = item.timestamp)
     }
 
     suspend fun create(
@@ -152,3 +170,5 @@ class TimelineItemContentFactory(
         }
     }
 }
+
+private const val PSST_LORA_CARD_PREFIX = "psstlab1:"

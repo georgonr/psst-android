@@ -164,6 +164,10 @@ class DefaultPsstRoomSettingsService(
         room.sendRaw("m.room.message", PsstRoomStateContent.screenshotNoticeContent(body), retry)
     }
 
+    override suspend fun sendRawMessage(roomId: RoomId, contentJson: String): Result<Unit> = withRoom(roomId) { room ->
+        room.sendRaw("m.room.message", contentJson, retry)
+    }
+
     private suspend fun sendState(roomId: RoomId, type: String, content: String): Result<Unit> = withRoom(roomId) { room ->
         room.sendStateEventRaw(type, "", content, retry)
     }

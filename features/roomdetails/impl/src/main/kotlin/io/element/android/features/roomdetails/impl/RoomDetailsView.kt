@@ -43,6 +43,7 @@ import im.vector.app.features.analytics.plan.Interaction
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.roomcall.api.hasPermissionToJoin
+import io.element.android.features.roomdetails.impl.psst.settings.PsstRoomSettingsSection
 import io.element.android.features.userprofile.api.UserProfileState
 import io.element.android.features.userprofile.api.UserProfileVerificationState
 import io.element.android.features.userprofile.shared.blockuser.BlockUserDialogs
@@ -59,7 +60,6 @@ import io.element.android.libraries.designsystem.components.button.BackButton
 import io.element.android.libraries.designsystem.components.button.MainActionButton
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.components.preferences.PreferenceCategory
-import io.element.android.features.roomdetails.impl.psst.settings.PsstRoomSettingsSection
 import io.element.android.libraries.designsystem.components.preferences.PreferenceSwitch
 import io.element.android.libraries.designsystem.modifiers.niceClickable
 import io.element.android.libraries.designsystem.preview.ElementPreview
@@ -319,6 +319,8 @@ fun RoomDetailsView(
             }
             // PSST (D95, D96): disappearing messages, screen protection
             PsstRoomSettingsSection(state.psstSettings)
+            // PSST (D99): Link with LoRa (DM only)
+            io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkSection(state.psstLoRa)
             if (state.isEncrypted) {
                 PreferenceCategory(
                     title = stringResource(R.string.screen_room_details_security_title)

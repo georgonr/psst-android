@@ -27,6 +27,7 @@ import io.element.android.features.leaveroom.api.LeaveRoomEvent
 import io.element.android.features.leaveroom.api.LeaveRoomState
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.features.roomdetails.impl.members.details.RoomMemberDetailsPresenter
+import io.element.android.features.roomdetails.impl.psst.settings.PsstRoomSettingsPresenter
 import io.element.android.features.roomdetailsedit.api.RoomDetailsEditPermissions
 import io.element.android.features.roomdetailsedit.api.roomDetailsEditPermissions
 import io.element.android.features.securityandprivacy.api.SecurityAndPrivacyPermissions
@@ -62,7 +63,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import io.element.android.features.roomdetails.impl.psst.settings.PsstRoomSettingsPresenter
 
 @AssistedInject
 class RoomDetailsPresenter(
@@ -82,6 +82,8 @@ class RoomDetailsPresenter(
     private val notificationCleaner: NotificationCleaner,
     // PSST (D95, D96)
     private val psstRoomSettingsPresenter: PsstRoomSettingsPresenter,
+    // PSST (D99)
+    private val psstLoRaLinkPresenter: io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkPresenter,
 ) : Presenter<RoomDetailsState> {
     @AssistedFactory
     interface Factory {
@@ -124,6 +126,7 @@ class RoomDetailsPresenter(
         val canonicalAlias by remember { derivedStateOf { roomInfo.canonicalAlias } }
         val isEncrypted by remember { derivedStateOf { roomInfo.isEncrypted == true } }
         val dmMember by room.getDirectRoomMember(membersState)
+        val psstLoRa = psstLoRaLinkPresenter.present(dmMember?.userId, isEncrypted) // PSST (D99)
         val roomMemberDetailsPresenter = roomMemberDetailsPresenter(dmMember?.userId)
         val roomType = getRoomType(dmMember)
         val roomCallState = roomCallStatePresenter.present()
@@ -229,6 +232,7 @@ class RoomDetailsPresenter(
             roomHistoryVisibility = roomInfo.historyVisibility,
             hasNewContent = hasNewContent,
             psstSettings = psstSettings,
+            psstLoRa = psstLoRa,
             eventSink = ::handleEvent,
         )
     }

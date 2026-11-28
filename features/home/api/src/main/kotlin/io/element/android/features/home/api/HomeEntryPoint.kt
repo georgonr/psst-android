@@ -35,5 +35,8 @@ interface HomeEntryPoint : FeatureEntryPoint {
         fun navigateToBugReport()
         fun navigateToAddAccount()
         fun navigateToSession(sessionId: SessionId)
+
+        /** PSST (D99): the LoRa (Meshtastic) section. */
+        fun navigateToLoRa() = Unit
     }
 }

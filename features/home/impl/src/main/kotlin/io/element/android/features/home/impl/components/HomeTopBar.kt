@@ -46,8 +46,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.element.android.appconfig.RoomListConfig
@@ -192,6 +194,15 @@ private fun RowScope.RoomListMenuItems(
     canReportBug: Boolean,
     spaceFiltersState: SpaceFiltersState,
 ) {
+    // PSST (D99): LoRa (Meshtastic) — opens on the top-level back stack, so home hierarchy changes never close it
+    IconButton(
+        onClick = { onMenuActionClick(RoomListMenuAction.LoRa) },
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_psst_lora),
+            contentDescription = stringResource(R.string.psst_home_lora),
+        )
+    }
     IconButton(
         onClick = onToggleSearch,
     ) {
