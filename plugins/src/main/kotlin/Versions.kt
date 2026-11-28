@@ -45,8 +45,8 @@ private const val versionMonth = 11
  * Release number in the month. Value must be in [0,99].
  * Do not update this value. it is updated by the release script.
  */
-// PSST (D94..D97): psst 26.11.1 (disappearing messages, screen protection, location, no Element remnants).
-private const val versionReleaseNumber = 1
+// PSST (D99..D103): psst 26.11.2 (LoRa / Meshtastic, Slovak texts, R8 obfuscation); 26.11.1 = D94..D97.
+private const val versionReleaseNumber = 2
 
 object Versions {
     /**
@@ -57,7 +57,7 @@ object Versions {
      */
     // PSST: every build has its own number (CI: PSST_BUILD_NUMBER = GitHub run number) and date (PSST_BUILD_DATE,
     // YYYYMMDD). versionCode = (21_000_000 + build) * 10 + ABI, always above upstream's 202611xxx so it installs
-    // over older psst APKs. Shown in Settings → About as "26.11.1-b42+2026-11-15". See BUILD.md / DECISIONS D54.
+    // over older psst APKs. Shown in Settings → About as "26.11.2-b42+2026-11-15". See BUILD.md / DECISIONS D54.
     val PSST_BUILD_NUMBER: Int = System.getenv("PSST_BUILD_NUMBER")?.toIntOrNull() ?: 0
     val PSST_BUILD_DATE: String = System.getenv("PSST_BUILD_DATE")
         ?: java.time.LocalDate.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE)
