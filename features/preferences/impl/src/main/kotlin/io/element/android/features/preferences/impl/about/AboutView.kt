@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import io.element.android.features.preferences.impl.R
 import io.element.android.libraries.designsystem.components.preferences.PreferencePage
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
@@ -36,6 +37,12 @@ fun AboutView(
             ListItem(
                 content = {
                     Text(stringResource(id = elementLegal.titleRes))
+                },
+                // PSST (D99): the copyright psst shows
+                supportingContent = if (elementLegal == ElementLegal.Copyright) {
+                    { Text(stringResource(id = R.string.psst_about_copyright)) }
+                } else {
+                    null
                 },
                 onClick = { onElementLegalClick(elementLegal) }
             )
