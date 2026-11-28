@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (D111): invite text added by the psst fork (not managed by Localazy). %1$s is the psst.pro link to my profile. -->
+<resources>
+    <string name="psst_invite_friends_text">Hi, let\'s talk on psst: %1$s</string>
+</resources>

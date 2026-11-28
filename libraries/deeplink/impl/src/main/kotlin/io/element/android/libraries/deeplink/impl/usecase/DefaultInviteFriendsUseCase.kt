@@ -37,7 +37,8 @@ class DefaultInviteFriendsUseCase(
                 activity.startSharePlainTextIntent(
                     activityResultLauncher = null,
                     chooserTitle = stringProvider.getString(CommonStrings.action_invite_friends),
-                    text = stringProvider.getString(R.string.invite_friends_text, appName, permalink),
+                    // PSST (D111): psst invite text ("Hi, let's talk on psst: <psst.pro link>")
+                    text = stringProvider.getString(R.string.psst_invite_friends_text, permalink),
                     extraTitle = stringProvider.getString(R.string.invite_friends_rich_title, appName),
                     noActivityFoundMessage = stringProvider.getString(AndroidUtilsR.string.error_no_compatible_app_found)
                 )
