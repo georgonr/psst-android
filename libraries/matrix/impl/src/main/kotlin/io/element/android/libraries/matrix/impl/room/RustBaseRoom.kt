@@ -28,6 +28,7 @@ import io.element.android.libraries.matrix.api.room.powerlevels.RoomPowerLevelsV
 import io.element.android.libraries.matrix.api.room.tombstone.PredecessorRoom
 import io.element.android.libraries.matrix.api.roomdirectory.RoomVisibility
 import io.element.android.libraries.matrix.api.timeline.ReceiptType
+import io.element.android.libraries.matrix.impl.permalink.sdkPermalinkToPsst
 import io.element.android.libraries.matrix.impl.room.draft.into
 import io.element.android.libraries.matrix.impl.room.member.RoomMemberListFetcher
 import io.element.android.libraries.matrix.impl.room.member.RoomMemberMapper
@@ -217,13 +218,14 @@ class RustBaseRoom(
 
     override suspend fun getPermalink(): Result<String> = withContext(roomDispatcher) {
         runCatchingExceptions {
-            innerRoom.matrixToPermalink()
+            // PSST (D111): psst.pro link built from the SDK one (the SDK picks the alias or the via servers)
+            sdkPermalinkToPsst(innerRoom.matrixToPermalink())
         }
     }
 
     override suspend fun getPermalinkFor(eventId: EventId): Result<String> = withContext(roomDispatcher) {
         runCatchingExceptions {
-            innerRoom.matrixToEventPermalink(eventId.value)
+            sdkPermalinkToPsst(innerRoom.matrixToEventPermalink(eventId.value))
         }
     }
 

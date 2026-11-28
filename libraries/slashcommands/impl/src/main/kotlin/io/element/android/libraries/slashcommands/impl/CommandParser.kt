@@ -8,9 +8,11 @@
 package io.element.android.libraries.slashcommands.impl
 
 import dev.zacsweers.metro.Inject
+import io.element.android.appconfig.MatrixConfiguration
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
 import io.element.android.libraries.matrix.api.core.MatrixPatterns
+import io.element.android.libraries.matrix.api.permalink.PsstPermalinks
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.RoomIdOrAlias
 import io.element.android.libraries.matrix.api.core.UserId
@@ -358,26 +360,39 @@ class CommandParser(
             str == "<a" -> {
                 // Rich text editor mode
                 messageParts.getOrNull(2)?.let { html ->
-                    // html must match "href="https://matrix.to/#/@user:domain.org">@user:domain.org</a>"
-                    val regex = "href=\"https://matrix.to/#/([^\"]+)\">([^<]+)</a>".toRegex()
+                    // html must match "href="<user permalink>">@user:domain.org</a>", the permalink being the
+                    // Matrix-standard mention link of the rich text editor or (PSST D111) a psst.pro user link
+                    val regex = "href=\"([^\"]+)\">([^<]+)</a>".toRegex()
                     val matchResult = regex.find(html)
-                    val userId = matchResult?.groupValues?.getOrNull(1)
+                    val userId = matchResult?.groupValues?.getOrNull(1)?.let(::userIdFromPermalink)
                     userId?.takeIf {
                         userId == matchResult.groupValues.getOrNull(2) && MatrixPatterns.isUserId(it)
                     }
                 }
             }
             else -> {
-                // Can be markdown format like "[@user:domain.org](https://matrix.to/#/@user:domain.org)"
-                val regex = "\\[([^\\]]+)]\\(https://matrix.to/#/([^\\]]+)\\)".toRegex()
+                // Can be markdown format like "[@user:domain.org](https://psst.pro/u/@user:domain.org)"
+                val regex = "\\[([^\\]]+)]\\(([^)\\s]+)\\)".toRegex()
                 val matchResult = regex.find(str)
                 val userId = matchResult?.groupValues?.getOrNull(1)
                 userId?.takeIf {
-                    userId == matchResult.groupValues.getOrNull(2) && MatrixPatterns.isUserId(it)
+                    userId == matchResult.groupValues.getOrNull(2)?.let(::userIdFromPermalink) && MatrixPatterns.isUserId(it)
                 }
             }
         }
             ?.let(::UserId)
+    }
+
+    /**
+     * PSST (D111): the user id of a psst.pro user link (https://psst.pro/u/@user:domain.org) or of an old-style
+     * Matrix-standard permalink (the href of the rich text editor mentions), null for any other link.
+     */
+    private fun userIdFromPermalink(permalink: String): String? {
+        (PsstPermalinks.parse(permalink) as? PsstPermalinks.Link.User)?.let { return it.userId }
+        return permalink
+            .takeIf { it.startsWith(MatrixConfiguration.MATRIX_TO_PERMALINK_BASE_URL) }
+            ?.removePrefix(MatrixConfiguration.MATRIX_TO_PERMALINK_BASE_URL)
+            ?.let(PsstPermalinks::decode)
     }
 
     private fun syntaxError(command: Command) = SlashCommand.ErrorSyntax(

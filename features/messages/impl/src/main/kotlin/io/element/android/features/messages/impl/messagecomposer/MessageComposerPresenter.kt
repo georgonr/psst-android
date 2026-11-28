@@ -373,12 +373,13 @@ class MessageComposerPresenter(
                                 }
                                 is ResolvedSuggestion.Member -> {
                                     val text = suggestion.roomMember.userId.value
-                                    val link = permalinkBuilder.permalinkForUser(suggestion.roomMember.userId).getOrNull() ?: return@launch
+                                    // PSST (D111): Matrix-standard href, the wysiwyg composer only recognises it as a mention (see PermalinkBuilder)
+                                    val link = permalinkBuilder.richTextMentionLinkForUser(suggestion.roomMember.userId).getOrNull() ?: return@launch
                                     richTextEditorState.insertMentionAtSuggestion(text = text, link = link)
                                 }
                                 is ResolvedSuggestion.Alias -> {
                                     val text = suggestion.roomAlias.value
-                                    val link = permalinkBuilder.permalinkForRoomAlias(suggestion.roomAlias).getOrNull() ?: return@launch
+                                    val link = permalinkBuilder.richTextMentionLinkForRoomAlias(suggestion.roomAlias).getOrNull() ?: return@launch
                                     richTextEditorState.insertMentionAtSuggestion(text = text, link = link)
                                 }
                                 is ResolvedSuggestion.Command -> {

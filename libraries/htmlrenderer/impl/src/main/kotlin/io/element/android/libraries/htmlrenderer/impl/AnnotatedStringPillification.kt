@@ -47,7 +47,7 @@ internal data class PillifiedText(
  * - User ids (`@user:server.tld`) -> [MentionNodeContent.User].
  * - Room aliases (`#room:server.tld`) -> [MentionNodeContent.Room].
  * - `@room` -> [MentionNodeContent.Everyone].
- * - User and room permalinks (`https://matrix.to/#/@user:server.tld`, `matrix:u/user:server.tld`, ...).
+ * - User and room permalinks (`https://psst.pro/u/@user:server.tld`, `matrix:u/user:server.tld`, the old Matrix-standard links, ...).
  *
  * Text that is already a mention placeholder (from [inlineContent]), a link or inline code is left untouched.
  *

@@ -12,7 +12,8 @@ import io.element.android.libraries.matrix.api.core.RoomAlias
 import io.element.android.libraries.matrix.api.core.UserId
 
 /**
- * Builds `matrix.to` permalinks, which are the shareable links to a user or a room; see [PermalinkParser] for the other direction.
+ * Builds the shareable links to a user or a room; see [PermalinkParser] for the other direction.
+ * PSST (D111): the links are psst.pro links, see [PsstPermalinks].
  */
 interface PermalinkBuilder {
     /**
@@ -28,6 +29,17 @@ interface PermalinkBuilder {
      * @param roomAlias the room alias to link to.
      */
     fun permalinkForRoomAlias(roomAlias: RoomAlias): Result<String>
+
+    /**
+     * PSST (D111): the href of a user mention pill inserted into the rich-text (wysiwyg) composer. This is NOT a
+     * shareable link and is never shown: the Rust wysiwyg composer only recognises Matrix-standard mention links
+     * (and element-web `#/user/` links) as mentions, a psst.pro link would turn the pill into a plain link and drop
+     * the intentional mention. It ends up only as the href of the mention in `formatted_body`.
+     */
+    fun richTextMentionLinkForUser(userId: UserId): Result<String>
+
+    /** PSST (D111): like [richTextMentionLinkForUser], for a room alias mention. */
+    fun richTextMentionLinkForRoomAlias(roomAlias: RoomAlias): Result<String>
 }
 
 sealed class PermalinkBuilderError : Throwable() {

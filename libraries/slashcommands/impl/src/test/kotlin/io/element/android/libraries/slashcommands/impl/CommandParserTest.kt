@@ -75,6 +75,20 @@ class CommandParserTest {
             "/remove [@user:domain.org](https://matrix.to/#/@user:domain.org) reason",
             SlashCommand.RemoveUser(UserId("@user:domain.org"), "reason")
         )
+        // PSST (D111): psst.pro user links, what the markdown composer now inserts
+        test(
+            "/remove [@user:domain.org](https://psst.pro/u/@user:domain.org)",
+            SlashCommand.RemoveUser(UserId("@user:domain.org"), null)
+        )
+        test(
+            "/remove [@user:domain.org](https://psst.pro/u/@user:domain.org) reason",
+            SlashCommand.RemoveUser(UserId("@user:domain.org"), "reason")
+        )
+        // A link to another user than the displayed one is not a mention
+        test(
+            "/remove [@user:domain.org](https://psst.pro/u/@other:domain.org)",
+            SlashCommand.ErrorSyntax("A string/remove, /remove <user-id> [reason]")
+        )
     }
 
     @Test

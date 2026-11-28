@@ -76,15 +76,15 @@ internal fun HtmlMessageContentWithMentionDisplayNamesPreview() = ElementPreview
                     append("!")
                 },
                 inlineContent = persistentMapOf(
-                    "mention_0" to MentionNodeContent.User(displayText = alice.value, userId = alice, permalinkUrl = "https://matrix.to/#/${alice.value}"),
+                    "mention_0" to MentionNodeContent.User(displayText = alice.value, userId = alice, permalinkUrl = "https://psst.pro/u/${alice.value}"),
                     // No display name is known for this user, the raw user id will be displayed
                     "mention_1" to MentionNodeContent.User(
                         displayText = "@bob:example.org",
                         userId = UserId("@bob:example.org"),
-                        permalinkUrl = "https://matrix.to/#/@bob:example.org",
+                        permalinkUrl = "https://psst.pro/u/@bob:example.org",
                     ),
                     "mention_2" to
-                        MentionNodeContent.Room(displayText = room.identifier, roomIdOrAlias = room, permalinkUrl = "https://matrix.to/#/#room:example.org"),
+                        MentionNodeContent.Room(displayText = room.identifier, roomIdOrAlias = room, permalinkUrl = "https://psst.pro/r/%23room:example.org"),
                 ),
             ),
         )
@@ -158,7 +158,7 @@ internal class HtmlMessageContentPreviewParam : PreviewParameterProvider<Documen
                     MentionNodeContent.User(
                         displayText = "@alice",
                         userId = UserId("@alice:example.org"),
-                        permalinkUrl = "https://matrix.to/#/@alice:example.org"
+                        permalinkUrl = "https://psst.pro/u/@alice:example.org"
                     ),
             ),
         ),
@@ -235,7 +235,7 @@ internal class HtmlMessageContentPreviewParam : PreviewParameterProvider<Documen
                     MentionNodeContent.User(
                         displayText = "@alice",
                         userId = UserId("@alice:example.org"),
-                        permalinkUrl = "https://matrix.to/#/@alice:example.org"
+                        permalinkUrl = "https://psst.pro/u/@alice:example.org"
                     ),
             ),
         ),
@@ -250,7 +250,7 @@ internal class HtmlMessageContentPreviewParam : PreviewParameterProvider<Documen
             },
             inlineContent = persistentMapOf(
                 MENTION_ID to
-                    MentionNodeContent.User(displayText = "@me", userId = UserId("@me:example.org"), permalinkUrl = "https://matrix.to/#/@me:example.org"),
+                    MentionNodeContent.User(displayText = "@me", userId = UserId("@me:example.org"), permalinkUrl = "https://psst.pro/u/@me:example.org"),
             ),
         ),
     )

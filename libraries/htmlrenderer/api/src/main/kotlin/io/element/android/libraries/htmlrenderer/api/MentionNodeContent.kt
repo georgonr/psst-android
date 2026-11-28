@@ -23,14 +23,14 @@ sealed interface MentionNodeContent {
     /** The text shown inside the pill (e.g. a display name, prefixed with `@` for users). */
     val displayText: String
 
-    /** A mention of a specific user (`<a href="matrix.to/#/@user:server">`). */
+    /** A mention of a specific user (`<a href="https://psst.pro/u/@user:server">`, or any other user permalink). */
     data class User(
         override val displayText: String,
         val userId: UserId,
         val permalinkUrl: String,
     ) : MentionNodeContent
 
-    /** A mention of a room (`<a href="matrix.to/#/#room:server">`). */
+    /** A mention of a room (`<a href="https://psst.pro/r/%23room:server">`, or any other room permalink). */
     data class Room(
         override val displayText: String,
         val roomIdOrAlias: RoomIdOrAlias,

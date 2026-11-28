@@ -16,12 +16,29 @@ import io.element.android.libraries.matrix.api.core.RoomAlias
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
 import io.element.android.libraries.matrix.api.permalink.PermalinkBuilderError
+import io.element.android.libraries.matrix.api.permalink.PsstPermalinks
 import org.matrix.rustcomponents.sdk.matrixToRoomAliasPermalink
 import org.matrix.rustcomponents.sdk.matrixToUserPermalink
 
 @ContributesBinding(AppScope::class)
 class DefaultPermalinkBuilder : PermalinkBuilder {
+    // PSST (D111): psst.pro links instead of the Rust SDK helpers.
     override fun permalinkForUser(userId: UserId): Result<String> {
+        if (!MatrixPatterns.isUserId(userId.value)) {
+            return Result.failure(PermalinkBuilderError.InvalidData)
+        }
+        return Result.success(PsstPermalinks.user(userId.value))
+    }
+
+    override fun permalinkForRoomAlias(roomAlias: RoomAlias): Result<String> {
+        if (!MatrixPatterns.isRoomAlias(roomAlias.value)) {
+            return Result.failure(PermalinkBuilderError.InvalidData)
+        }
+        return Result.success(PsstPermalinks.roomAlias(roomAlias.value))
+    }
+
+    // PSST (D111): the Matrix-standard mention href the wysiwyg composer recognises, see PermalinkBuilder.
+    override fun richTextMentionLinkForUser(userId: UserId): Result<String> {
         if (!MatrixPatterns.isUserId(userId.value)) {
             return Result.failure(PermalinkBuilderError.InvalidData)
         }
@@ -30,7 +47,7 @@ class DefaultPermalinkBuilder : PermalinkBuilder {
         }
     }
 
-    override fun permalinkForRoomAlias(roomAlias: RoomAlias): Result<String> {
+    override fun richTextMentionLinkForRoomAlias(roomAlias: RoomAlias): Result<String> {
         if (!MatrixPatterns.isRoomAlias(roomAlias.value)) {
             return Result.failure(PermalinkBuilderError.InvalidData)
         }

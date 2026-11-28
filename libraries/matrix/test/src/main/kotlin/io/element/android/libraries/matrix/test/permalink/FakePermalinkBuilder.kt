@@ -16,6 +16,8 @@ import io.element.android.tests.testutils.lambda.lambdaError
 class FakePermalinkBuilder(
     private val permalinkForUserLambda: (UserId) -> Result<String> = { lambdaError() },
     private val permalinkForRoomAliasLambda: (RoomAlias) -> Result<String> = { lambdaError() },
+    private val richTextMentionLinkForUserLambda: (UserId) -> Result<String> = permalinkForUserLambda,
+    private val richTextMentionLinkForRoomAliasLambda: (RoomAlias) -> Result<String> = permalinkForRoomAliasLambda,
 ) : PermalinkBuilder {
     override fun permalinkForUser(userId: UserId): Result<String> {
         return permalinkForUserLambda(userId)
@@ -23,5 +25,13 @@ class FakePermalinkBuilder(
 
     override fun permalinkForRoomAlias(roomAlias: RoomAlias): Result<String> {
         return permalinkForRoomAliasLambda(roomAlias)
+    }
+
+    override fun richTextMentionLinkForUser(userId: UserId): Result<String> {
+        return richTextMentionLinkForUserLambda(userId)
+    }
+
+    override fun richTextMentionLinkForRoomAlias(roomAlias: RoomAlias): Result<String> {
+        return richTextMentionLinkForRoomAliasLambda(roomAlias)
     }
 }

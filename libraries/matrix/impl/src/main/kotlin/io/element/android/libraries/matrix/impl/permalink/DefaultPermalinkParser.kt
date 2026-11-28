@@ -22,12 +22,14 @@ import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
 import io.element.android.libraries.matrix.api.permalink.MatrixToConverter
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
+import io.element.android.libraries.matrix.api.permalink.PsstPermalinks
 import kotlinx.collections.immutable.toImmutableList
 import org.matrix.rustcomponents.sdk.MatrixId
 import org.matrix.rustcomponents.sdk.parseMatrixEntityFrom
 
 /**
  * This class turns a uri to a [PermalinkData].
+ * PSST (D111): psst.pro links (https://psst.pro/u/@alice:psst.pro, https://psst.pro/r/%23room:psst.pro, …)
  * element-based domains (e.g. https://app.element.io/#/user/@chagai95:matrix.org) permalinks
  * or matrix.to permalinks (e.g. https://matrix.to/#/@chagai95:matrix.org)
  * or client permalinks (e.g. <clientPermalinkBaseUrl>user/@chagai95:matrix.org)
@@ -42,6 +44,10 @@ class DefaultPermalinkParser(
      * https://github.com/matrix-org/matrix-doc/blob/master/proposals/1704-matrix.to-permalinks.md
      */
     override fun parse(uriString: String): PermalinkData {
+        // PSST (D111): psst.pro links (https://psst.pro/u/…, /r/…, also www.psst.pro and the /r/#alias fragment form)
+        PsstPermalinks.parse(uriString)?.let { link ->
+            return link.toPermalinkData() ?: PermalinkData.FallbackLink(uriString.toUri())
+        }
         val uri = uriString.toUri()
         val matrixToUri = if (uri.scheme == "matrix") {
             // take matrix: URI as is to [parseMatrixEntityFrom]
@@ -87,6 +93,30 @@ class DefaultPermalinkParser(
                     viaParameters = viaParameters,
                 )
             }
+        }
+    }
+}
+
+/**
+ * PSST (D111): maps a parsed psst.pro link to [PermalinkData], or null when an identifier is not valid.
+ */
+private fun PsstPermalinks.Link.toPermalinkData(): PermalinkData? = when (this) {
+    is PsstPermalinks.Link.User -> userId.takeIf { MatrixPatterns.isUserId(it) }?.let { PermalinkData.UserLink(UserId(it)) }
+    is PsstPermalinks.Link.Room -> {
+        val roomIdOrAlias = when {
+            MatrixPatterns.isRoomId(roomIdOrAlias) -> RoomId(roomIdOrAlias).toRoomIdOrAlias()
+            MatrixPatterns.isRoomAlias(roomIdOrAlias) -> RoomAlias(roomIdOrAlias).toRoomIdOrAlias()
+            else -> null
+        }
+        val eventIdIsValid = eventId == null || MatrixPatterns.isEventId(eventId)
+        if (roomIdOrAlias == null || !eventIdIsValid) {
+            null
+        } else {
+            PermalinkData.RoomLink(
+                roomIdOrAlias = roomIdOrAlias,
+                eventId = eventId?.let(::EventId),
+                viaParameters = via.toImmutableList(),
+            )
         }
     }
 }

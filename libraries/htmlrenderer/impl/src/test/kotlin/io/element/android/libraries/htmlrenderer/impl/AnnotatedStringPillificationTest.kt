@@ -227,5 +227,7 @@ class AnnotatedStringPillificationTest : RobolectricTest() {
     private fun aPermalinkBuilder(): PermalinkBuilder = object : PermalinkBuilder {
         override fun permalinkForUser(userId: UserId): Result<String> = Result.success("https://matrix.to/#/${userId.value}")
         override fun permalinkForRoomAlias(roomAlias: RoomAlias): Result<String> = Result.success("https://matrix.to/#/${roomAlias.value}")
+        override fun richTextMentionLinkForUser(userId: UserId): Result<String> = permalinkForUser(userId)
+        override fun richTextMentionLinkForRoomAlias(roomAlias: RoomAlias): Result<String> = permalinkForRoomAlias(roomAlias)
     }
 }

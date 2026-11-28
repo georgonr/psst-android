@@ -131,9 +131,9 @@ internal fun MentionSpanThemePreview() {
                 permalinkParser = object : PermalinkParser {
                     override fun parse(uriString: String): PermalinkData {
                         return when (uriString) {
-                            "https://matrix.to/#/@me:matrix.org" -> PermalinkData.UserLink(UserId("@me:matrix.org"))
-                            "https://matrix.to/#/@other:matrix.org" -> PermalinkData.UserLink(UserId("@other:matrix.org"))
-                            "https://matrix.to/#/#room:matrix.org" -> PermalinkData.RoomLink(
+                            "https://psst.pro/u/@me:matrix.org" -> PermalinkData.UserLink(UserId("@me:matrix.org"))
+                            "https://psst.pro/u/@other:matrix.org" -> PermalinkData.UserLink(UserId("@other:matrix.org"))
+                            "https://psst.pro/r/%23room:matrix.org" -> PermalinkData.RoomLink(
                                 roomIdOrAlias = RoomAlias("#room:matrix.org").toRoomIdOrAlias(),
                                 eventId = null,
                                 viaParameters = persistentListOf(),
@@ -147,9 +147,9 @@ internal fun MentionSpanThemePreview() {
         }
 
         val textColor = ElementTheme.colors.textPrimary.toArgb()
-        fun mentionSpanMe() = provider.getMentionSpanFor("mention", "https://matrix.to/#/@me:matrix.org")
-        fun mentionSpanOther() = provider.getMentionSpanFor("mention", "https://matrix.to/#/@other:matrix.org")
-        fun mentionSpanRoom() = provider.getMentionSpanFor("room:matrix.org", "https://matrix.to/#/#room:matrix.org")
+        fun mentionSpanMe() = provider.getMentionSpanFor("mention", "https://psst.pro/u/@me:matrix.org")
+        fun mentionSpanOther() = provider.getMentionSpanFor("mention", "https://psst.pro/u/@other:matrix.org")
+        fun mentionSpanRoom() = provider.getMentionSpanFor("room:matrix.org", "https://psst.pro/r/%23room:matrix.org")
         fun mentionSpanEveryone() = provider.createEveryoneMentionSpan()
         mentionSpanTheme.updateStyles()
 
@@ -199,8 +199,8 @@ private fun MentionSpanThemeInTimelineContent(
             permalinkParser = object : PermalinkParser {
                 override fun parse(uriString: String): PermalinkData {
                     return when (uriString) {
-                        "https://matrix.to/#/@me:matrix.org" -> PermalinkData.UserLink(UserId("@me:matrix.org"))
-                        "https://matrix.to/#/@other:matrix.org" -> PermalinkData.UserLink(UserId("@other:matrix.org"))
+                        "https://psst.pro/u/@me:matrix.org" -> PermalinkData.UserLink(UserId("@me:matrix.org"))
+                        "https://psst.pro/u/@other:matrix.org" -> PermalinkData.UserLink(UserId("@other:matrix.org"))
                         else -> throw AssertionError("Unexpected value $uriString")
                     }
                 }
@@ -209,8 +209,8 @@ private fun MentionSpanThemeInTimelineContent(
     }
 
     val textColor = ElementTheme.colors.textPrimary.toArgb()
-    fun mentionSpanMe() = provider.getMentionSpanFor("mention", "https://matrix.to/#/@me:matrix.org")
-    fun mentionSpanOther() = provider.getMentionSpanFor("mention", "https://matrix.to/#/@other:matrix.org")
+    fun mentionSpanMe() = provider.getMentionSpanFor("mention", "https://psst.pro/u/@me:matrix.org")
+    fun mentionSpanOther() = provider.getMentionSpanFor("mention", "https://psst.pro/u/@other:matrix.org")
     mentionSpanTheme.updateStyles()
 
     AndroidView(

@@ -58,7 +58,7 @@ class IntentResolver(
             ?.let { loginIntentResolver.parse(it) }
         if (mobileLoginData != null) return ResolvedIntent.Login(mobileLoginData)
 
-        // External link clicked? (matrix.to, element.io, etc.)
+        // External link clicked? (psst.pro, app.psst.pro, old Matrix-standard links, matrix: URIs)
         val permalinkData = actionViewData
             ?.let { permalinkParser.parse(it) }
             ?.takeIf { it !is PermalinkData.FallbackLink }
