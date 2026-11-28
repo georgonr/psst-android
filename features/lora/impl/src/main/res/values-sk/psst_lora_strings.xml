@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (D99): psst LoRa (Meshtastic) — slovenské texty. -->
+<resources>
+    <!-- device -->
+    <string name="psst_lora_device_header">Rádio Meshtastic</string>
+    <string name="psst_lora_device_none">Žiadne rádio</string>
+    <string name="psst_lora_state_ready">Pripojené</string>
+    <string name="psst_lora_state_configuring">Načítavam nastavenia a uzly…</string>
+    <string name="psst_lora_state_connecting">Pripájam… (pri prvom spojení zadajte PIN z displeja rádia)</string>
+    <string name="psst_lora_state_disconnected">Odpojené</string>
+    <string name="psst_lora_state_disconnected_reason">Odpojené: %1$s</string>
+    <string name="psst_lora_battery">Batéria %1$d %%</string>
+    <string name="psst_lora_battery_powered">Externé napájanie</string>
+    <string name="psst_lora_region">Región / profil</string>
+    <string name="psst_lora_firmware">Firmvér</string>
+    <string name="psst_lora_ble_signal">Signál Bluetooth</string>
+    <string name="psst_lora_region_unset">Rádio nemá nastavený LoRa región. Nastavte ho v aplikácii Meshtastic — psst nastavenia rádia nemení.</string>
+    <string name="psst_lora_action_disconnect">Odpojiť</string>
+    <string name="psst_lora_action_reconnect">Pripojiť znova</string>
+    <string name="psst_lora_action_choose_other">Vybrať iné rádio…</string>
+    <string name="psst_lora_action_scan">Vyhľadať rádiá cez Bluetooth…</string>
+    <string name="psst_lora_action_forget">Zabudnúť toto rádio</string>
+    <string name="psst_lora_bt_off">Bluetooth je vypnutý. Zapnite ho, aby ste mohli používať LoRa.</string>
+    <string name="psst_lora_bt_unsupported">Toto zariadenie nemá Bluetooth LE.</string>
+    <string name="psst_lora_bt_permission">psst zatiaľ nemá povolený Bluetooth. O povolenie požiada, keď budete hľadať rádiá.</string>
+    <string name="psst_lora_action_bt_on">Zapnúť Bluetooth</string>
+
+    <!-- conversations -->
+    <string name="psst_lora_conversations_header">Rozhovory</string>
+    <string name="psst_lora_new_direct">Nová priama správa — zoznam uzlov</string>
+    <string name="psst_lora_public_channel">Verejný kanál</string>
+    <string name="psst_lora_channel_n">Kanál %1$d</string>
+    <string name="psst_lora_encryption_header">psst šifrovanie</string>
+    <string name="psst_lora_my_key">Môj kľúč a QR kód</string>
+    <string name="psst_lora_link_qr">Prepojiť kontakt QR kódom</string>
+    <string name="psst_lora_linked_contacts">Prepojené kontakty (%1$d)</string>
+    <string name="psst_lora_encryption_footer">Priame správy medzi dvoma používateľmi psst sú šifrované ich vlastnými kľúčmi (X25519 + ChaCha20-Poly1305). Kontakt prepojíte tlačidlom „Prepojiť s LoRa“ v detaile psst rozhovoru alebo QR kódom.</string>
+    <string name="psst_lora_how_encrypted">Ako sú LoRa správy šifrované</string>
+
+    <!-- events -->
+    <string name="psst_lora_event_config">Nastavenia načítané: uzly %1$d, kanály %2$d</string>
+    <string name="psst_lora_event_rejected">Rádio odmietlo paket %1$s (chyba %2$d)</string>
+    <string name="psst_lora_event_notification">Rádio: %1$s</string>
+    <string name="psst_lora_event_rebooted">Rádio sa reštartovalo</string>
+    <string name="psst_lora_event_part">Časť %1$d/%2$d šifrovanej správy od %3$s</string>
+    <string name="psst_lora_event_unlinked">Šifrovaná správa od neprepojeného uzla %1$s — zahodená</string>
+    <string name="psst_lora_event_replay">Zopakovaná šifrovaná správa od %1$s — odmietnutá</string>
+    <string name="psst_lora_event_verify_failed">Šifrovanú správu od %1$s sa nepodarilo overiť</string>
+
+    <!-- scan -->
+    <string name="psst_lora_scan_title">Rádiá</string>
+    <string name="psst_lora_scan_searching">Hľadám rádiá Meshtastic…</string>
+    <string name="psst_lora_scan_footer">Zobrazujú sa len zariadenia so službou Meshtastic. Ak tu rádio nie je: zapnite na ňom Bluetooth (Meshtastic → Config → Bluetooth), odpojte ho od iných telefónov a od aplikácie Meshtastic (rádio prijme naraz len jedno spojenie) a priblížte ho. Pri prvom pripojení Android vypýta PIN — býva na displeji rádia, inak je to pevný PIN z nastavení rádia (často 123456).</string>
+    <string name="psst_lora_scan_permission">psst potrebuje povolenie Bluetooth (Zariadenia v okolí), aby našiel vaše rádio a pripojil sa k nemu. Nepoužíva sa na zisťovanie polohy.</string>
+    <string name="psst_lora_scan_permission_legacy">V tejto verzii Androidu vyžaduje hľadanie cez Bluetooth povolenie polohy a zapnutú polohu. psst vašu polohu pre LoRa nepoužíva.</string>
+    <string name="psst_lora_action_allow">Povoliť</string>
+    <string name="psst_lora_action_open_settings">Otvoriť nastavenia</string>
+    <string name="psst_lora_dbm">%1$d dBm</string>
+
+    <!-- nodes -->
+    <string name="psst_lora_nodes_title">Uzly (%1$d)</string>
+    <string name="psst_lora_nodes_empty">Rádio zatiaľ nepozná žiadne iné uzly.</string>
+    <string name="psst_lora_never">nikdy</string>
+    <string name="psst_lora_hops_direct">priamo</string>
+    <plurals name="psst_lora_hops">
+        <item quantity="one">%d skok</item>
+        <item quantity="few">%d skoky</item>
+        <item quantity="many">%d skoku</item>
+        <item quantity="other">%d skokov</item>
+    </plurals>
+    <string name="psst_lora_linked_a11y">Prepojený kontakt psst</string>
+    <string name="psst_lora_snr">SNR %1$s dB</string>
+
+    <!-- conversation -->
+    <string name="psst_lora_note_channel">Kanál: správu dostanú všetky rádiá s rovnakým kanálom v dosahu siete. psst šifrovanie sa v kanáli nepoužíva.</string>
+    <string name="psst_lora_note_linked">Prepojený kontakt psst — správy môže prečítať len %1$s.</string>
+    <string name="psst_lora_note_unlinked">Uzol nie je prepojený s psst — správa ide len so šifrovaním Meshtastic. Prepojte kontakt v psst rozhovore alebo QR kódom.</string>
+    <string name="psst_lora_composer_placeholder">LoRa správa</string>
+    <string name="psst_lora_composer_encryption">psst šifrovanie</string>
+    <string name="psst_lora_not_connected">Rádio nie je pripojené</string>
+    <string name="psst_lora_counter_plain">%1$d/%2$d B</string>
+    <string name="psst_lora_counter_encrypted">%1$d/%2$d B · LoRa pakety: %3$d</string>
+    <string name="psst_lora_send_failed">Správa sa neodoslala</string>
+    <string name="psst_lora_error_not_ready">LoRa rádio nie je pripojené.</string>
+    <string name="psst_lora_error_too_long">Správa je príliš dlhá (max. %1$d bajtov).</string>
+    <string name="psst_lora_error_unknown_peer">Tento uzol nie je prepojený s kontaktom psst.</string>
+    <string name="psst_lora_error_empty">Prázdna správa.</string>
+    <string name="psst_lora_action_send">Odoslať</string>
+
+    <!-- encryption badge -->
+    <string name="psst_lora_badge_psst">psst šifrovanie</string>
+    <string name="psst_lora_badge_pki">len Meshtastic (PKI)</string>
+    <string name="psst_lora_badge_channel">len Meshtastic (kľúč kanála)</string>
+    <string name="psst_lora_badge_default_key">verejný kľúč kanála</string>
+    <string name="psst_lora_badge_none">nešifrované</string>
+    <string name="psst_lora_badge_a11y">Šifrovanie: %1$s</string>
+
+    <!-- delivery -->
+    <string name="psst_lora_delivery_queued">odosiela sa</string>
+    <string name="psst_lora_delivery_sent">odoslané</string>
+    <string name="psst_lora_delivery_sent_parts">odoslané %1$d/%2$d</string>
+    <string name="psst_lora_delivery_delivered">potvrdené</string>
+    <string name="psst_lora_delivery_failed">zlyhalo: %1$s</string>
+    <string name="psst_lora_packets">pakety: %1$d</string>
+    <string name="psst_lora_fail_max_retransmit">bez potvrdenia po opakovaniach (uzol mimo dosahu?)</string>
+    <string name="psst_lora_fail_no_route">žiadna trasa k uzlu</string>
+    <string name="psst_lora_fail_got_nak">uzol odmietol paket</string>
+    <string name="psst_lora_fail_timeout">vypršal čas</string>
+    <string name="psst_lora_fail_no_interface">rádio nemá rozhranie</string>
+    <string name="psst_lora_fail_no_channel">uzol nepozná kanál</string>
+    <string name="psst_lora_fail_too_large">paket je príliš veľký</string>
+    <string name="psst_lora_fail_no_response">bez odpovede</string>
+    <string name="psst_lora_fail_duty_cycle">limit vysielacieho času (duty cycle) — skúste neskôr</string>
+    <string name="psst_lora_fail_pki">PKI šifrovanie Meshtastic zlyhalo</string>
+    <string name="psst_lora_fail_pki_unknown">rádio nepozná verejný kľúč cieľového uzla</string>
+    <string name="psst_lora_fail_not_authorized">nepovolené</string>
+    <string name="psst_lora_fail_rate_limit">príliš veľa správ naraz — skúste neskôr</string>
+    <string name="psst_lora_fail_other">chyba %1$s</string>
+    <string name="psst_lora_fail_ack_timeout">bez potvrdenia do %1$d s</string>
+    <string name="psst_lora_fail_not_sent">rádio neohlásilo odoslanie</string>
+    <string name="psst_lora_fail_connection_lost">spojenie s rádiom prerušené</string>
+
+    <!-- my card -->
+    <string name="psst_lora_my_card_title">Môj kľúč</string>
+    <string name="psst_lora_my_card_node">LoRa uzol</string>
+    <string name="psst_lora_my_card_fingerprint">Odtlačok kľúča</string>
+    <string name="psst_lora_my_card_account">psst účet</string>
+    <string name="psst_lora_my_card_footer">Iný používateľ psst naskenuje tento kód (LoRa → Prepojiť kontakt QR kódom). Kód obsahuje len verejný kľúč — súkromný kľúč nikdy neopustí tento telefón (chráni ho Android Keystore).</string>
+    <string name="psst_lora_my_card_share">Zdieľať kartu ako text</string>
+    <string name="psst_lora_my_card_none">Najprv pripojte svoje rádio Meshtastic — karta obsahuje číslo vášho LoRa uzla.</string>
+
+    <!-- link with QR -->
+    <string name="psst_lora_link_title">Prepojiť QR kódom</string>
+    <string name="psst_lora_link_scan">Naskenovať QR kód</string>
+    <string name="psst_lora_link_stop_scan">Zastaviť skenovanie</string>
+    <string name="psst_lora_link_camera_footer">Kamera sa použije len na načítanie QR kódu iného používateľa psst.</string>
+    <string name="psst_lora_link_camera_denied">Na naskenovanie kódu potrebuje psst povolenie kamery.</string>
+    <string name="psst_lora_link_paste_header">alebo vložte kartu (psstlab1:…)</string>
+    <string name="psst_lora_link_action">Prepojiť</string>
+    <string name="psst_lora_link_done">Prepojené: %1$s · uzol %2$s · kľúč %3$s. Porovnajte odtlačok s obrazovkou druhého telefónu.</string>
+    <string name="psst_lora_link_invalid">Toto nie je platná LoRa karta psst.</string>
+
+    <!-- linked contacts -->
+    <string name="psst_lora_peers_title">Prepojené kontakty</string>
+    <string name="psst_lora_peers_empty">Zatiaľ žiadne prepojené kontakty.</string>
+    <string name="psst_lora_peer_line">uzol %1$s · kľúč %2$s</string>
+    <string name="psst_lora_peer_via_chat">prepojené cez psst rozhovor</string>
+    <string name="psst_lora_peer_via_qr">prepojené QR kódom</string>
+    <string name="psst_lora_action_unlink">Zrušiť prepojenie</string>
+
+    <!-- encryption explainer -->
+    <string name="psst_lora_security_title">Šifrovanie</string>
+    <string name="psst_lora_security_meshtastic_title">Šifrovanie Meshtastic</string>
+    <string name="psst_lora_security_meshtastic_body">• Kanál: všetky rádiá kanála zdieľajú jeden kľúč (AES-128/256 v režime CTR, bez overenia integrity). Predvolený kanál „LongFast“ používa verejne známy kľúč „AQ==“ — takú správu si prečíta ktokoľvek s aplikáciou Meshtastic.\n• Priama správa (firmvér 2.5+): rádiá ju šifrujú kľúčmi uzlov (X25519 + AES-256-CCM). Prečíta ju cieľové rádio a každý telefón, ktorý je k nemu pripojený.\n• Hlavička paketu (odosielateľ, príjemca, ID, počet skokov) šifrovaná nie je — sieť vidí, kto komu píše a kedy.</string>
+    <string name="psst_lora_security_psst_title">psst šifrovanie (navyše)</string>
+    <string name="psst_lora_security_psst_body">• Každý používateľ psst s LoRa má v telefóne vlastný pár kľúčov X25519; súkromný kľúč chráni Android Keystore, neopustí telefón a nezálohuje sa.\n• Text priamej správy prepojenému kontaktu sa zašifruje ChaCha20-Poly1305 kľúčom odvodeným z oboch kľúčov (HKDF-SHA256, zvlášť pre každý smer). Prečítať ho vie len druhý telefón — ani rádiá, ani ostatní v sieti.\n• Overenie odosielateľa: správu vie vytvoriť len držiteľ súkromného kľúča kontaktu. Počítadlo správ chráni proti opakovaniu (zopakovaná správa sa odmietne).\n• Dlhšia správa sa rozdelí na viac LoRa paketov (max. 8) a druhý telefón ju poskladá.\n• Kľúče a väzbu „psst účet ↔ LoRa uzol“ si vymeníte cez šifrovaný psst rozhovor alebo osobne QR kódom. Porovnajte odtlačky kľúča.\n• Obmedzenia: bez forward secrecy (kompromitovaný kľúč odhalí aj staré zachytené správy), metadáta hlavičky Meshtastic ostávajú viditeľné, správy v kanáli psst šifrovanie nemajú.</string>
+
+    <!-- the psst (Matrix) message sent by "Link with LoRa" -->
+    <string name="screen_psst_lora_card_message_title">🔗 psst: prepojenie s LoRa</string>
+    <string name="screen_psst_lora_card_message_node">Môj LoRa uzol %1$s, kľúč %2$s.</string>
+    <string name="screen_psst_lora_card_message_footer">(Túto správu používa psst na prepojenie LoRa kontaktov — môžete ju ignorovať.)</string>
+</resources>

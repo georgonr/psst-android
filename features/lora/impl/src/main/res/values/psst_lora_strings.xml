@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (D99): psst LoRa (Meshtastic) strings added by the psst fork (not managed by Localazy). -->
+<resources>
+    <string name="psst_lora_title" translatable="false">LoRa</string>
+
+    <!-- device -->
+    <string name="psst_lora_device_header">Meshtastic radio</string>
+    <string name="psst_lora_device_none">No radio</string>
+    <string name="psst_lora_state_ready">Connected</string>
+    <string name="psst_lora_state_configuring">Loading settings and nodes…</string>
+    <string name="psst_lora_state_connecting">Connecting… (on the first connection, enter the PIN shown on the radio)</string>
+    <string name="psst_lora_state_disconnected">Disconnected</string>
+    <string name="psst_lora_state_disconnected_reason">Disconnected: %1$s</string>
+    <string name="psst_lora_battery">Battery %1$d %%</string>
+    <string name="psst_lora_battery_powered">External power</string>
+    <string name="psst_lora_region">Region / preset</string>
+    <string name="psst_lora_firmware">Firmware</string>
+    <string name="psst_lora_ble_signal">Bluetooth signal</string>
+    <string name="psst_lora_region_unset">The radio has no LoRa region set. Set it in the Meshtastic app — psst does not change radio settings.</string>
+    <string name="psst_lora_action_disconnect">Disconnect</string>
+    <string name="psst_lora_action_reconnect">Connect again</string>
+    <string name="psst_lora_action_choose_other">Choose another radio…</string>
+    <string name="psst_lora_action_scan">Search for radios over Bluetooth…</string>
+    <string name="psst_lora_action_forget">Forget this radio</string>
+    <string name="psst_lora_bt_off">Bluetooth is off. Turn it on to use LoRa.</string>
+    <string name="psst_lora_bt_unsupported">This device has no Bluetooth LE.</string>
+    <string name="psst_lora_bt_permission">psst may not use Bluetooth yet. It asks for the permission when you search for radios.</string>
+    <string name="psst_lora_action_bt_on">Turn on Bluetooth</string>
+
+    <!-- conversations -->
+    <string name="psst_lora_conversations_header">Conversations</string>
+    <string name="psst_lora_new_direct">New direct message — list of nodes</string>
+    <string name="psst_lora_public_channel">Public channel</string>
+    <string name="psst_lora_channel_n">Channel %1$d</string>
+    <string name="psst_lora_encryption_header">psst encryption</string>
+    <string name="psst_lora_my_key">My key and QR code</string>
+    <string name="psst_lora_link_qr">Link a contact with a QR code</string>
+    <string name="psst_lora_linked_contacts">Linked contacts (%1$d)</string>
+    <string name="psst_lora_encryption_footer">Direct messages between two psst users are encrypted with their own keys (X25519 + ChaCha20-Poly1305). Link a contact with “Link with LoRa” in the details of a psst chat or with a QR code.</string>
+    <string name="psst_lora_how_encrypted">How LoRa messages are encrypted</string>
+
+    <!-- events -->
+    <string name="psst_lora_event_config">Settings loaded: %1$d nodes, %2$d channels</string>
+    <string name="psst_lora_event_rejected">The radio refused packet %1$s (error %2$d)</string>
+    <string name="psst_lora_event_notification">Radio: %1$s</string>
+    <string name="psst_lora_event_rebooted">The radio restarted</string>
+    <string name="psst_lora_event_part">Part %1$d/%2$d of an encrypted message from %3$s</string>
+    <string name="psst_lora_event_unlinked">Encrypted message from the unlinked node %1$s — dropped</string>
+    <string name="psst_lora_event_replay">Repeated encrypted message from %1$s — rejected</string>
+    <string name="psst_lora_event_verify_failed">An encrypted message from %1$s could not be verified</string>
+
+    <!-- scan -->
+    <string name="psst_lora_scan_title">Radios</string>
+    <string name="psst_lora_scan_searching">Searching for Meshtastic radios…</string>
+    <string name="psst_lora_scan_footer">Only devices with the Meshtastic service are shown. If your radio is missing: turn on Bluetooth on it (Meshtastic → Config → Bluetooth), disconnect it from other phones and from the Meshtastic app (a radio accepts only one connection at a time) and bring it closer. On the first connection Android asks for a PIN — it is shown on the radio’s screen, otherwise it is the fixed PIN set on the radio (often 123456).</string>
+    <string name="psst_lora_scan_permission">psst needs the Bluetooth permission (Nearby devices) to find your radio and connect to it. It is not used to determine your location.</string>
+    <string name="psst_lora_scan_permission_legacy">On this Android version, searching over Bluetooth requires the location permission and location turned on. psst does not use your location for LoRa.</string>
+    <string name="psst_lora_action_allow">Allow</string>
+    <string name="psst_lora_action_open_settings">Open settings</string>
+    <string name="psst_lora_dbm">%1$d dBm</string>
+
+    <!-- nodes -->
+    <string name="psst_lora_nodes_title">Nodes (%1$d)</string>
+    <string name="psst_lora_nodes_empty">The radio does not know any other nodes yet.</string>
+    <string name="psst_lora_never">never</string>
+    <string name="psst_lora_hops_direct">direct</string>
+    <plurals name="psst_lora_hops">
+        <item quantity="one">%d hop</item>
+        <item quantity="other">%d hops</item>
+    </plurals>
+    <string name="psst_lora_linked_a11y">Linked psst contact</string>
+    <string name="psst_lora_snr">SNR %1$s dB</string>
+
+    <!-- conversation -->
+    <string name="psst_lora_note_channel">Channel: every radio with the same channel in range of the mesh gets the message. psst encryption is not used in channels.</string>
+    <string name="psst_lora_note_linked">Linked psst contact — only %1$s can read the messages.</string>
+    <string name="psst_lora_note_unlinked">This node is not linked with psst — messages only have Meshtastic encryption. Link the contact in a psst chat or with a QR code.</string>
+    <string name="psst_lora_composer_placeholder">LoRa message</string>
+    <string name="psst_lora_composer_encryption">psst encryption</string>
+    <string name="psst_lora_not_connected">Radio not connected</string>
+    <string name="psst_lora_counter_plain">%1$d/%2$d B</string>
+    <string name="psst_lora_counter_encrypted">%1$d/%2$d B · LoRa packets: %3$d</string>
+    <string name="psst_lora_send_failed">Message not sent</string>
+    <string name="psst_lora_error_not_ready">The LoRa radio is not connected.</string>
+    <string name="psst_lora_error_too_long">The message is too long (max. %1$d bytes).</string>
+    <string name="psst_lora_error_unknown_peer">This node is not linked with a psst contact.</string>
+    <string name="psst_lora_error_empty">Empty message.</string>
+    <string name="psst_lora_action_send">Send</string>
+
+    <!-- encryption badge -->
+    <string name="psst_lora_badge_psst">psst encryption</string>
+    <string name="psst_lora_badge_pki">Meshtastic only (PKI)</string>
+    <string name="psst_lora_badge_channel">Meshtastic only (channel key)</string>
+    <string name="psst_lora_badge_default_key">public channel key</string>
+    <string name="psst_lora_badge_none">not encrypted</string>
+    <string name="psst_lora_badge_a11y">Encryption: %1$s</string>
+
+    <!-- delivery -->
+    <string name="psst_lora_delivery_queued">sending</string>
+    <string name="psst_lora_delivery_sent">sent</string>
+    <string name="psst_lora_delivery_sent_parts">sent %1$d/%2$d</string>
+    <string name="psst_lora_delivery_delivered">delivered</string>
+    <string name="psst_lora_delivery_failed">failed: %1$s</string>
+    <string name="psst_lora_packets">packets: %1$d</string>
+    <string name="psst_lora_fail_max_retransmit">no acknowledgement after retries (node out of range?)</string>
+    <string name="psst_lora_fail_no_route">no route to the node</string>
+    <string name="psst_lora_fail_got_nak">the node refused the packet</string>
+    <string name="psst_lora_fail_timeout">timed out</string>
+    <string name="psst_lora_fail_no_interface">the radio has no interface</string>
+    <string name="psst_lora_fail_no_channel">the node does not know the channel</string>
+    <string name="psst_lora_fail_too_large">packet too large</string>
+    <string name="psst_lora_fail_no_response">no response</string>
+    <string name="psst_lora_fail_duty_cycle">airtime limit (duty cycle) — try again later</string>
+    <string name="psst_lora_fail_pki">Meshtastic PKI encryption failed</string>
+    <string name="psst_lora_fail_pki_unknown">the radio does not know the public key of the destination</string>
+    <string name="psst_lora_fail_not_authorized">not authorised</string>
+    <string name="psst_lora_fail_rate_limit">too many messages at once — try again later</string>
+    <string name="psst_lora_fail_other">error %1$s</string>
+    <string name="psst_lora_fail_ack_timeout">no acknowledgement within %1$d s</string>
+    <string name="psst_lora_fail_not_sent">the radio did not report sending</string>
+    <string name="psst_lora_fail_connection_lost">connection to the radio lost</string>
+
+    <!-- my card -->
+    <string name="psst_lora_my_card_title">My key</string>
+    <string name="psst_lora_my_card_node">LoRa node</string>
+    <string name="psst_lora_my_card_fingerprint">Key fingerprint</string>
+    <string name="psst_lora_my_card_account">psst account</string>
+    <string name="psst_lora_my_card_footer">Another psst user scans this code (LoRa → Link a contact with a QR code). It contains only the public key — the private key never leaves this phone (it is protected by the Android Keystore).</string>
+    <string name="psst_lora_my_card_share">Share the card as text</string>
+    <string name="psst_lora_my_card_none">Connect your Meshtastic radio first — the card contains the number of your LoRa node.</string>
+
+    <!-- link with QR -->
+    <string name="psst_lora_link_title">Link with a QR code</string>
+    <string name="psst_lora_link_scan">Scan QR code</string>
+    <string name="psst_lora_link_stop_scan">Stop scanning</string>
+    <string name="psst_lora_link_camera_footer">The camera is used only to read the QR code of another psst user.</string>
+    <string name="psst_lora_link_camera_denied">psst needs the camera permission to scan the code.</string>
+    <string name="psst_lora_link_paste_header">or paste the card (psstlab1:…)</string>
+    <string name="psst_lora_link_action">Link</string>
+    <string name="psst_lora_link_done">Linked: %1$s · node %2$s · key %3$s. Compare the fingerprint with the other phone’s screen.</string>
+    <string name="psst_lora_link_invalid">This is not a valid psst LoRa card.</string>
+
+    <!-- linked contacts -->
+    <string name="psst_lora_peers_title">Linked contacts</string>
+    <string name="psst_lora_peers_empty">No linked contacts yet.</string>
+    <string name="psst_lora_peer_line">node %1$s · key %2$s</string>
+    <string name="psst_lora_peer_via_chat">linked in a psst chat</string>
+    <string name="psst_lora_peer_via_qr">linked with a QR code</string>
+    <string name="psst_lora_action_unlink">Unlink</string>
+
+    <!-- encryption explainer -->
+    <string name="psst_lora_security_title">Encryption</string>
+    <string name="psst_lora_security_meshtastic_title">Meshtastic encryption</string>
+    <string name="psst_lora_security_meshtastic_body">• Channel: all radios of a channel share one key (AES-128/256 in CTR mode, without integrity protection). The default “LongFast” channel uses the publicly known key “AQ==” — anybody with the Meshtastic app can read such a message.\n• Direct message (firmware 2.5+): the radios encrypt it with the keys of the nodes (X25519 + AES-256-CCM). The destination radio and every phone connected to it can read it.\n• The packet header (sender, recipient, ID, hop count) is not encrypted — the mesh sees who writes to whom and when.</string>
+    <string name="psst_lora_security_psst_title">psst encryption (in addition)</string>
+    <string name="psst_lora_security_psst_body">• Every psst user with LoRa has their own X25519 key pair on the phone; the private key is protected by the Android Keystore, it never leaves the phone and is not backed up.\n• The text of a direct message to a linked contact is encrypted with ChaCha20-Poly1305 using a key derived from both keys (HKDF-SHA256, separate for each direction). Only the other phone can read it — neither the radios nor anybody else in the mesh.\n• Sender authentication: only the holder of the contact’s private key can create the message. A message counter protects against replays (a repeated message is rejected).\n• A longer message is split into several LoRa packets (max. 8) and the other phone puts it together.\n• You exchange the keys and the “psst account ↔ LoRa node” binding in an encrypted psst chat or with a QR code in person. Compare the key fingerprints.\n• Limits: no forward secrecy (a compromised key also reveals old captured messages), the metadata of the Meshtastic header stays visible, messages in a channel get no psst encryption.</string>
+
+    <!-- the psst (Matrix) message sent by "Link with LoRa" -->
+    <string name="screen_psst_lora_card_message_title">🔗 psst: LoRa link</string>
+    <string name="screen_psst_lora_card_message_node">My LoRa node %1$s, key %2$s.</string>
+    <string name="screen_psst_lora_card_message_footer">(psst uses this message to link LoRa contacts — you can ignore it.)</string>
+</resources>

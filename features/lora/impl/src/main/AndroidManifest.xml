@@ -1,0 +1,34 @@
+<!--
+  ~ PSST (D99): psst LoRa — Meshtastic radios over Bluetooth LE. Requested at runtime only when the user opens LoRa and
+  ~ starts a scan (or reconnects to the remembered radio). No background location.
+  ~
+  ~ Android 12+ (API 31+): BLUETOOTH_SCAN with neverForLocation (the scan is never used to derive a location; Meshtastic
+  ~ radios advertise their service UUID, which neverForLocation does not filter) + BLUETOOTH_CONNECT.
+  ~ Android 11 and older (API ≤ 30): the install-time BLUETOOTH + BLUETOOTH_ADMIN (maxSdkVersion 30). On these versions
+  ~ the system delivers BLE scan results only with a location permission (API 29–30: ACCESS_FINE_LOCATION, 23–28: COARSE
+  ~ or FINE) and location services on; psst already declares FINE/COARSE for location sharing (features/location/impl),
+  ~ so nothing more is declared here — LoRa asks for FINE location on these versions when the user starts a scan.
+  ~
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- LoRa is optional: psst installs on devices without Bluetooth LE. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+
+</manifest>
