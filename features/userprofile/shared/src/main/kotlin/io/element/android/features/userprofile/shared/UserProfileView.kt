@@ -8,6 +8,8 @@
 
 package io.element.android.features.userprofile.shared
 
+import io.element.android.features.psstl2b.api.PsstNicknameProfileItem
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -94,6 +96,8 @@ fun UserProfileView(
             )
             Spacer(modifier = Modifier.height(26.dp))
             if (!state.isCurrentUser) {
+                // PSST (R-2612, L2-19): my own name for this person (only on my devices, encrypted)
+                PsstNicknameProfileItem(userId = state.userId, nickname = null)
                 VerifyUserSection(state, onVerifyClick = { onVerifyClick(state.userId) })
                 BlockUserSection(state)
                 BlockUserDialogs(state)

@@ -18,5 +18,7 @@ data class VideoInfo(
     val size: Long?,
     val thumbnailInfo: ThumbnailInfo?,
     val thumbnailSource: MediaSource?,
-    val blurhash: String?
+    val blurhash: String?,
+    /** PSST (R-2612, L2-06): MSC4546 `info.circle` — a round video message. Sending one also adds `eu.macet.psst.round_video`. */
+    val circle: Boolean = false,
 )

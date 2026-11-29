@@ -7,6 +7,8 @@
 
 package io.element.android.features.home.impl.search
 
+import io.element.android.features.psstl2b.api.PsstLocalSearchEntry
+
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
 import io.element.android.libraries.designsystem.psst.PsstSearchHighlight
@@ -197,6 +199,10 @@ private fun GlobalSearchContent(
                 // PSST (D80): tell that older history is still being indexed
                 if (state.psstIndexing && state.currentTarget == GlobalSearchTarget.MESSAGES && state.queryState.text.isNotBlank()) {
                     psstIndexingRow()
+                }
+                // PSST (R-2612, L2-14): the local index with diacritics-insensitive search and filters
+                if (state.currentTarget == GlobalSearchTarget.MESSAGES) {
+                    item { PsstLocalSearchEntry() }
                 }
                 when {
                     state.queryState.text.isBlank() -> if (historyResults.isNotEmpty()) {

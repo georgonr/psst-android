@@ -8,6 +8,8 @@
 
 package io.element.android.features.home.impl.datasource
 
+import io.element.android.features.psstl2b.api.PsstL2bService
+
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.element.android.features.home.impl.model.RoomListRoomSummary
@@ -60,10 +62,13 @@ class RoomListDataSource(
     private val sessionCoroutineScope: CoroutineScope,
     private val dateTimeObserver: DateTimeObserver,
     private val analyticsService: AnalyticsService,
+    // PSST (R-2612): names / cleared history changed → rebuild; the private settings room (L2-19) is not listed
+    private val psstL2bService: PsstL2bService,
 ) {
     init {
         observeNotificationSettings()
         observeDateTimeChanges()
+        psstL2bService.changes.onEach { rebuildAllRoomSummaries() }.launchIn(sessionCoroutineScope)
     }
 
     private val roomList = roomListService.createRoomList(
@@ -197,9 +202,9 @@ class RoomListDataSource(
             )
 
             // Remove duplicates before emitting the new values
-            _roomSummariesFlow.emit(roomListRoomSummaries.distinctBy { it.roomId }.toImmutableList())
+            _roomSummariesFlow.emit(roomListRoomSummaries.distinctBy { it.roomId }.filterNot { psstL2bService.isHiddenRoom(it.roomId) }.toImmutableList())
         } else {
-            _roomSummariesFlow.emit(roomListRoomSummaries.toImmutableList())
+            _roomSummariesFlow.emit(roomListRoomSummaries.filterNot { psstL2bService.isHiddenRoom(it.roomId) }.toImmutableList())
         }
     }
 

@@ -22,6 +22,7 @@ import dev.zacsweers.metro.Inject
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent.ShowActionsForUser
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationState
 import io.element.android.libraries.architecture.AsyncData
+import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.architecture.map
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
@@ -52,6 +53,8 @@ class RoomMemberListPresenter(
     private val coroutineDispatchers: CoroutineDispatchers,
     private val roomMembersModerationPresenter: Presenter<RoomMemberModerationState>,
     private val encryptionService: EncryptionService,
+    // PSST (R-2612, L2-19): my custom names in the member list (search finds them too)
+    private val psstL2bService: PsstL2bService,
 ) : Presenter<RoomMemberListState> {
     private val powerLevelRoomMemberComparator = PowerLevelRoomMemberComparator()
 
@@ -96,7 +99,9 @@ class RoomMemberListPresenter(
                 return@LaunchedEffect
             }
             withContext(coroutineDispatchers.io) {
-                val members = membersState.roomMembers().orEmpty().groupBy { it.membership }
+                val members = membersState.roomMembers().orEmpty()
+                    .map { member -> psstL2bService.nickname(member.userId)?.let { member.copy(displayName = it, isNameAmbiguous = false) } ?: member }
+                    .groupBy { it.membership }
                 if (members.getOrDefault(RoomMembershipState.JOIN, emptyList()).size < roomInfo.joinedMembersCount / 2) {
                     // Don't display initial room member list if we have less than half of the joined members:
                     // This result will come from the timeline loading membership events, and it'll be wrong.

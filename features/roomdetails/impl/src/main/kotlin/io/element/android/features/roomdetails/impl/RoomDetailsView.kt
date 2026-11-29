@@ -8,6 +8,8 @@
 
 package io.element.android.features.roomdetails.impl
 
+import io.element.android.features.psstl2b.api.PsstRoomDetailsItems
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -257,6 +259,13 @@ fun RoomDetailsView(
                 )
                 PollsItem(
                     openPollHistory = openPollHistory
+                )
+            }
+            // PSST (R-2612): scheduled messages, search with filters, custom name, clear history (Leave stays separate)
+            PreferenceCategory {
+                PsstRoomDetailsItems(
+                    roomId = state.roomId,
+                    dmUserId = (state.roomType as? RoomDetailsType.Dm)?.otherMember?.userId,
                 )
             }
             when (state.roomType) {

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.psstl2b.api.PsstClearHistoryMenuItem
 import io.element.android.features.home.impl.R
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.preview.ElementPreview
@@ -73,6 +74,7 @@ fun RoomListContextMenu(
                 eventSink(RoomListEvent.HideContextMenu)
                 onReportRoomClick(contextMenu.roomId)
             },
+            onDismissForPsst = { eventSink(RoomListEvent.HideContextMenu) },
         )
     }
 }
@@ -87,6 +89,7 @@ private fun RoomListModalBottomSheetContent(
     onRoomMarkReadClick: () -> Unit,
     onRoomMarkUnreadClick: () -> Unit,
     onReportRoomClick: () -> Unit,
+    onDismissForPsst: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -167,6 +170,8 @@ private fun RoomListModalBottomSheetContent(
                 )
             ),
         )
+        // PSST (R-2612, L2-18): clear the history without leaving (Leave stays a separate row with its warning)
+        PsstClearHistoryMenuItem(roomId = contextMenu.roomId, onOpened = onDismissForPsst)
         if (canReportRoom) {
             ListItem(
                 content = {

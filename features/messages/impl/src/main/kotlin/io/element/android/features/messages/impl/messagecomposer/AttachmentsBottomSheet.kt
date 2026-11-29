@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.psstl2b.api.PsstComposerAttachmentItems
+import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.features.messages.impl.R
 import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
 import io.element.android.libraries.androidutils.ui.hideKeyboard
@@ -47,6 +49,8 @@ internal fun AttachmentsBottomSheet(
     onCreatePollClick: () -> Unit,
     enableTextFormatting: Boolean,
     modifier: Modifier = Modifier,
+    // PSST (R-2612): round video, GIF, schedule a message
+    roomId: RoomId? = null,
 ) {
     val localView = LocalView.current
     var isVisible by rememberSaveable { mutableStateOf(state.showAttachmentSourcePicker) }
@@ -86,6 +90,8 @@ internal fun AttachmentsBottomSheet(
                 enableTextFormatting = enableTextFormatting,
                 onSendLocationClick = onSendLocationClick,
                 onCreatePollClick = onCreatePollClick,
+                roomId = roomId,
+                onPsstOpened = { isVisible = false },
             )
         }
     }
@@ -97,6 +103,8 @@ private fun AttachmentSourcePickerMenu(
     onSendLocationClick: () -> Unit,
     onCreatePollClick: () -> Unit,
     enableTextFormatting: Boolean,
+    roomId: RoomId? = null,
+    onPsstOpened: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -144,6 +152,9 @@ private fun AttachmentSourcePickerMenu(
         )
         // PSST (R-2612): checklist (features/psstl2a)
         LocalPsstTimelineExtras.current.AttachmentMenuItems { state.eventSink(MessageComposerEvent.DismissAttachmentMenu) }
+        if (roomId != null) {
+            PsstComposerAttachmentItems(roomId = roomId, onOpened = onPsstOpened)
+        }
         if (enableTextFormatting) {
             ListItem(
                 modifier = Modifier.clickable { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) },

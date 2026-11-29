@@ -81,9 +81,12 @@ class DefaultVoiceMessageComposerPresenter(
     @Composable
     override fun present(): VoiceMessageComposerState {
         val localCoroutineScope = rememberCoroutineScope()
-        val recorderState by voiceRecorder.state.collectAsState(initial = VoiceRecorderState.Idle)
+        val rawRecorderState by voiceRecorder.state.collectAsState(initial = VoiceRecorderState.Idle)
+        // PSST (R-2612, L2-07): a trimmed copy of the finished recording replaces it for preview and sending.
+        var psstTrimmed by remember { mutableStateOf<PsstTrimmedVoice?>(null) }
+        val recorderState = psstTrimmed?.takeIf { it.source == (rawRecorderState as? VoiceRecorderState.Finished)?.file }?.finished ?: rawRecorderState
         val playerState by player.state.collectAsState(initial = VoiceMessageComposerPlayer.State.Initial)
-        val keepScreenOn by remember { derivedStateOf { recorderState is VoiceRecorderState.Recording } }
+        val keepScreenOn by remember { derivedStateOf { rawRecorderState is VoiceRecorderState.Recording } }
         val permissionState by rememberUpdatedState(permissionsPresenter.present())
         var isSending by remember { mutableStateOf(false) }
         var showSendFailureDialog by remember { mutableStateOf(false) }
@@ -207,6 +210,13 @@ class DefaultVoiceMessageComposerPresenter(
                 is VoiceMessageComposerEvent.LifecycleEvent -> handleLifecycleEvent(event.event)
                 VoiceMessageComposerEvent.DismissSendFailureDialog -> {
                     showSendFailureDialog = false
+                }
+                is VoiceMessageComposerEvent.PsstTrim -> {
+                    val finished = rawRecorderState as? VoiceRecorderState.Finished ?: return
+                    player.pause()
+                    localCoroutineScope.launch {
+                        psstTrimmed = psstTrimVoice(finished, event.startMs, event.endMs) ?: psstTrimmed
+                    }
                 }
             }
         }

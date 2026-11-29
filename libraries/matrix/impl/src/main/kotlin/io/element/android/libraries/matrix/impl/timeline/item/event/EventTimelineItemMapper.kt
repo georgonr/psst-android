@@ -23,6 +23,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.Receipt
 import io.element.android.libraries.matrix.api.timeline.item.event.TimelineItemEventOrigin
 import io.element.android.libraries.matrix.api.user.DisplayedStatus
 import io.element.android.libraries.matrix.impl.core.RustSendHandle
+import io.element.android.libraries.matrix.impl.psstl2b.withPsstRoundVideo
 import io.element.android.libraries.matrix.impl.user.from
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -63,7 +64,10 @@ class EventTimelineItemMapper(
             sender = UserId(sender),
             senderProfile = senderProfile.map(),
             timestamp = timestamp.toLong(),
-            content = contentMapper.map(content).withPsstStateContent { lazyProvider.debugInfo().originalJson },
+            content = contentMapper.map(content)
+                .withPsstStateContent { lazyProvider.debugInfo().originalJson }
+                // PSST (R-2612, L2-06): round videos marked only by the psst key
+                .withPsstRoundVideo { lazyProvider.debugInfo().originalJson },
             origin = origin?.map(),
             timelineItemDebugInfoProvider = { lazyProvider.debugInfo().map() },
             messageShieldProvider = { strict -> lazyProvider.getShields(strict).map() },

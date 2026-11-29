@@ -1605,6 +1605,7 @@ class MessagesPresenterTest {
         liveLocationShareManager: FakeActiveLiveLocationShareManager = FakeActiveLiveLocationShareManager(),
     ): MessagesPresenter {
         return MessagesPresenter(
+            psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             navigator = navigator,
             room = joinedRoom,
             composerPresenter = messageComposerPresenter,

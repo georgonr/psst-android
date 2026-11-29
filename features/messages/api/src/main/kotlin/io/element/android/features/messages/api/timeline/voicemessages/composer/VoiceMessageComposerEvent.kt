@@ -25,4 +25,7 @@ sealed interface VoiceMessageComposerEvent {
     data object DismissPermissionsRationale : VoiceMessageComposerEvent
     data class LifecycleEvent(val event: Lifecycle.Event) : VoiceMessageComposerEvent
     data object DismissSendFailureDialog : VoiceMessageComposerEvent
+
+    /** PSST (R-2612, L2-07): keep only [startMs]…[endMs] of the recorded voice message before sending it. */
+    data class PsstTrim(val startMs: Long, val endMs: Long) : VoiceMessageComposerEvent
 }

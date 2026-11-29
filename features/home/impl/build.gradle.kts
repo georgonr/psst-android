@@ -35,6 +35,8 @@ dependencies {
     implementation(projects.libraries.encryptedDb)
     implementation(libs.serialization.json)
     implementation(projects.libraries.featureflag.api)
+    // PSST (R-2612)
+    implementation(projects.features.psstl2b.api)
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.matrixui)
     implementation(projects.libraries.designsystem)

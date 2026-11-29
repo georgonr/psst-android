@@ -48,6 +48,7 @@ import io.element.android.features.poll.api.actions.SendPollResponseAction
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.androidutils.clipboard.ClipboardHelper
 import io.element.android.libraries.androidutils.toast.ToastHelper
+import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.designsystem.utils.snackbar.SnackbarDispatcher
@@ -122,6 +123,8 @@ class TimelinePresenter(
     private val toastHelper: ToastHelper,
     // PSST (D95)
     private val psstRoomSettingsService: PsstRoomSettingsService,
+    // PSST (R-2612): cleared history, custom names, local search index
+    private val psstL2bService: PsstL2bService,
 ) : Presenter<TimelineState> {
     private val tag = "TimelinePresenter"
 
@@ -215,6 +218,10 @@ class TimelinePresenter(
         fun handleEvent(event: TimelineEvent) {
             when (event) {
                 is TimelineEvent.LoadMore -> {
+                    // PSST (R-2612, L2-18): the history before the cutoff is not loaded any more.
+                    if (event.direction == Timeline.PaginationDirection.BACKWARDS && psstL2bService.isBackPaginationBlocked(room.roomId)) {
+                        return
+                    }
                     if (event.direction == Timeline.PaginationDirection.FORWARDS) {
                         if (timelineMode is Timeline.Mode.Thread) {
                             // Do not paginate forwards in thread mode, as it's not supported
@@ -418,6 +425,8 @@ class TimelinePresenter(
                 .map { items -> items.withoutForeignCustomState() }
                 // PSST (D95): expired messages of a room with disappearing messages are not shown.
                 .hidingExpiredMessages(psstRoomSettingsService.settingsFlow(room.roomId))
+                // PSST (R-2612): cleared history hidden, my custom names on the senders, decrypted items to the local index.
+                .let { items -> psstL2bService.transformTimeline(room.roomId, { room.info().name }, items) }
                 .onEach { items ->
                     val parent = analyticsService.getLongRunningTransaction(DisplayFirstTimelineItems)
                     val transaction = parent?.startChild("timelineItemsFactory.replaceWith", "Processing timeline items")
