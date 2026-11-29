@@ -261,13 +261,6 @@ fun RoomDetailsView(
                     openPollHistory = openPollHistory
                 )
             }
-            // PSST (R-2612): scheduled messages, search with filters, custom name, clear history (Leave stays separate)
-            PreferenceCategory {
-                PsstRoomDetailsItems(
-                    roomId = state.roomId,
-                    dmUserId = (state.roomType as? RoomDetailsType.Dm)?.otherMember?.userId,
-                )
-            }
             when (state.roomType) {
                 is RoomDetailsType.Room -> {
                     PreferenceCategory {
@@ -333,6 +326,13 @@ fun RoomDetailsView(
             io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkSection(state.psstLoRa)
             // PSST (R-2612): channel info, topics as tabs, no forwarding
             psstSections()
+            // PSST (R-2612): scheduled messages, search with filters, custom name, clear history (Leave stays separate) — below the upstream items (R-2612 merge)
+            PreferenceCategory {
+                PsstRoomDetailsItems(
+                    roomId = state.roomId,
+                    dmUserId = (state.roomType as? RoomDetailsType.Dm)?.otherMember?.userId,
+                )
+            }
             if (state.isEncrypted) {
                 PreferenceCategory(
                     title = stringResource(R.string.screen_room_details_security_title)
