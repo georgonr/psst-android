@@ -21,6 +21,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.MirrorMode
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
 import androidx.camera.video.Quality
 import androidx.camera.video.QualitySelector
@@ -114,7 +115,7 @@ internal fun RoundVideoScreen(service: DefaultPsstL2bService, roomId: RoomId, on
     var elapsed by remember { mutableLongStateOf(0L) }
     var sending by remember { mutableStateOf(false) }
     val videoCapture = remember {
-        VideoCapture.Builder(Recorder.Builder().setQualitySelector(QualitySelector.from(Quality.SD)).build())
+        VideoCapture.Builder(Recorder.Builder().setQualitySelector(QualitySelector.from(Quality.SD, FallbackStrategy.higherQualityOrLowerThan(Quality.SD))).build())
             .setMirrorMode(MirrorMode.MIRROR_MODE_ON_FRONT_ONLY) // selfie view, as on iOS
             .build()
     }
