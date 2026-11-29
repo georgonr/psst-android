@@ -43,6 +43,7 @@ import io.element.android.features.invite.api.acceptdecline.AcceptDeclineInviteS
 import io.element.android.features.leaveroom.api.LeaveRoomEvent
 import io.element.android.features.leaveroom.api.LeaveRoomState
 import io.element.android.features.preferences.impl.tasks.MarkRoomAsRead
+import io.element.android.features.psstl2a.api.PsstHomeExtension
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.featureflag.api.FeatureFlagService
@@ -92,6 +93,8 @@ class RoomListPresenter(
     private val globalSearchPresenter: Presenter<GlobalSearchState>,
     private val featureFlagService: FeatureFlagService,
     private val sessionStore: SessionStore,
+    // PSST (R-2612, L2-10, L2-11): folder tabs and the pinned Saved row (features/psstl2a)
+    private val psstHomeExtension: PsstHomeExtension = PsstHomeExtension.None,
 ) : Presenter<RoomListState> {
     private val encryptionService = client.encryptionService
 
@@ -176,10 +179,15 @@ class RoomListPresenter(
             }
         }
 
-        LaunchedEffect(filtersState.filterSelectionStates, spaceFiltersState.selectedFilter()) {
+        val psstHome = psstHomeExtension.present(
+            isFiltering = filtersState.hasAnyFilterSelected || spaceFiltersState.selectedFilter() != null || searchState.isSearchActive,
+        )
+        LaunchedEffect(filtersState.filterSelectionStates, spaceFiltersState.selectedFilter(), psstHome.folderRoomIds) {
             val selectedFilters = filtersState.selectedFilters().map { filter -> filter.into() }
             val selectedSpaceFilter = spaceFiltersState.selectedFilter().into()
-            val allFilters = RoomListFilter.All(selectedFilters + listOfNotNull(selectedSpaceFilter))
+            // PSST (R-2612, L2-11): the rooms of the selected folder tab
+            val psstFolderFilter = psstHome.folderRoomIds?.let { RoomListFilter.Identifiers(it.toList()) }
+            val allFilters = RoomListFilter.All(selectedFilters + listOfNotNull(selectedSpaceFilter, psstFolderFilter))
             roomListDataSource.updateFilter(allFilters)
         }
 
@@ -194,6 +202,7 @@ class RoomListPresenter(
             showSwipeAvatarBanner,
             showUnreadCount,
             showAllActivity,
+            psstHiddenRoomId = psstHome.pinnedSavedRoomId?.takeIf { psstHome.showPinnedSaved },
         )
 
         return RoomListState(
@@ -208,6 +217,7 @@ class RoomListPresenter(
             acceptDeclineInviteState = acceptDeclineInviteState,
             hideInvitesAvatars = hideInvitesAvatar,
             canReportRoom = canReportRoom,
+            psstHome = psstHome,
             eventSink = ::handleEvent,
         )
     }
@@ -254,6 +264,7 @@ class RoomListPresenter(
         showSwipeAvatarBanner: Boolean,
         showUnreadCount: Boolean,
         showAllActivity: Boolean,
+        psstHiddenRoomId: RoomId? = null,
     ): RoomListContentState {
         val roomSummaries by produceState(initialValue = AsyncData.Loading()) {
             roomListDataSource.roomSummariesFlow.collect { value = AsyncData.Success(it) }
@@ -286,7 +297,8 @@ class RoomListPresenter(
                     showUnreadCount = showUnreadCount,
                     fullScreenIntentPermissionsState = fullScreenIntentPermissionsPresenter.present(),
                     batteryOptimizationState = batteryOptimizationPresenter.present(),
-                    summaries = roomSummaries.dataOrNull().orEmpty().toImmutableList(),
+                    // PSST (R-2612, L2-10): the Saved room is shown pinned above the list instead
+                    summaries = roomSummaries.dataOrNull().orEmpty().filter { it.roomId != psstHiddenRoomId }.toImmutableList(),
                     showAllActivity = showAllActivity,
                     seenRoomInvites = seenRoomInvites.toImmutableSet(),
                 )

@@ -228,6 +228,7 @@ private fun HomeScaffold(
                 filtersState = roomListState.filtersState,
                 spaceFiltersState = roomListState.spaceFiltersState,
                 canReportBug = state.canReportBug,
+                psstFolderTabs = roomListState.psstHome.folderTabs,
             )
         },
         floatingActionButton = {
@@ -302,6 +303,9 @@ private fun HomeScaffold(
                             onConfirmRecoveryKeyClick = onConfirmRecoveryKeyClick,
                             onRoomClick = ::onRoomClick,
                             onCreateRoomClick = onStartChatClick,
+                            psstSavedRow = {
+                                if (roomListState.psstHome.showPinnedSaved) roomListState.psstHome.savedRow { onRoomClick(it) }
+                            },
                             contentPadding = lazyColumnContentPadding + contentPadding,
                             modifier = Modifier
                                 .padding(outerPadding)

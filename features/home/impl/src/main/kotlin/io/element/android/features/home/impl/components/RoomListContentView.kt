@@ -81,6 +81,7 @@ fun RoomListContentView(
     onCreateRoomClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    psstSavedRow: @Composable () -> Unit = {},
 ) {
     when (contentState) {
         is RoomListContentState.Skeleton -> {
@@ -113,6 +114,7 @@ fun RoomListContentView(
                 onRoomClick = onRoomClick,
                 lazyListState = lazyListState,
                 contentPadding = contentPadding,
+                psstSavedRow = psstSavedRow,
             )
         }
     }
@@ -201,6 +203,7 @@ private fun RoomsView(
     contentPadding: PaddingValues,
     lazyListState: LazyListState,
     modifier: Modifier = Modifier,
+    psstSavedRow: @Composable () -> Unit = {},
 ) {
     val isSpaceFilterSelected = spaceFiltersState is SpaceFiltersState.Selected
     val hasAnyFilterSelected = filtersState.hasAnyFilterSelected || isSpaceFilterSelected
@@ -221,6 +224,7 @@ private fun RoomsView(
             contentPadding = contentPadding,
             lazyListState = lazyListState,
             modifier = modifier.fillMaxSize(),
+            psstSavedRow = psstSavedRow,
         )
     }
 }
@@ -236,6 +240,7 @@ private fun RoomsViewList(
     contentPadding: PaddingValues,
     lazyListState: LazyListState,
     modifier: Modifier = Modifier,
+    psstSavedRow: @Composable () -> Unit = {},
 ) {
     val banner = state.toRoomListBanner()
     // The banner slot must never be 0px high, else the LazyColumn considers that it is not visible and it is
@@ -255,6 +260,7 @@ private fun RoomsViewList(
         // so that the rooms keep the same index when a banner is added or removed. Since the rooms do not
         // have a key, this is required to keep the scroll position.
         item {
+            Column {
             RoomListBannerContainer(
                 banner = banner,
                 modifier = Modifier.heightIn(min = bannerSlotMinHeight),
@@ -285,6 +291,9 @@ private fun RoomsViewList(
                         }
                     },
                 )
+            }
+            // PSST (R-2612, L2-10): the Saved room, pinned (in the banner slot so the rooms keep their indexes)
+            psstSavedRow()
             }
         }
         // Note: do not use a key for the LazyColumn, or the scroll will not behave as expected if a room

@@ -112,6 +112,7 @@ fun HomeTopBar(
     filtersState: RoomListFiltersState,
     spaceFiltersState: SpaceFiltersState,
     modifier: Modifier = Modifier,
+    psstFolderTabs: @Composable (Modifier) -> Unit = {},
 ) {
     val contentPadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
     Column(modifier) {
@@ -176,12 +177,16 @@ fun HomeTopBar(
         )
         if (displayFilters) {
             TopAppBarScrollBehaviorLayout(scrollBehavior = scrollBehavior) {
+                Column {
+                // PSST (R-2612, L2-11): folder tabs above the filter chips (features/psstl2a)
+                psstFolderTabs(Modifier.padding(contentPadding).padding(bottom = 8.dp))
                 RoomListFiltersView(
                     state = filtersState,
                     modifier = Modifier
                         .padding(bottom = 16.dp)
                         .padding(contentPadding)
                 )
+                }
             }
         }
     }
