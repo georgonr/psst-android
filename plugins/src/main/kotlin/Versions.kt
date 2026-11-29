@@ -39,14 +39,14 @@ private const val versionYear = 26
  * Month of the version on 2 digits. Value must be in [1,12].
  * Do not update this value. it is updated by the release script.
  */
-private const val versionMonth = 11
+private const val versionMonth = 12
 
 /**
  * Release number in the month. Value must be in [0,99].
  * Do not update this value. it is updated by the release script.
  */
-// PSST (D99..D103): psst 26.11.2 (LoRa / Meshtastic, Slovak texts, R8 obfuscation); 26.11.1 = D94..D97.
-private const val versionReleaseNumber = 2
+// PSST (R-2612): psst 26.12.0 (L2 features from psst lab on every platform); 26.11.2 = D99..D103, 26.11.1 = D94..D97.
+private const val versionReleaseNumber = 0
 
 object Versions {
     /**
@@ -65,7 +65,12 @@ object Versions {
     private val UPSTREAM_VERSION_NAME = "$versionYear.${versionMonth.toString().padStart(2, '0')}.$versionReleaseNumber"
     // No spaces/parentheses: versionName is part of the User-Agent ("psst/<versionName> (<device>; …)") and
     // servers take the device name from the first parentheses (D60).
-    val VERSION_NAME = UPSTREAM_VERSION_NAME + "-b$PSST_BUILD_NUMBER+" +
+    // PSST (D120, R-2612): test builds for the "Testovacia verzia" channel of app.psst.pro/download carry "-test" in the
+    // versionName (PSST_TEST=1, CI input "test"); sign-release.sh / upload-download.sh route them by this marker and
+    // never to Google Play. Same app id, so it installs as an update over psst — the build number (GitHub run number)
+    // only grows, so its versionCode is higher than every earlier stable build.
+    val PSST_TEST: Boolean = System.getenv("PSST_TEST") == "1"
+    val VERSION_NAME = UPSTREAM_VERSION_NAME + (if (PSST_TEST) "-test" else "") + "-b$PSST_BUILD_NUMBER+" +
         "${PSST_BUILD_DATE.substring(0, 4)}-${PSST_BUILD_DATE.substring(4, 6)}-${PSST_BUILD_DATE.substring(6, 8)}"
 
     /**

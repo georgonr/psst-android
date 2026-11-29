@@ -30,5 +30,10 @@
     <uses-feature
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
+    <!-- PSST (R-2612): BLUETOOTH / BLUETOOTH_ADMIN imply a REQUIRED android.hardware.bluetooth for Google Play
+         (aapt dump badging of b59: "uses-feature: android.hardware.bluetooth") — declare it optional as well. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
 
 </manifest>
