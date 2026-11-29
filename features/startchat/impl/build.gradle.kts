@@ -38,6 +38,7 @@ dependencies {
     implementation(projects.libraries.usersearch.api)
     implementation(projects.services.analytics.api)
     implementation(libs.coil.compose)
+    implementation(projects.features.psstl2a.api) // PSST (R-2612)
     implementation(projects.features.createroom.api)
     implementation(projects.features.enterprise.api)
     api(projects.features.startchat.api)

@@ -8,7 +8,6 @@
 
 package io.element.android.features.roomdetails.impl
 
-import io.element.android.features.roomdetails.impl.psst.search.PsstRoomSearchNode
 import android.os.Parcelable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import io.element.android.features.roomdetails.impl.invite.RoomInviteMembersNode
 import io.element.android.features.roomdetails.impl.members.RoomMemberListNode
 import io.element.android.features.roomdetails.impl.members.details.RoomMemberDetailsNode
 import io.element.android.features.roomdetails.impl.notificationsettings.RoomNotificationSettingsNode
+import io.element.android.features.roomdetails.impl.psst.search.PsstRoomSearchNode
 import io.element.android.features.roomdetailsedit.api.RoomDetailsEditEntryPoint
 import io.element.android.features.securityandprivacy.api.SecurityAndPrivacyEntryPoint
 import io.element.android.features.userprofile.shared.UserProfileNodeHelper
@@ -214,6 +214,10 @@ class RoomDetailsFlowNode(
 
                     override fun psstNavigateToSearch() {
                         backstack.push(NavTarget.PsstSearch)
+                    }
+
+                    override fun psstOpenRoom(roomId: RoomId) {
+                        callback.handlePermalinkClick(PermalinkData.RoomLink(roomId.toRoomIdOrAlias()), pushToBackstack = true)
                     }
 
                     override fun navigateToAdminSettings() {

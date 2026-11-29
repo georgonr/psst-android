@@ -116,6 +116,7 @@ fun RoomDetailsView(
     openPollHistory: () -> Unit,
     openMediaGallery: () -> Unit,
     psstOpenSearch: () -> Unit = {},
+    psstSections: @Composable () -> Unit = {},
     openAdminSettings: () -> Unit,
     onJoinCallClick: (CallIntent) -> Unit,
     onPinnedMessagesClick: () -> Unit,
@@ -321,6 +322,8 @@ fun RoomDetailsView(
             PsstRoomSettingsSection(state.psstSettings)
             // PSST (D99): Link with LoRa (DM only)
             io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkSection(state.psstLoRa)
+            // PSST (R-2612): channel info, topics as tabs, no forwarding
+            psstSections()
             if (state.isEncrypted) {
                 PreferenceCategory(
                     title = stringResource(R.string.screen_room_details_security_title)

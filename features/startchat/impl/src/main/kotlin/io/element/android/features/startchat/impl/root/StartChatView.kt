@@ -63,6 +63,7 @@ fun StartChatView(
     onJoinByAddressClick: () -> Unit,
     onRoomDirectorySearchClick: () -> Unit,
     modifier: Modifier = Modifier,
+    psstOnNewChannelClick: (() -> Unit)? = null,
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -107,6 +108,7 @@ fun StartChatView(
                     onJoinByAddressClick = onJoinByAddressClick,
                     onRoomDirectorySearchClick = onRoomDirectorySearchClick,
                     onDmClick = onOpenDM,
+                    psstOnNewChannelClick = psstOnNewChannelClick,
                 )
             }
         }
@@ -168,6 +170,7 @@ private fun CreateRoomActionButtonsList(
     onJoinByAddressClick: () -> Unit,
     onRoomDirectorySearchClick: () -> Unit,
     onDmClick: (RoomId) -> Unit,
+    psstOnNewChannelClick: (() -> Unit)? = null,
 ) {
     LazyColumn(
         contentPadding = lazyColumnContentPadding,
@@ -178,6 +181,16 @@ private fun CreateRoomActionButtonsList(
                 text = stringResource(id = R.string.screen_create_room_action_create_room),
                 onClick = onNewRoomClick,
             )
+        }
+        // PSST (R-2612, L2-02): channel + discussion group (features/psstl2a)
+        if (psstOnNewChannelClick != null) {
+            item {
+                CreateRoomActionButton(
+                    iconRes = CompoundDrawables.ic_compound_public,
+                    text = stringResource(id = io.element.android.features.psstl2a.api.R.string.psst_home_new_channel),
+                    onClick = psstOnNewChannelClick,
+                )
+            }
         }
         item {
             CreateRoomActionButton(

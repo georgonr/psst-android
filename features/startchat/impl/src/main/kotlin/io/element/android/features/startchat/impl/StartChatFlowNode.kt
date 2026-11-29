@@ -18,10 +18,12 @@ import com.bumble.appyx.core.navigation.transition.JumpToEndTransitionHandler
 import com.bumble.appyx.core.node.Node
 import com.bumble.appyx.core.plugin.Plugin
 import com.bumble.appyx.navmodel.backstack.BackStack
+import com.bumble.appyx.navmodel.backstack.operation.pop
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.createroom.api.CreateRoomEntryPoint
+import io.element.android.features.psstl2a.api.PsstChannelCreateEntryPoint
 import io.element.android.features.startchat.api.StartChatEntryPoint
 import io.element.android.features.startchat.impl.joinbyaddress.JoinRoomByAddressNode
 import io.element.android.features.startchat.impl.root.StartChatNode
@@ -41,6 +43,7 @@ class StartChatFlowNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     private val createRoomEntryPoint: CreateRoomEntryPoint,
+    private val psstChannelCreateEntryPoint: PsstChannelCreateEntryPoint,
 ) : BaseFlowNode<StartChatFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = NavTarget.Root,
@@ -58,6 +61,10 @@ class StartChatFlowNode(
 
         @Parcelize
         data object JoinByAddress : NavTarget
+
+        // PSST (R-2612, L2-02)
+        @Parcelize
+        data object PsstNewChannel : NavTarget
     }
 
     private val callback: StartChatEntryPoint.Callback = callback()
@@ -90,6 +97,18 @@ class StartChatFlowNode(
             }
             NavTarget.JoinByAddress -> {
                 createNode<JoinRoomByAddressNode>(buildContext = buildContext, plugins = listOf(navigator))
+            }
+            NavTarget.PsstNewChannel -> {
+                val callback = object : PsstChannelCreateEntryPoint.Callback {
+                    override fun onChannelCreated(roomId: RoomId) {
+                        navigator.onRoomCreated(roomId.toRoomIdOrAlias(), emptyList())
+                    }
+
+                    override fun onCancel() {
+                        backstack.pop()
+                    }
+                }
+                psstChannelCreateEntryPoint.createNode(parentNode = this, buildContext = buildContext, callback = callback)
             }
         }
     }

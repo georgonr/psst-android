@@ -10,9 +10,11 @@ package io.element.android.features.startchat.impl
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.bumble.appyx.core.modality.BuildContext
+import com.bumble.appyx.core.node.Node
 import com.bumble.appyx.testing.junit4.util.MainDispatcherRule
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.createroom.test.FakeCreateRoomEntryPoint
+import io.element.android.features.psstl2a.api.PsstChannelCreateEntryPoint
 import io.element.android.features.startchat.api.StartChatEntryPoint
 import io.element.android.libraries.matrix.api.core.RoomIdOrAlias
 import io.element.android.tests.testutils.lambda.lambdaError
@@ -35,6 +37,9 @@ class DefaultStartChatEntryPointTest {
                 buildContext = buildContext,
                 plugins = plugins,
                 createRoomEntryPoint = FakeCreateRoomEntryPoint(),
+                psstChannelCreateEntryPoint = object : PsstChannelCreateEntryPoint {
+                    override fun createNode(parentNode: Node, buildContext: BuildContext, callback: PsstChannelCreateEntryPoint.Callback) = lambdaError()
+                },
             )
         }
         val callback = object : StartChatEntryPoint.Callback {

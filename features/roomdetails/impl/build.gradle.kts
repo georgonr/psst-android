@@ -57,6 +57,7 @@ dependencies {
     implementation(projects.features.invitepeople.api)
     // PSST (D99)
     implementation(projects.features.lora.api)
+    implementation(projects.features.psstl2a.api) // PSST (R-2612)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)

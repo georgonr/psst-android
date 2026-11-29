@@ -24,10 +24,12 @@ import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.leaveroom.api.LeaveRoomRenderer
+import io.element.android.features.psstl2a.api.PsstRoomDetailsExtension
 import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
 import io.element.android.libraries.architecture.appyx.launchMolecule
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.di.RoomScope
+import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
 import io.element.android.libraries.matrix.api.room.BaseRoom
@@ -46,6 +48,8 @@ class RoomDetailsNode(
     private val room: BaseRoom,
     private val analyticsService: AnalyticsService,
     private val leaveRoomRenderer: LeaveRoomRenderer,
+    // PSST (R-2612): channel info, topics toggle, no forwarding (features/psstl2a)
+    private val psstRoomDetailsExtension: PsstRoomDetailsExtension,
 ) : Node(buildContext, plugins = plugins), RoomDetailsNavigator {
     interface Callback : Plugin {
         fun navigateBack()
@@ -65,6 +69,7 @@ class RoomDetailsNode(
         fun navigateToReportRoom()
         fun navigateToSelectNewOwnersWhenLeaving()
         fun psstNavigateToSearch() = Unit
+        fun psstOpenRoom(roomId: RoomId) = Unit
     }
 
     private val presenter = presenterFactory.create(this)
@@ -132,6 +137,7 @@ class RoomDetailsNode(
             openPollHistory = callback::navigateToPollHistory,
             openMediaGallery = callback::navigateToMediaGallery,
             psstOpenSearch = callback::psstNavigateToSearch,
+            psstSections = { psstRoomDetailsExtension.Sections(openRoom = callback::psstOpenRoom) },
             openAdminSettings = callback::navigateToAdminSettings,
             onJoinCallClick = callback::navigateToRoomCall,
             onPinnedMessagesClick = callback::navigateToPinnedMessagesList,

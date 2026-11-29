@@ -410,6 +410,8 @@ class LoggedInFlowNode(
                                             initialElement = RoomNavigationTarget.Root(data.eventId),
                                             clearBackstack = false
                                         )
+                                            // PSST (R-2612): a link to a thread of another room opens the thread (channel comments)
+                                            .also { roomNode -> data.threadId?.let { roomNode.attachThread(it, null) } }
                                     }
                                 } else {
                                     backstack.replace(

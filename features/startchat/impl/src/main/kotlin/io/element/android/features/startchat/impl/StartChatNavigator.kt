@@ -23,6 +23,9 @@ interface StartChatNavigator : Plugin {
     fun onShowJoinRoomByAddress()
     fun onDismissJoinRoomByAddress()
     fun onOpenRoomDirectory()
+
+    // PSST (R-2612, L2-02)
+    fun psstOnCreateNewChannel() = Unit
 }
 
 class DefaultStartChatNavigator(
@@ -38,6 +41,10 @@ class DefaultStartChatNavigator(
 
     override fun onCreateNewRoom() {
         backstack.push(NavTarget.NewRoom)
+    }
+
+    override fun psstOnCreateNewChannel() {
+        backstack.push(NavTarget.PsstNewChannel)
     }
 
     override fun onShowJoinRoomByAddress() {
