@@ -47,6 +47,9 @@ data class PsstSaveRequest(
 
 /** Saved messages: personal encrypted room, ID in the account data `eu.macet.psst.saved_messages`. */
 interface PsstSavedMessagesService {
+    /** False only for [None] (screens and tests without the psst feature). */
+    val isAvailable: Boolean get() = true
+
     /** The Saved room of this account (null = none yet / not known). */
     val savedRoomId: StateFlow<RoomId?>
 
@@ -60,6 +63,7 @@ interface PsstSavedMessagesService {
 
     companion object {
         val None = object : PsstSavedMessagesService {
+            override val isAvailable = false
             override val savedRoomId: StateFlow<RoomId?> = MutableStateFlow(null)
             override suspend fun refresh() = Unit
             override suspend fun resolveRoom(create: Boolean): RoomId? = null

@@ -104,7 +104,9 @@ class PsstSavedMessagesLogic(
         val record = PsstSavedMessagesRecord(roomID = created.value, createdTimestamp = backend.now())
         createdHere = record
         // Race check: another device may have written its room in the meantime.
+        // A left room in the record must not win over the new one (the user can't use it any more).
         val latest = backend.fetchRecordJson().getOrNull()?.let { PsstSavedMessagesRecord.decode(it) }
+            ?.takeIf { it.roomID == record.roomID || backend.isJoined(RoomId(it.roomID)) }
         apply(PsstSavedMessagesResolution.resolve(latest, record))
         roomId.value
     }

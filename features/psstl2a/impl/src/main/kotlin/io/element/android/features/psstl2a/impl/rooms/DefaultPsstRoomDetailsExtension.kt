@@ -117,7 +117,11 @@ class DefaultPsstRoomDetailsExtension(
                     trailingContent = ListItemContent.Switch(checked = topics.enabled, enabled = canTopics && !isSaving),
                     enabled = canTopics && !isSaving,
                     onClick = if (canTopics) {
-                        { run(R.string.psst_topics_failed) { service.sendState(room.roomId, PsstRoomsEventType.TOPICS, topics.copy(enabled = !topics.enabled).json) } }
+                        {
+                            run(
+                            R.string.psst_topics_failed
+                        ) { service.sendState(room.roomId, PsstRoomsEventType.TOPICS, topics.copy(enabled = !topics.enabled).json) }
+                        }
                     } else {
                         null
                     },

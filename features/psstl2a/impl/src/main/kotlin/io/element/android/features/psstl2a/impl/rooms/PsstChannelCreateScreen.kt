@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
 import com.bumble.appyx.core.plugin.Plugin
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesBinding
@@ -52,7 +53,6 @@ import io.element.android.libraries.psstl2a.PsstChannelSpecs
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
 import kotlinx.coroutines.launch
-import dev.zacsweers.metro.AppScope
 
 @ContributesBinding(AppScope::class)
 class DefaultPsstChannelCreateEntryPoint : PsstChannelCreateEntryPoint {

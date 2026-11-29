@@ -90,7 +90,11 @@ data class PsstHomeState(
     val showPinnedSaved: Boolean,
     val folderTabs: @Composable (Modifier) -> Unit,
     val savedRow: @Composable (onOpenRoom: (RoomId) -> Unit) -> Unit,
-)
+) {
+    companion object {
+        val Empty = PsstHomeState(folderRoomIds = null, pinnedSavedRoomId = null, showPinnedSaved = false, folderTabs = {}, savedRow = {})
+    }
+}
 
 interface PsstHomeExtension {
     /** [isFiltering]: a filter chip, a space filter or the search is active (the Saved row is then not pinned). */
@@ -100,13 +104,7 @@ interface PsstHomeExtension {
     companion object {
         val None = object : PsstHomeExtension {
             @Composable
-            override fun present(isFiltering: Boolean) = PsstHomeState(
-                folderRoomIds = null,
-                pinnedSavedRoomId = null,
-                showPinnedSaved = false,
-                folderTabs = {},
-                savedRow = {},
-            )
+            override fun present(isFiltering: Boolean) = PsstHomeState.Empty
         }
     }
 }
