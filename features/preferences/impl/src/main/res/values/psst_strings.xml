@@ -6,5 +6,5 @@
     <string name="psst_about_delete_account">Delete account</string>
     <string name="psst_about_contact">Contact: psst@psst.pro</string>
     <!-- PSST (D99): copyright shown in About (licence texts and upstream copyright headers are unchanged) -->
-    <string name="psst_about_copyright" translatable="false">© 2026 GT</string>
+    <string name="psst_about_copyright" translatable="false">© 2026 GEOTON</string>
 </resources>
