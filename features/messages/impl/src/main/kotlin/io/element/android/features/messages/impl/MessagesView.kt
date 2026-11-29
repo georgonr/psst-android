@@ -8,6 +8,12 @@
 
 package io.element.android.features.messages.impl
 
+import io.element.android.libraries.textcomposer.model.VoiceMessageState
+
+import io.element.android.libraries.psstl2b.content.PsstTrimRange
+
+import io.element.android.features.messages.impl.timeline.psst.PsstVoiceTrimRow
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -588,6 +594,8 @@ private fun MessagesViewContent(
             onSendLocationClick = onSendLocationClick,
             onCreatePollClick = onCreatePollClick,
             enableTextFormatting = state.enableTextFormatting,
+            // PSST (R-2612)
+            roomId = state.roomId,
         )
 
         if (state.voiceMessageComposerState.showPermissionRationaleDialog) {
@@ -706,6 +714,14 @@ private fun MessagesViewComposerBottomSheetContents(
                 if (verificationViolation != null) {
                     DisabledComposerView(modifier = Modifier.fillMaxWidth())
                 } else {
+                    // PSST (R-2612, L2-07): trim a recorded voice message before sending it
+                    (state.voiceMessageComposerState.voiceMessageState as? VoiceMessageState.Preview)
+                        ?.takeIf { !it.isSending && it.duration.inWholeMilliseconds > PsstTrimRange.MIN_LENGTH_MS }
+                        ?.let { preview ->
+                            PsstVoiceTrimRow(preview.duration.inWholeMilliseconds, preview.waveform) { startMs, endMs ->
+                                state.voiceMessageComposerState.eventSink(VoiceMessageComposerEvent.PsstTrim(startMs, endMs))
+                            }
+                        }
                     MessageComposerView(
                         state = state.composerState,
                         voiceMessageState = state.voiceMessageComposerState,

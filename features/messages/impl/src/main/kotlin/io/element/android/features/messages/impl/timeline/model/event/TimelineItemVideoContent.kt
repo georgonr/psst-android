@@ -32,6 +32,8 @@ data class TimelineItemVideoContent(
     override val mimeType: String,
     override val formattedFileSize: String,
     override val fileExtension: String,
+    /** PSST (R-2612, L2-06): a round video message (MSC4546 info.circle / eu.macet.psst.round_video). */
+    val isRound: Boolean = false,
 ) : TimelineItemEventContentWithAttachment {
     override val type: String = "TimelineItemImageContent"
 

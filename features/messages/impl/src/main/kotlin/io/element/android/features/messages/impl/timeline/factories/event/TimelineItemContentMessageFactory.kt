@@ -214,6 +214,8 @@ class TimelineItemContentMessageFactory(
                     aspectRatio = aspectRatio,
                     formattedFileSize = fileSizeFormatter.format(messageType.info?.size ?: 0),
                     fileExtension = fileExtensionExtractor.extractFromName(messageType.filename),
+                    // PSST (R-2612, L2-06)
+                    isRound = messageType.info?.circle == true,
                 )
             }
             is AudioMessageType -> {

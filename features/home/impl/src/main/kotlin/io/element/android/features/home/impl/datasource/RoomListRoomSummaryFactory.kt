@@ -8,6 +8,8 @@
 
 package io.element.android.features.home.impl.datasource
 
+import io.element.android.features.psstl2b.api.PsstL2bService
+
 import dev.zacsweers.metro.Inject
 import io.element.android.features.home.impl.model.LatestEvent
 import io.element.android.features.home.impl.model.RoomListRoomSummary
@@ -34,6 +36,8 @@ class RoomListRoomSummaryFactory(
     private val roomLatestEventFormatter: RoomLatestEventFormatter,
     // PSST (D95)
     private val psstRoomSettingsService: PsstRoomSettingsService,
+    // PSST (R-2612): custom DM names (L2-19), "History cleared" preview (L2-18)
+    private val psstL2bService: PsstL2bService,
 ) {
     fun create(roomSummary: RoomSummary): RoomListRoomSummary {
         val roomInfo = roomSummary.info
@@ -41,7 +45,7 @@ class RoomListRoomSummaryFactory(
         return RoomListRoomSummary(
             id = roomSummary.roomId.value,
             roomId = roomSummary.roomId,
-            name = roomInfo.name,
+            name = psstL2bService.roomName(roomInfo) ?: roomInfo.name,
             numberOfUnreadMessages = roomInfo.numUnreadMessages,
             numberOfUnreadMentions = roomInfo.numUnreadMentions,
             numberOfUnreadNotifications = roomInfo.numUnreadNotifications,
@@ -52,7 +56,9 @@ class RoomListRoomSummaryFactory(
                 useRelative = true,
             ),
             // PSST (D95): no preview of a message that disappeared (best effort: checked when the room list updates).
-            latestEvent = if (psstRoomSettingsService.cachedSettings(roomSummary.roomId)
+            latestEvent = psstL2bService.roomListPreviewOverride(roomSummary.roomId, roomSummary.latestEventTimestamp)
+                ?.let { LatestEvent.Synced(content = it) }
+                ?: if (psstRoomSettingsService.cachedSettings(roomSummary.roomId)
                     .isExpired(originServerTs = roomSummary.latestEventTimestamp ?: Long.MAX_VALUE, nowMs = System.currentTimeMillis())) {
                 LatestEvent.None
             } else {

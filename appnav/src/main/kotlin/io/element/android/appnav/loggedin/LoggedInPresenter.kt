@@ -30,6 +30,7 @@ import im.vector.app.features.analytics.plan.UserProperties
 import io.element.android.features.networkmonitor.api.NetworkMonitor
 import io.element.android.features.networkmonitor.api.NetworkStatus
 import io.element.android.libraries.architecture.AsyncData
+import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.log.logger.LoggerTag
 import io.element.android.libraries.matrix.api.MatrixClient
@@ -67,6 +68,8 @@ class LoggedInPresenter(
     private val localNetworkPermissionAdvisor: LocalNetworkPermissionAdvisor,
     permissionsPresenterFactory: PermissionsPresenter.Factory,
     private val psstSearchIndexing: PsstSearchIndexing,
+    // PSST (R-2612): custom names sync, cleared-history index, scheduled messages
+    private val psstL2bService: PsstL2bService,
 ) : Presenter<LoggedInState> {
     private val localNetworkPermissionsPresenter: PermissionsPresenter =
         permissionsPresenterFactory.create(Manifest.permission.ACCESS_LOCAL_NETWORK)
@@ -83,6 +86,10 @@ class LoggedInPresenter(
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstSearchIndexing.runWhileVisible() }
+        }
+        // PSST (R-2612): the L2 features' background work of this session while psst is on screen
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstL2bService.runWhileVisible() }
         }
         LaunchedEffect(Unit) {
             sessionVerificationService.sessionVerifiedStatus
