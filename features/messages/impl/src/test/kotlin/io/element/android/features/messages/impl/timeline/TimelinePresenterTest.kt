@@ -2062,6 +2062,7 @@ class TimelinePresenterTest {
         toastHelper: ToastHelper = FakeToastHelper(),
     ): TimelinePresenter {
         return TimelinePresenter(
+            psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             timelineItemsFactoryCreator = aTimelineItemsFactoryCreator(),
             room = room,
             dispatchers = testCoroutineDispatchers(),

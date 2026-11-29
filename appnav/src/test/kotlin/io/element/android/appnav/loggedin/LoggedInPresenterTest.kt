@@ -132,6 +132,7 @@ class LoggedInPresenterTest {
         val encryptionService = FakeEncryptionService()
         val networkMonitor = FakeNetworkMonitor()
         LoggedInPresenter(
+            psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             matrixClient = FakeMatrixClient(
                 roomListService = roomListService,
                 encryptionService = encryptionService,
@@ -379,6 +380,7 @@ class LoggedInPresenterTest {
         networkMonitor: FakeNetworkMonitor = FakeNetworkMonitor(),
     ): LoggedInPresenter {
         return LoggedInPresenter(
+            psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             matrixClient = matrixClient,
             syncService = FakeSyncService(initialSyncState = syncState),
             pushService = pushService,

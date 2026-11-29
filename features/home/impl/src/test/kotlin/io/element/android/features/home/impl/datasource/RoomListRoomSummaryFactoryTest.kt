@@ -45,6 +45,7 @@ fun aRoomListRoomSummaryFactory(
     psstRoomSettingsService: io.element.android.libraries.matrix.api.room.psst.PsstRoomSettingsService =
         io.element.android.libraries.matrix.test.room.psst.FakePsstRoomSettingsService(),
 ) = RoomListRoomSummaryFactory(
+    psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
     dateFormatter = dateFormatter,
     roomLatestEventFormatter = roomLatestEventFormatter,
     psstRoomSettingsService = psstRoomSettingsService,

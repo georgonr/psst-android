@@ -52,6 +52,7 @@ import io.element.android.libraries.psstl2b.schedule.ScheduledMessageStore
 import io.element.android.libraries.psstl2b.schedule.ScheduledMessagesEngine
 import io.element.android.libraries.workmanager.api.di.MetroWorkerFactory
 import io.element.android.libraries.workmanager.api.di.WorkerKey
+import kotlinx.coroutines.delay
 import timber.log.Timber
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -202,7 +203,10 @@ class ScheduleWorker(
             return Result.success()
         }
         val engine = ScheduleEngines.create(context, client, credentialsProvider)
+        val sentBefore = engine.messages.value.sumOf { it.sentCount }
         engine.tick(forceServerSync = true)
+        // The message is in the SDK's send queue: give it time to leave before the process may be stopped.
+        if (engine.messages.value.sumOf { it.sentCount } != sentBefore || engine.messages.value.none { it.id == messageId }) delay(8_000)
         // Still due (send failed, offline): tell the user, without the text.
         val stillDue = engine.messages.value.firstOrNull { it.id == messageId }
             ?.nextTimeMs(engine.zone())?.let { it <= System.currentTimeMillis() } == true

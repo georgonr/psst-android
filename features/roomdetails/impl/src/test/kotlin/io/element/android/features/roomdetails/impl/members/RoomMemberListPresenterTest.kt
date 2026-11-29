@@ -249,6 +249,7 @@ private fun TestScope.createPresenter(
     encryptedService: FakeEncryptionService = FakeEncryptionService(),
     roomMemberModerationState: RoomMemberModerationState = aRoomMemberModerationState(),
 ) = RoomMemberListPresenter(
+    psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
     room = joinedRoom,
     coroutineDispatchers = coroutineDispatchers,
     roomMembersModerationPresenter = Presenter {

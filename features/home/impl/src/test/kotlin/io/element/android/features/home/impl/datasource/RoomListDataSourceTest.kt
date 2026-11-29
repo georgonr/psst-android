@@ -267,6 +267,7 @@ class RoomListDataSourceTest {
         dateTimeObserver: FakeDateTimeObserver = FakeDateTimeObserver(),
         analyticsService: FakeAnalyticsService = FakeAnalyticsService(),
     ) = RoomListDataSource(
+        psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
         roomListService = roomListService,
         roomListRoomSummaryFactory = roomListRoomSummaryFactory,
         coroutineDispatchers = testCoroutineDispatchers(),

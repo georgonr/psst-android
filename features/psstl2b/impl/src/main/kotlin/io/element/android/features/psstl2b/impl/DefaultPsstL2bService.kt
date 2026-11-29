@@ -26,9 +26,6 @@ import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.psst.PsstCredentialsProvider
 import io.element.android.libraries.matrix.api.room.psst.PsstRoomSettingsService
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
-import io.element.android.libraries.matrix.api.timeline.Timeline
-import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
-import io.element.android.libraries.matrix.api.timeline.item.virtual.VirtualTimelineItem
 import io.element.android.libraries.psstl2b.contacts.PsstNameResolver
 import io.element.android.libraries.psstl2b.contacts.PsstNicknameLocalCopy
 import io.element.android.libraries.psstl2b.contacts.PsstNicknameMap
@@ -39,14 +36,12 @@ import io.element.android.libraries.psstl2b.history.HistoryClearService
 import io.element.android.libraries.psstl2b.history.HistoryClearedMarker
 import io.element.android.libraries.psstl2b.history.HistoryCutoffFilter
 import io.element.android.libraries.psstl2b.history.HistoryRedactionProgress
-import io.element.android.libraries.psstl2b.history.HistoryTimelineEntry
 import io.element.android.libraries.psstl2b.schedule.ScheduledMessagesEngine
 import io.element.android.libraries.psstl2b.search.MessageSearchStore
 import io.element.android.libraries.psstl2b.search.SearchIndexFeeder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +53,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.concurrent.ConcurrentHashMap
 
@@ -99,7 +95,7 @@ class DefaultPsstL2bService(
     val historyServer = MatrixHistoryServer(credentials)
     val historyService = HistoryClearService(historyServer, client.sessionId.value, historyStore)
     private val blockedBackPagination = ConcurrentHashMap.newKeySet<RoomId>()
-    private val refreshedRooms = ConcurrentHashMap.newKeySet<RoomId>()
+    private val purgedDisappearingRooms = ConcurrentHashMap.newKeySet<RoomId>()
 
     /** Progress of a running "for everyone" clear, per room (the dialog may be closed meanwhile). */
     val redactionProgress = MutableStateFlow<Map<String, HistoryRedactionProgress>>(emptyMap())
@@ -162,41 +158,23 @@ class DefaultPsstL2bService(
             feedSearch(roomId, roomName, visible, names)
             withNicknames(visible, names)
         }.onStart {
-            // The room's marker may have been set on another device (iOS, web, another Android).
-            if (refreshedRooms.add(roomId)) scope.launch { historyService.refresh(roomId.value) }
+            // The room's marker may have been set on another device (iOS, web, another Android): read it at each opening.
+            scope.launch { historyService.refresh(roomId.value) }
         }
 
     private fun filterCutoff(roomId: RoomId, raw: List<MatrixTimelineItem>, marker: HistoryClearedMarker?): List<MatrixTimelineItem> {
-        if (marker == null) {
-            blockedBackPagination.remove(roomId)
-            return raw
-        }
-        val entries = raw.map { item ->
-            when (item) {
-                is MatrixTimelineItem.Event -> HistoryTimelineEntry.Event(item.event.timestamp, item.event.eventId?.value)
-                is MatrixTimelineItem.Virtual -> when (item.virtual) {
-                    is VirtualTimelineItem.DayDivider -> HistoryTimelineEntry.DayDivider
-                    VirtualTimelineItem.ReadMarker -> HistoryTimelineEntry.ReadMarker
-                    else -> HistoryTimelineEntry.Other
-                }
-                MatrixTimelineItem.Other -> HistoryTimelineEntry.Other
-            }
-        }
-        val reaches = HistoryCutoffFilter.reachesCutoff(entries, marker)
+        val (visible, reaches) = TimelineTransforms.hideCleared(raw, marker)
         if (reaches) blockedBackPagination.add(roomId) else blockedBackPagination.remove(roomId)
-        return HistoryCutoffFilter.visibleIndices(entries, marker).map { raw[it] }.filterNot { item ->
-            // The history before the cutoff is not loaded any more: no "loading older messages" spinner.
-            reaches && item is MatrixTimelineItem.Virtual &&
-                (item.virtual as? VirtualTimelineItem.LoadingIndicator)?.direction == Timeline.PaginationDirection.BACKWARDS
-        }
+        return visible
     }
 
     private fun feedSearch(roomId: RoomId, roomName: () -> String?, items: List<MatrixTimelineItem>, names: PsstNicknameMap) {
         // Rooms with disappearing messages are never indexed: their text must not outlive them here.
         if (roomSettingsService.cachedSettings(roomId).retentionMaxLifetimeMs != null) {
-            scope.launch(Dispatchers.IO) { searchFeeder.removeRoom(roomId.value) }
+            if (purgedDisappearingRooms.add(roomId)) scope.launch(Dispatchers.IO) { searchFeeder.removeRoom(roomId.value) }
             return
         }
+        purgedDisappearingRooms.remove(roomId)
         if (isHiddenRoom(roomId)) return
         val feed = TimelineIndexing.feedItems(roomId.value, roomName().orEmpty(), items) { userId, original ->
             PsstNameResolver.personName(userId, original, names)
@@ -205,25 +183,12 @@ class DefaultPsstL2bService(
         scope.launch(Dispatchers.IO) { runCatching { searchFeeder.feed(feed) }.onFailure { Timber.w(it, "PSST: indexing failed") } }
     }
 
-    private fun withNicknames(items: List<MatrixTimelineItem>, names: PsstNicknameMap): List<MatrixTimelineItem> {
-        if (names.names.isEmpty()) return items
-        return items.map { item ->
-            val event = (item as? MatrixTimelineItem.Event)?.event ?: return@map item
-            val nickname = names.nickname(event.sender.value) ?: return@map item
-            val profile = event.senderProfile
-            val newProfile = if (profile is ProfileDetails.Ready) {
-                profile.displayName?.takeIf { it.isNotEmpty() }?.let { nicknameStore.noteOriginal(it, event.sender.value) }
-                profile.copy(displayName = nickname, displayNameAmbiguous = false)
-            } else {
-                ProfileDetails.Ready(displayName = nickname, displayNameAmbiguous = false, avatarUrl = null, displayedStatus = null)
-            }
-            item.copy(event = event.copy(senderProfile = newProfile))
-        }
-    }
+    private fun withNicknames(items: List<MatrixTimelineItem>, names: PsstNicknameMap): List<MatrixTimelineItem> =
+        TimelineTransforms.withNicknames(items, names) { original, userId -> nicknameStore.noteOriginal(original, userId) }
 
     // MARK: - Background work
 
-    override suspend fun runWhileVisible() = coroutineScope {
+    override suspend fun runWhileVisible() = withContext(Dispatchers.Default) {
         registry.markCurrent(this@DefaultPsstL2bService)
         launch {
             // Names: retry (keys arriving on a fresh device, offline edits) every minute while visible.
