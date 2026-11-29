@@ -111,6 +111,17 @@ class StateContentFormatter(
                     }
                 }
             }
+            // PSST (R-2612, L2-12): no forwarding / saving
+            is OtherState.Custom if content.eventType == PsstRoomStateTypes.NO_FORWARD -> when (renderingMode) {
+                RenderingMode.RoomList -> null
+                RenderingMode.Timeline -> {
+                    if (PsstRoomStateContent.screenProtectionEnabled(content.contentJson)) {
+                        sp.getString(CommonStrings.psst_state_no_forward_on, senderDisambiguatedDisplayName)
+                    } else {
+                        sp.getString(CommonStrings.psst_state_no_forward_off, senderDisambiguatedDisplayName)
+                    }
+                }
+            }
             is OtherState.Custom -> when (renderingMode) {
                 RenderingMode.RoomList -> {
                     Timber.v("Filtering timeline item for room state change: $content")

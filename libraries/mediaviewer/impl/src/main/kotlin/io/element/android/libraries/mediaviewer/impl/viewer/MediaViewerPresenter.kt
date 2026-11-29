@@ -39,6 +39,8 @@ import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsState
+import io.element.android.libraries.matrix.api.room.psst.PsstRoomStateTypes
+import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
 import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.matrix.api.timeline.item.event.FormattedBody
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageFormat
@@ -51,6 +53,7 @@ import io.element.android.libraries.mediaviewer.impl.details.MediaBottomSheetSta
 import io.element.android.libraries.mediaviewer.impl.local.LocalMediaActions
 import io.element.android.libraries.mediaviewer.impl.model.MediaPermissions
 import io.element.android.libraries.mediaviewer.impl.model.mediaPermissions
+import io.element.android.libraries.psstl2a.PsstNoForwardContent
 import io.element.android.libraries.ui.strings.CommonStrings
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -73,6 +76,8 @@ class MediaViewerPresenter(
     private val textPillificator: TextPillificator,
     private val htmlMessageParser: HtmlMessageParser,
     private val featureFlagService: FeatureFlagService,
+    // PSST (R-2612, L2-12): "No forwarding / saving" in the room blocks save, share, open with and forward
+    private val psstL2aMatrixService: PsstL2aMatrixService? = null,
 ) : Presenter<MediaViewerState> {
     @AssistedFactory
     fun interface Factory {
@@ -82,6 +87,9 @@ class MediaViewerPresenter(
             dataSource: MediaViewerDataSource,
         ): MediaViewerPresenter
     }
+
+    private fun psstNoForward(): Boolean =
+        PsstNoForwardContent.isEnabled(psstL2aMatrixService?.cachedStateContent(room.roomId, PsstRoomStateTypes.NO_FORWARD))
 
     // Use a local snackbarDispatcher because this presenter is used in an Overlay Node
     private val snackbarDispatcher = SnackbarDispatcher()
@@ -156,14 +164,26 @@ class MediaViewerPresenter(
                 }
                 is MediaViewerEvent.SaveOnDisk -> {
                     mediaBottomSheetState = MediaBottomSheetState.Hidden
+                    if (psstNoForward()) {
+                        snackbarDispatcher.post(SnackbarMessage(CommonStrings.psst_nf_blocked))
+                        return
+                    }
                     coroutineScope.saveOnDisk(event.data.downloadedMedia.value)
                 }
                 is MediaViewerEvent.Share -> {
                     mediaBottomSheetState = MediaBottomSheetState.Hidden
+                    if (psstNoForward()) {
+                        snackbarDispatcher.post(SnackbarMessage(CommonStrings.psst_nf_blocked))
+                        return
+                    }
                     coroutineScope.share(event.data.downloadedMedia.value)
                 }
                 is MediaViewerEvent.OpenWith -> {
                     mediaBottomSheetState = MediaBottomSheetState.Hidden
+                    if (psstNoForward()) {
+                        snackbarDispatcher.post(SnackbarMessage(CommonStrings.psst_nf_blocked))
+                        return
+                    }
                     coroutineScope.open(event.data.downloadedMedia.value)
                 }
                 is MediaViewerEvent.Delete -> {
@@ -176,6 +196,10 @@ class MediaViewerPresenter(
                 }
                 is MediaViewerEvent.Forward -> {
                     mediaBottomSheetState = MediaBottomSheetState.Hidden
+                    if (psstNoForward()) {
+                        snackbarDispatcher.post(SnackbarMessage(CommonStrings.psst_nf_blocked))
+                        return
+                    }
                     navigator.onForwardClick(event.eventId)
                 }
                 is MediaViewerEvent.OpenInfo -> coroutineScope.launch {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2612, L2-12): texty stavu eu.macet.psst.no_forward v časovej osi. -->
+<resources>
+    <string name="psst_state_no_forward_on">%1$s zakázal(a) preposielanie a ukladanie správ</string>
+    <string name="psst_state_no_forward_off">%1$s povolil(a) preposielanie a ukladanie správ</string>
+    <string name="psst_nf_blocked">V tomto rozhovore to nie je povolené.</string>
+</resources>

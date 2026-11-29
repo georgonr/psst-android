@@ -28,7 +28,10 @@ object PsstRoomStateTypes {
     const val SCREEN_PROTECTION = "eu.macet.psst.screen_protection"
     const val SCREENSHOT_NOTICE_KEY = "eu.macet.psst.screenshot"
 
-    val all = setOf(RETENTION, RETENTION_UNSTABLE, SCREEN_PROTECTION)
+    // PSST (R-2612, L2-12): "No forwarding / saving" {"enabled": bool}, shown in the timeline like the settings above
+    const val NO_FORWARD = "eu.macet.psst.no_forward"
+
+    val all = setOf(RETENTION, RETENTION_UNSTABLE, SCREEN_PROTECTION, NO_FORWARD)
 
     fun isRetention(eventType: String): Boolean = eventType == RETENTION || eventType == RETENTION_UNSTABLE
 }

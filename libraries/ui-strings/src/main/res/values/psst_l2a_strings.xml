@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2612, L2-12): timeline texts of eu.macet.psst.no_forward (wording from iOS PsstOrganize). -->
+<resources>
+    <string name="psst_state_no_forward_on">%1$s turned off forwarding and saving of messages</string>
+    <string name="psst_state_no_forward_off">%1$s allowed forwarding and saving of messages</string>
+    <string name="psst_nf_blocked">Not allowed in this chat.</string>
+</resources>
