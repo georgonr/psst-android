@@ -106,6 +106,7 @@ import io.element.android.features.messages.impl.topbars.SelectionModeTopBar
 import io.element.android.features.messages.impl.topbars.ThreadTopBar
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessagePermissionRationaleDialog
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessageSendingFailedDialog
+import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.androidutils.ui.hideKeyboard
 import io.element.android.libraries.designsystem.atomic.molecules.ComposerAlertMolecule
@@ -639,6 +640,8 @@ private fun MessagesViewContent(
                 Column(
                     modifier = Modifier.onSizeChanged { topBannersHeightDp = with(density) { it.height.toDp() } },
                 ) {
+                    // PSST (R-2612): channel / discussion banner, topic tabs (features/psstl2a)
+                    LocalPsstTimelineExtras.current.Header(Modifier)
                     AnimatedVisibility(
                         visible = state.pinnedMessagesBannerState is PinnedMessagesBannerState.Visible && scrollBehavior.isVisible,
                         enter = expandVertically(),
@@ -662,6 +665,9 @@ private fun MessagesViewContent(
                         )
                     }
                 }
+            } else {
+                // PSST (R-2612): the psst dialogs (checklist composer) in a thread
+                LocalPsstTimelineExtras.current.Header(Modifier)
             }
 
             knockRequestsBannerView()

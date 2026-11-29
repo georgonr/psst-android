@@ -36,10 +36,14 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRedactedContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.canBeCopied
 import io.element.android.features.messages.impl.timeline.model.event.canBeForwarded
 import io.element.android.features.messages.impl.timeline.model.event.canReact
 import io.element.android.features.messages.impl.timeline.model.event.captionOrNull
+import io.element.android.features.psstl2a.api.PsstNoForwardService
+import io.element.android.features.psstl2a.api.PsstSavedMessagesService
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.dateformatter.api.DateFormatter
 import io.element.android.libraries.dateformatter.api.DateFormatterMode
@@ -79,6 +83,9 @@ class DefaultActionListPresenter(
     private val dateFormatter: DateFormatter,
     private val featureFlagService: FeatureFlagService,
     private val getRecentEmojis: GetRecentEmojis,
+    // PSST (R-2612, L2-12): "No forwarding / saving" hides forward, copy and "Save to Saved" (features/psstl2a)
+    private val psstNoForward: PsstNoForwardService = PsstNoForwardService.None,
+    private val psstSavedMessages: PsstSavedMessagesService = PsstSavedMessagesService.None,
 ) : ActionListPresenter {
     @AssistedFactory
     @ContributesBinding(RoomScope::class)
@@ -247,9 +254,34 @@ class DefaultActionListPresenter(
                 add(TimelineItemAction.Redact)
             }
         }
+            .psstAddSaveAndFilter(timelineItem, canSave = psstSavedMessages.isAvailable, noForward = psstNoForward.isEnabled(room.roomId))
             .postFilter(timelineItem.content)
             .sortedWith(comparator)
             .let(postProcessor::process)
+    }
+}
+
+/**
+ * PSST (R-2612, L2-10, L2-12): "Save to Saved" for remote messages; in a room with `eu.macet.psst.no_forward` on, the
+ * actions that copy a message out of the chat are taken away (as on iOS); a checklist is never edited (its items are
+ * matched by text).
+ */
+private fun Iterable<TimelineItemAction>.psstAddSaveAndFilter(item: TimelineItem.Event, canSave: Boolean, noForward: Boolean): Iterable<TimelineItemAction> {
+    val withSave = if (canSave && item.isRemote && (item.content.canBeForwarded() || item.content is TimelineItemTextBasedContent)) {
+        this + TimelineItemAction.PsstSaveToSaved
+    } else {
+        toList()
+    }
+    val isChecklist = (item.content as? TimelineItemTextContent)?.psstChecklist != null
+    return withSave.filter { action ->
+        when (action) {
+            TimelineItemAction.Forward,
+            TimelineItemAction.CopyText,
+            TimelineItemAction.CopyCaption,
+            TimelineItemAction.PsstSaveToSaved -> !noForward
+            TimelineItemAction.Edit -> !isChecklist
+            else -> true
+        }
     }
 }
 

@@ -37,6 +37,9 @@ enum class TimelineItemAction(
     Pin(CommonStrings.action_pin, CompoundDrawables.ic_compound_pin),
     Unpin(CommonStrings.action_unpin, CompoundDrawables.ic_compound_unpin),
 
+    // PSST (R-2612, L2-10): copies the message into the personal Saved room (features/psstl2a)
+    PsstSaveToSaved(io.element.android.features.psstl2a.api.R.string.psst_saved_action, CompoundDrawables.ic_compound_pin),
+
     // Note: these actions are not used in UI for now
     RetrySending(CommonStrings.action_retry, CompoundDrawables.ic_compound_send_solid),
     AbortSending(CommonStrings.action_cancel, CompoundDrawables.ic_compound_send_solid),

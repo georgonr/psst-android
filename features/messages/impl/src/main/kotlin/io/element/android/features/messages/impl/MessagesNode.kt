@@ -17,6 +17,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +44,8 @@ import io.element.android.features.messages.impl.timeline.components.customreact
 import io.element.android.features.messages.impl.timeline.di.LocalTimelineItemPresenterFactories
 import io.element.android.features.messages.impl.timeline.di.TimelineItemPresenterFactories
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
+import io.element.android.features.psstl2a.api.PsstMessagesCallbacks
+import io.element.android.features.psstl2a.api.PsstMessagesExtension
 import io.element.android.features.roommembermoderation.api.ModerationAction
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationRenderer
@@ -63,12 +66,14 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
+import io.element.android.libraries.matrix.api.core.toThreadId
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.alias.matches
 import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.matrix.api.timeline.item.TimelineItemDebugInfo
+import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
 import io.element.android.libraries.matrix.ui.media.contentvalidation.EventContentValidationCache
 import io.element.android.libraries.matrix.ui.media.contentvalidation.LocalEventContentValidationState
 import io.element.android.libraries.matrix.ui.model.getBestName
@@ -104,6 +109,8 @@ class MessagesNode(
     private val eventContentValidationCache: EventContentValidationCache,
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val timelineController: TimelineController,
+    // PSST (R-2612): channels, topics, checklists (features/psstl2a)
+    private val psstMessagesExtension: PsstMessagesExtension,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -287,6 +294,24 @@ class MessagesNode(
                     else -> Unit
                 }
             }
+            val psstCallbacks = remember(state.eventSink) {
+                object : PsstMessagesCallbacks {
+                    override fun openThread(rootEventId: EventId) = callback.navigateToThread(rootEventId.toThreadId(), null)
+
+                    override fun openRoom(roomId: RoomId, threadRootEventId: EventId?, via: List<String>) = callback.handlePermalinkClick(
+                        PermalinkData.RoomLink(
+                            roomIdOrAlias = roomId.toRoomIdOrAlias(),
+                            eventId = threadRootEventId,
+                            threadId = threadRootEventId?.toThreadId(),
+                            viaParameters = via.toImmutableList(),
+                        )
+                    )
+
+                    override fun toggleReaction(eventId: EventId, key: String) =
+                        state.eventSink(MessagesEvent.ToggleReaction(key, EventOrTransactionId.Event(eventId)))
+                }
+            }
+            psstMessagesExtension.Provide(threadRootEventId = null, callbacks = psstCallbacks) {
             MessagesView(
                 state = state,
                 onBackClick = { state.eventSink(MessagesEvent.MarkAsFullyReadAndExit) },
@@ -345,6 +370,7 @@ class MessagesNode(
                 },
                 onThreadsListClick = callback::navigateToThreadsList,
             )
+            }
             roomMemberModerationRenderer.Render(
                 state = state.roomMemberModerationState,
                 onSelectAction = { action, target ->

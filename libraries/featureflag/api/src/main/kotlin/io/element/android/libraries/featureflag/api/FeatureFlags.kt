@@ -67,7 +67,9 @@ enum class FeatureFlags(
         key = "feature.thread_timeline",
         title = "Threads",
         description = "Renders thread messages as a dedicated timeline. Restarting the app is required for this setting to fully take effect.",
-        defaultValue = { false },
+        // PSST (R-2612, L2-03, L2-04): on by default in psst (eu.macet.psst*) — channel comments and topics are threads (as in
+        // psst lab on iOS); upstream default (off) elsewhere, e.g. the unit tests' BuildMeta
+        defaultValue = { buildMeta -> buildMeta.applicationId.startsWith("eu.macet.psst") },
         isFinished = false,
         isInLabs = true,
     ),

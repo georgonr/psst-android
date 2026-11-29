@@ -21,6 +21,7 @@ import io.element.android.features.messages.impl.timeline.model.TimelineItemGrou
 import io.element.android.features.messages.impl.timeline.model.TimelineItemReactions
 import io.element.android.features.messages.impl.timeline.model.TimelineItemReadReceipts
 import io.element.android.features.messages.impl.timeline.model.TimelineItemThreadInfo
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.utils.messagesummary.MessageSummaryFormatter
 import io.element.android.libraries.core.bool.orTrue
 import io.element.android.libraries.dateformatter.api.DateFormatter
@@ -100,6 +101,9 @@ class TimelineItemEventFactory(
             null -> null
         }
 
+        val content = contentFactory.create(currentTimelineItem.event)
+        // PSST (R-2612, L2-08): the ticks / additions of a checklist are shown in it, not as reaction chips
+        val psstConsumedReactionKeys = (content as? TimelineItemTextContent)?.psstChecklist?.consumedReactionKeys.orEmpty()
         return TimelineItem.Event(
             id = currentTimelineItem.uniqueId,
             eventId = currentTimelineItem.eventId,
@@ -107,7 +111,7 @@ class TimelineItemEventFactory(
             senderId = currentSender,
             senderProfile = senderProfile,
             senderAvatar = senderAvatarData,
-            content = contentFactory.create(currentTimelineItem.event),
+            content = content,
             isMine = currentTimelineItem.event.isOwn,
             isEditable = currentTimelineItem.event.isEditable,
             canBeRepliedTo = currentTimelineItem.event.canBeRepliedTo,
@@ -115,7 +119,7 @@ class TimelineItemEventFactory(
             sentTime = sentTime,
             sentDate = sentDate,
             groupPosition = groupPosition,
-            reactionsState = currentTimelineItem.computeReactionsState(),
+            reactionsState = currentTimelineItem.computeReactionsState(psstConsumedReactionKeys),
             readReceiptState = currentTimelineItem.computeReadReceiptState(),
             localSendState = currentTimelineItem.event.localSendState,
             editSendState = currentTimelineItem.event.editSendState,
@@ -131,11 +135,11 @@ class TimelineItemEventFactory(
         )
     }
 
-    private fun MatrixTimelineItem.Event.computeReactionsState(): TimelineItemReactions {
+    private fun MatrixTimelineItem.Event.computeReactionsState(psstHiddenKeys: Set<String> = emptySet()): TimelineItemReactions {
         if (!config.computeReactions) {
             return TimelineItemReactions(reactions = persistentListOf())
         }
-        var aggregatedReactions = this.event.reactions.map { reaction ->
+        var aggregatedReactions = this.event.reactions.filter { it.key !in psstHiddenKeys }.map { reaction ->
             // Sort reactions within an aggregation by timestamp descending.
             // This puts the most recent at the top, useful in cases like the
             // reaction summary view or getting the most recent reaction.

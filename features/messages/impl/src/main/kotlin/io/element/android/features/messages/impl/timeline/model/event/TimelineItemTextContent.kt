@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl.timeline.model.event
 
 import io.element.android.libraries.htmlrenderer.api.DocumentNode
 import io.element.android.libraries.matrix.ui.messages.toPlainText
+import io.element.android.libraries.psstl2a.PsstChecklistState
 import org.jsoup.nodes.Document
 
 data class TimelineItemTextContent(
@@ -18,6 +19,8 @@ data class TimelineItemTextContent(
     override val formattedBody: CharSequence,
     override val isEdited: Boolean,
     override val messageTree: DocumentNode? = null,
+    // PSST (R-2612, L2-08): set when the message is a psst checklist (eu.macet.psst.checklist + its reactions)
+    val psstChecklist: PsstChecklistState? = null,
 ) : TimelineItemTextBasedContent {
     override val type: String = "TimelineItemTextContent"
     override val plainText: String = htmlDocument?.toPlainText() ?: body

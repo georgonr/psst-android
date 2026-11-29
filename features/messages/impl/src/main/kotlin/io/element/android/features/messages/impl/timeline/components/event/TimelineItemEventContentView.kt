@@ -45,6 +45,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
@@ -54,6 +55,8 @@ import io.element.android.features.messages.impl.timeline.model.event.ensureActi
 import io.element.android.features.messages.impl.timeline.model.event.formattedCaptionOrNull
 import io.element.android.features.messages.impl.timeline.protection.TimelineProtectionEvent
 import io.element.android.features.messages.impl.timeline.protection.TimelineProtectionState
+import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
+import io.element.android.features.psstl2a.api.PsstChecklistView
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.designsystem.components.EqualWidthColumn
 import io.element.android.libraries.htmlrenderer.api.DocumentNode
@@ -146,12 +149,27 @@ fun TimelineItemEventContentView(
                     content = content,
                     onContentLayoutChange = calculatedOnContentLayoutChange,
                 )
-                is TimelineItemTextBasedContent -> TimelineItemTextView(
-                    content = content,
-                    onLinkClick = onLinkClick,
-                    onLinkLongClick = onLinkLongClick,
-                    onContentLayoutChange = calculatedOnContentLayoutChange,
-                )
+                is TimelineItemTextBasedContent -> {
+                    val psstChecklist = (content as? TimelineItemTextContent)?.psstChecklist
+                    if (psstChecklist != null) {
+                        // PSST (R-2612, L2-08): checklist with checkboxes (features/psstl2a)
+                        val extras = LocalPsstTimelineExtras.current
+                        PsstChecklistView(
+                            state = psstChecklist,
+                            ownUserId = extras.ownUserId?.takeIf { eventId != null },
+                            senderName = { userId -> userId.removePrefix("@").substringBefore(":") },
+                            onToggleReaction = { key -> eventId?.let { extras.toggleChecklistReaction(it, key) } },
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    } else {
+                        TimelineItemTextView(
+                            content = content,
+                            onLinkClick = onLinkClick,
+                            onLinkLongClick = onLinkLongClick,
+                            onContentLayoutChange = calculatedOnContentLayoutChange,
+                        )
+                    }
+                }
                 is TimelineItemUnknownContent -> TimelineItemUnknownView(
                     content = content,
                     onContentLayoutChange = calculatedOnContentLayoutChange,

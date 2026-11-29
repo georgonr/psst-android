@@ -56,6 +56,8 @@ import io.element.android.features.messages.impl.timeline.model.event.htmlCaptio
 import io.element.android.features.messages.impl.timeline.protection.TimelineProtectionState
 import io.element.android.features.messages.impl.timeline.selectedEventIdsInTimelineOrder
 import io.element.android.features.messages.impl.voicemessages.composer.DefaultVoiceMessageComposerPresenter
+import io.element.android.features.psstl2a.api.PsstSaveRequest
+import io.element.android.features.psstl2a.api.PsstSavedMessagesService
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationState
@@ -137,6 +139,8 @@ class MessagesPresenter(
     private val markAsFullyRead: MarkAsFullyRead,
     private val liveLocationShareManager: ActiveLiveLocationShareManager,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
+    // PSST (R-2612, L2-10): "Save to Saved" (features/psstl2a)
+    private val psstSavedMessages: PsstSavedMessagesService = PsstSavedMessagesService.None,
 ) : Presenter<MessagesState> {
     @AssistedFactory
     interface Factory {
@@ -442,7 +446,30 @@ class MessagesPresenter(
             TimelineItemAction.ViewInTimeline -> Unit
             TimelineItemAction.RetrySending -> handleRetrySending(targetEvent)
             TimelineItemAction.AbortSending -> handleActionAbortSend(targetEvent)
+            TimelineItemAction.PsstSaveToSaved -> handlePsstSaveToSaved(targetEvent)
         }
+    }
+
+    /** PSST (R-2612, L2-10): text as a quote with where it came from; media re-sent through the forwarding path. */
+    private suspend fun handlePsstSaveToSaved(targetEvent: TimelineItem.Event) {
+        val eventId = targetEvent.eventId ?: return
+        val request = PsstSaveRequest(
+            roomId = room.roomId,
+            roomName = room.roomInfoFlow.value.name ?: room.roomId.value,
+            eventId = eventId,
+            senderId = targetEvent.senderId.value,
+            senderName = targetEvent.safeSenderName,
+            timestampMs = targetEvent.sentTimeMillis,
+            text = (targetEvent.content as? TimelineItemTextBasedContent)?.body,
+            forwardToRoom = { target ->
+                var result: Result<Unit> = Result.failure(IllegalStateException("no timeline"))
+                timelineController.invokeOnCurrentTimeline { result = forwardEvents(listOf(eventId), listOf(target)) }
+                result
+            },
+        )
+        psstSavedMessages.save(request)
+            .onSuccess { snackbarDispatcher.post(SnackbarMessage(io.element.android.features.psstl2a.api.R.string.psst_saved_done)) }
+            .onFailure { snackbarDispatcher.post(SnackbarMessage(io.element.android.features.psstl2a.api.R.string.psst_saved_failed)) }
     }
 
     private suspend fun handleRetrySending(targetEvent: TimelineItem.Event) {

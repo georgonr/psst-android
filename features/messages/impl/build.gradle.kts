@@ -80,6 +80,7 @@ dependencies {
     implementation(projects.features.roommembermoderation.api)
     // PSST (D99): LoRa cards in chat messages
     implementation(projects.features.lora.api)
+    implementation(projects.features.psstl2a.api) // PSST (R-2612)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)
@@ -92,6 +93,7 @@ dependencies {
     testImplementation(projects.features.networkmonitor.test)
     testImplementation(projects.features.messages.test)
     testImplementation(projects.features.lora.test)
+    testImplementation(projects.features.psstl2a.test)
     testImplementation(projects.services.analytics.test)
     testImplementation(projects.services.toolbox.test)
     testImplementation(projects.libraries.featureflag.test)

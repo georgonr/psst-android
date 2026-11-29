@@ -16,6 +16,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLegacyCallInviteContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLocationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.libraries.dateformatter.api.DateFormatter
 import io.element.android.libraries.dateformatter.api.DateFormatterMode
@@ -42,6 +43,9 @@ import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageTy
 import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecryptContent
 import io.element.android.libraries.matrix.api.timeline.item.event.UnknownContent
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
+import io.element.android.libraries.psstl2a.PsstChecklist
+import io.element.android.libraries.psstl2a.PsstChecklistAggregator
+import io.element.android.libraries.psstl2a.PsstReaction
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
 
@@ -71,7 +75,20 @@ class TimelineItemContentFactory(
             isEditable = eventTimelineItem.isEditable,
             sender = eventTimelineItem.sender,
             senderProfile = eventTimelineItem.senderProfile,
-        )
+        ).withPsstChecklist(eventTimelineItem)
+    }
+
+    /**
+     * PSST (R-2612, L2-08): a text message carrying `eu.macet.psst.checklist` is shown as a checklist; ticks and
+     * additions come from its reactions ("✅ item" / "➕ item"). Anything malformed stays a plain text message.
+     */
+    private fun TimelineItemEventContent.withPsstChecklist(item: EventTimelineItem): TimelineItemEventContent {
+        if (this !is TimelineItemTextContent || !PsstChecklist.bodyMayBeChecklist(body)) return this
+        val checklist = runCatching { PsstChecklist.decode(item.timelineItemDebugInfoProvider().originalJson) }.getOrNull() ?: return this
+        val reactions = item.reactions.map { reaction ->
+            PsstReaction(reaction.key, reaction.senders.map { PsstReaction.Sender(it.senderId.value, it.timestamp) })
+        }
+        return copy(psstChecklist = PsstChecklistAggregator.aggregate(checklist, item.sender.value, reactions))
     }
 
     /** PSST (D99): a text / notice message carrying a LoRa card links its sender (only its own card, newest wins). */
