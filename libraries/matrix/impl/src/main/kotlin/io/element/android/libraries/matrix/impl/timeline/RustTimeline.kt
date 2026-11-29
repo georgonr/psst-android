@@ -426,6 +426,8 @@ class RustTimeline(
                     },
                     mentions = null,
                     inReplyTo = inReplyToEventId?.value,
+                    // PSST (R-2612, L2-06): a round video also carries the psst marker (as iOS), besides info.circle.
+                    extraContentJson = if (videoInfo.circle) "{\"eu.macet.psst.round_video\":true}" else null,
                 ),
                 thumbnailSource = thumbnailFile?.path?.let(UploadSource::File),
                 videoInfo = videoInfo.map(),
