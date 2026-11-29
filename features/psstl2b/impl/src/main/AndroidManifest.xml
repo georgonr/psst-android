@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ PSST (R-2612): the psst L2 screens. Camera + microphone are asked at runtime only when the user records a round
+  ~ video message (L2-06); the app already declares both for photos, videos and voice messages.
+  ~
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application>
+        <activity
+            android:name=".ui.PsstL2bActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>
