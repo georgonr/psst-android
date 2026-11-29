@@ -86,7 +86,7 @@ class DefaultVoiceMessageComposerPresenter(
         var psstTrimmed by remember { mutableStateOf<PsstTrimmedVoice?>(null) }
         val recorderState = psstTrimmed?.takeIf { it.source == (rawRecorderState as? VoiceRecorderState.Finished)?.file }?.finished ?: rawRecorderState
         val playerState by player.state.collectAsState(initial = VoiceMessageComposerPlayer.State.Initial)
-        val keepScreenOn by remember { derivedStateOf { recorderState is VoiceRecorderState.Recording } }
+        val keepScreenOn by remember { derivedStateOf { rawRecorderState is VoiceRecorderState.Recording } }
         val permissionState by rememberUpdatedState(permissionsPresenter.present())
         var isSending by remember { mutableStateOf(false) }
         var showSendFailureDialog by remember { mutableStateOf(false) }
