@@ -85,6 +85,9 @@ class DefaultVoiceMessageComposerPresenter(
         // PSST (R-2612, L2-07): a trimmed copy of the finished recording replaces it for preview and sending.
         var psstTrimmed by remember { mutableStateOf<PsstTrimmedVoice?>(null) }
         val recorderState = psstTrimmed?.takeIf { it.source == (rawRecorderState as? VoiceRecorderState.Finished)?.file }?.finished ?: rawRecorderState
+        // PSST (R-2612): TextComposer remembers the send button's click per kind of state (Preview), so sending may run an
+        // event sink of an earlier composition — read the recording to send from a State that is always current.
+        val latestRecorderState by rememberUpdatedState(recorderState)
         val playerState by player.state.collectAsState(initial = VoiceMessageComposerPlayer.State.Initial)
         val keepScreenOn by remember { derivedStateOf { rawRecorderState is VoiceRecorderState.Recording } }
         val permissionState by rememberUpdatedState(permissionsPresenter.present())
@@ -157,7 +160,7 @@ class DefaultVoiceMessageComposerPresenter(
         }
 
         fun sendVoiceMessage(inReplyToEventId: EventId?) {
-            val finishedState = recorderState as? VoiceRecorderState.Finished
+            val finishedState = latestRecorderState as? VoiceRecorderState.Finished
             if (finishedState == null) {
                 val exception = VoiceMessageException.FileException("No file to send")
                 analyticsService.trackError(exception)

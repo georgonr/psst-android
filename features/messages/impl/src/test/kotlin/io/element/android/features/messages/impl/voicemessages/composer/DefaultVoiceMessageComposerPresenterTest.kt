@@ -38,6 +38,8 @@ import io.element.android.libraries.permissions.api.aPermissionsState
 import io.element.android.libraries.permissions.test.FakePermissionsPresenter
 import io.element.android.libraries.permissions.test.FakePermissionsPresenterFactory
 import io.element.android.libraries.preferences.api.store.VideoCompressionPreset
+import io.element.android.libraries.psstl2b.content.OggOpusTrimmer
+import io.element.android.libraries.psstl2b.content.PsstTrimRange
 import io.element.android.libraries.textcomposer.model.MessageComposerMode
 import io.element.android.libraries.textcomposer.model.VoiceMessagePlayerEvent
 import io.element.android.libraries.textcomposer.model.VoiceMessageRecorderEvent
@@ -427,6 +429,45 @@ class DefaultVoiceMessageComposerPresenterTest {
             deleteRecordingResult.assertions().isCalledOnce()
 
             testPauseAndDestroy(finalState)
+        }
+    }
+
+    @Test
+    fun `present - psst - send after trimming sends the trimmed recording, also from an earlier event sink`() = runTest {
+        // PSST (R-2612): TextComposer keeps the send button's click of the first Preview composition, so the send event can
+        // arrive through the event sink of the state before the trim (cross-platform test: the untrimmed file was sent).
+        val file = File("file.ogg")
+        file.writeBytes(psstOggOpus(packets = 500))
+        val waveform = (0 until 100).map { it / 100f }
+        val recorder = FakeVoiceRecorder(
+            recordingDuration = 10.seconds,
+            waveform = waveform,
+            startRecordResult = startRecordResult,
+            stopRecordResult = stopRecordResult,
+            deleteRecordingResult = deleteRecordingResult,
+        )
+        try {
+            val presenter = createDefaultVoiceMessageComposerPresenter(voiceRecorder = recorder)
+            presenter.test {
+                awaitItem().eventSink(VoiceMessageComposerEvent.RecorderEvent(VoiceMessageRecorderEvent.Start))
+                awaitItem().eventSink(VoiceMessageComposerEvent.RecorderEvent(VoiceMessageRecorderEvent.Stop))
+                var preview = awaitItem()
+                while (preview.voiceMessageState !is VoiceMessageState.Preview) preview = awaitItem()
+                val fullSize = (preview.voiceMessageState as VoiceMessageState.Preview).waveform.size
+                preview.eventSink(VoiceMessageComposerEvent.PsstTrim(2_000, 6_000))
+                var trimmed = awaitItem()
+                while ((trimmed.voiceMessageState as? VoiceMessageState.Preview)?.waveform?.size == fullSize) trimmed = awaitItem()
+                // the stale sink, as TextComposer calls it
+                preview.eventSink(VoiceMessageComposerEvent.SendVoiceMessage)
+                var state = awaitItem()
+                while (state.voiceMessageState != VoiceMessageState.Idle) state = awaitItem()
+                val expected = PsstTrimRange(10_000, 2_000, 6_000).slice(waveform)
+                sendVoiceMessageResult.assertions().isCalledOnce().with(any(), any(), value(expected), any())
+                testPauseAndDestroy(state)
+            }
+        } finally {
+            file.delete()
+            File(".").listFiles { f -> f.name.startsWith("file-trim-") }?.forEach { it.delete() }
         }
     }
 
@@ -887,3 +928,19 @@ private fun aVoiceMessageComposerEvent(
     messageType = Composer.MessageType.VoiceMessage,
     startsThread = null
 )
+
+/** A minimal Ogg/Opus stream of [packets] 20 ms packets (TOC config 1: SILK NB 20 ms, one frame). */
+private fun psstOggOpus(packets: Int): ByteArray {
+    val head = "OpusHead".toByteArray() + byteArrayOf(1, 1, 0x38, 0x01, 0x80.toByte(), 0xBB.toByte(), 0, 0, 0, 0, 0)
+    val tags = "OpusTags".toByteArray() + ByteArray(8)
+    val out = java.io.ByteArrayOutputStream()
+    OggOpusTrimmer.writePage(out, headerType = 0x02, granule = 0, serial = 7, sequence = 0, packets = listOf(head))
+    OggOpusTrimmer.writePage(out, headerType = 0x00, granule = 0, serial = 7, sequence = 1, packets = listOf(tags))
+    val audio = List(packets) { byteArrayOf(0x08, 0x42) }.chunked(50)
+    var granule = 312L
+    audio.forEachIndexed { i, chunk ->
+        granule += chunk.size * 960L
+        OggOpusTrimmer.writePage(out, if (i == audio.lastIndex) 0x04 else 0, granule, 7, i + 2, chunk)
+    }
+    return out.toByteArray()
+}
