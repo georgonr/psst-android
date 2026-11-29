@@ -146,13 +146,32 @@ class DefaultActionListPresenter(
         isThreadsEnabled: Boolean,
     ) = launch {
         target.value = ActionListState.Target.Loading(timelineItem)
+        // PSST (R-2612, L2-12): the menu opens at once with the last known "no forwarding" flag; when the homeserver
+        // answers with another value (changed on another device), the actions are rebuilt.
+        val cachedNoForward = psstNoForward.isEnabled(room.roomId)
+        publishActions(timelineItem, usersEventPermissions, isDeveloperModeEnabled, pinnedEventIds, target, isThreadsEnabled, cachedNoForward)
+        val freshNoForward = psstNoForward.isEnabledNow(room.roomId)
+        if (freshNoForward != cachedNoForward && target.value !is ActionListState.Target.None) {
+            publishActions(timelineItem, usersEventPermissions, isDeveloperModeEnabled, pinnedEventIds, target, isThreadsEnabled, freshNoForward)
+        }
+    }
 
+    private suspend fun publishActions(
+        timelineItem: TimelineItem.Event,
+        usersEventPermissions: UserEventPermissions,
+        isDeveloperModeEnabled: Boolean,
+        pinnedEventIds: ImmutableList<EventId>,
+        target: MutableState<ActionListState.Target>,
+        isThreadsEnabled: Boolean,
+        noForward: Boolean,
+    ) {
         val actions = buildActions(
             timelineItem = timelineItem,
             usersEventPermissions = usersEventPermissions,
             isDeveloperModeEnabled = isDeveloperModeEnabled,
             isEventPinned = pinnedEventIds.contains(timelineItem.eventId),
             isThreadsEnabled = isThreadsEnabled,
+            noForward = noForward,
         )
 
         val verifiedUserSendFailure = userSendFailureFactory.create(timelineItem.localSendState)
@@ -186,6 +205,7 @@ class DefaultActionListPresenter(
         isDeveloperModeEnabled: Boolean,
         isEventPinned: Boolean,
         isThreadsEnabled: Boolean,
+        noForward: Boolean,
     ): List<TimelineItemAction> {
         val canRedact = timelineItem.isMine && usersEventPermissions.canRedactOwn || !timelineItem.isMine && usersEventPermissions.canRedactOther
         return buildSet {
@@ -254,7 +274,7 @@ class DefaultActionListPresenter(
                 add(TimelineItemAction.Redact)
             }
         }
-            .psstAddSaveAndFilter(timelineItem, canSave = psstSavedMessages.isAvailable, noForward = psstNoForward.isEnabled(room.roomId))
+            .psstAddSaveAndFilter(timelineItem, canSave = psstSavedMessages.isAvailable, noForward = noForward)
             .postFilter(timelineItem.content)
             .sortedWith(comparator)
             .let(postProcessor::process)

@@ -30,6 +30,12 @@ interface PsstL2aMatrixService {
     /** Last known content without waiting (room list, action menus). */
     fun cachedStateContent(roomId: RoomId, eventType: String): String?
 
+    /**
+     * PSST (R-2612): reads the state from the homeserver now and updates the cache (the sync listener of the SDK does not
+     * always report a remote change of a custom state event). Returns the cached value when the request fails.
+     */
+    suspend fun refreshStateContent(roomId: RoomId, eventType: String): String? = cachedStateContent(roomId, eventType)
+
     suspend fun sendState(roomId: RoomId, eventType: String, contentJson: String): Result<Unit>
 
     /** Sends an `m.room.message` with the given content as is and returns its event ID. */

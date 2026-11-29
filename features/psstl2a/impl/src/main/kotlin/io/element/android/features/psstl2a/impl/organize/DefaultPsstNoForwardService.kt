@@ -16,6 +16,9 @@ import io.element.android.libraries.psstl2a.PsstOrganizeEventType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val REFRESH_TIMEOUT_MS = 2_000L
 
 @SingleIn(SessionScope::class)
 @ContributesBinding(SessionScope::class)
@@ -29,6 +32,12 @@ class DefaultPsstNoForwardService(
 
     override fun isEnabled(roomId: RoomId): Boolean =
         PsstNoForwardContent.isEnabled(matrixService.cachedStateContent(roomId, PsstOrganizeEventType.NO_FORWARD))
+
+    override suspend fun isEnabledNow(roomId: RoomId): Boolean =
+        PsstNoForwardContent.isEnabled(
+            withTimeoutOrNull(REFRESH_TIMEOUT_MS) { matrixService.refreshStateContent(roomId, PsstOrganizeEventType.NO_FORWARD) }
+                ?: matrixService.cachedStateContent(roomId, PsstOrganizeEventType.NO_FORWARD)
+        )
 
     override suspend fun setEnabled(roomId: RoomId, enabled: Boolean): Result<Unit> =
         matrixService.sendState(roomId, PsstOrganizeEventType.NO_FORWARD, PsstNoForwardContent.json(enabled))

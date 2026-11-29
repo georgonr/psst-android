@@ -8,6 +8,10 @@
 
 package io.element.android.features.messages.impl.actionlist
 
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.features.psstl2a.api.PsstNoForwardService
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.messages.impl.aUserEventPermissions
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemAction
@@ -66,6 +70,31 @@ class ActionListPresenterTest {
         presenter.test {
             val initialState = awaitItem()
             assertThat(initialState.target).isEqualTo(ActionListState.Target.None)
+        }
+    }
+
+    @Test
+    fun `present - psst - no forwarding switched on another device hides forward after the server read`() = runTest {
+        // PSST (R-2612): the cache still says "off", the homeserver says "on" (changed on web).
+        val noForward = object : PsstNoForwardService {
+            override fun isEnabledFlow(roomId: RoomId): Flow<Boolean> = flowOf(false)
+            override fun isEnabled(roomId: RoomId): Boolean = false
+            override suspend fun isEnabledNow(roomId: RoomId): Boolean = true
+            override suspend fun setEnabled(roomId: RoomId, enabled: Boolean): Result<Unit> = Result.success(Unit)
+        }
+        val presenter = createActionListPresenter(isDeveloperModeEnabled = false, psstNoForward = noForward)
+        presenter.test {
+            val initialState = awaitItem()
+            initialState.eventSink.invoke(
+                ActionListEvent.ComputeForMessage(
+                    event = aMessageEvent(isMine = false),
+                    userEventPermissions = aUserEventPermissions(canSendMessage = true, canSendReaction = true),
+                )
+            )
+            // the cached value (forward shown) may be conflated with the server's answer; the last state must follow the server
+            var state = awaitItem()
+            while ((state.target as? ActionListState.Target.Success)?.actions?.contains(TimelineItemAction.Forward) != false) state = awaitItem()
+            assertThat((state.target as ActionListState.Target.Success).actions).doesNotContain(TimelineItemAction.CopyText)
         }
     }
 
@@ -1597,6 +1626,7 @@ private fun createActionListPresenter(
     timelineMode: Timeline.Mode = Timeline.Mode.Live,
     featureFlagService: FakeFeatureFlagService = FakeFeatureFlagService(),
     recentEmojis: GetRecentEmojis = GetRecentEmojis { Result.success(persistentListOf()) },
+    psstNoForward: PsstNoForwardService = PsstNoForwardService.None,
 ): ActionListPresenter {
     val preferencesStore = InMemoryAppPreferencesStore(isDeveloperModeEnabled = isDeveloperModeEnabled)
     return DefaultActionListPresenter(
@@ -1608,5 +1638,6 @@ private fun createActionListPresenter(
         timelineMode = timelineMode,
         featureFlagService = featureFlagService,
         getRecentEmojis = recentEmojis,
+        psstNoForward = psstNoForward,
     )
 }

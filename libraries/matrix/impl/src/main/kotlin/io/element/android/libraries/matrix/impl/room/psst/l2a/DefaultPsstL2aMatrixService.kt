@@ -69,10 +69,21 @@ class DefaultPsstL2aMatrixService(
     override fun cachedStateContent(roomId: RoomId, eventType: String): String? = stateOf(roomId, eventType).value
 
     override fun stateContentFlow(roomId: RoomId, eventType: String): Flow<String?> =
-        stateOf(roomId, eventType).asStateFlow().onStart { observe(roomId, eventType) }
+        stateOf(roomId, eventType).asStateFlow().onStart {
+            // First subscriber: sync listener + server read; later subscribers (room reopened): a fresh server read.
+            if (!observe(roomId, eventType)) matrixClient.sessionCoroutineScope.launch { refreshStateContent(roomId, eventType) }
+        }
 
-    private fun observe(roomId: RoomId, eventType: String) {
-        if (!observed.add(key(roomId, eventType))) return
+    override suspend fun refreshStateContent(roomId: RoomId, eventType: String): String? = withContext(dispatchers.io) {
+        runCatchingExceptions { getJson("/_matrix/client/v3/rooms/${Uri.encode(roomId.value)}/state/${Uri.encode(eventType)}/") }
+            .onSuccess { update(roomId, eventType, it) }
+            .onFailure { Timber.w(it, "PSST: state $eventType not read from the homeserver") }
+        cachedStateContent(roomId, eventType)
+    }
+
+    /** Starts observing [eventType] in [roomId]; false = already observed. */
+    private fun observe(roomId: RoomId, eventType: String): Boolean {
+        if (!observed.add(key(roomId, eventType))) return false
         val scope = matrixClient.sessionCoroutineScope
         scope.launch {
             val room = withContext(dispatchers.io) { runCatchingExceptions { client.getRoom(roomId.value) }.getOrNull() }
@@ -84,13 +95,10 @@ class DefaultPsstL2aMatrixService(
                 .onEach { events -> events.firstOrNull { it.stateKey == "" }?.let { update(roomId, eventType, it.contentJson) } }
                 .onCompletion { room.close() }
                 .launchIn(scope)
-            withContext(dispatchers.io) {
-                runCatchingExceptions { getJson("/_matrix/client/v3/rooms/${Uri.encode(roomId.value)}/state/${Uri.encode(eventType)}/") }
-                    // null = 404: the state was never set.
-                    .onSuccess { update(roomId, eventType, it) }
-                    .onFailure { Timber.w(it, "PSST: state $eventType not read from the homeserver") }
-            }
+            // null = 404: the state was never set.
+            refreshStateContent(roomId, eventType)
         }
+        return true
     }
 
     private fun update(roomId: RoomId, eventType: String, contentJson: String?) {

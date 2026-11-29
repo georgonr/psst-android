@@ -22,6 +22,9 @@ interface PsstNoForwardService {
     /** Last known value without waiting (action menus). */
     fun isEnabled(roomId: RoomId): Boolean
 
+    /** PSST (R-2612): the value read from the homeserver (short timeout), else the last known one. */
+    suspend fun isEnabledNow(roomId: RoomId): Boolean = isEnabled(roomId)
+
     suspend fun setEnabled(roomId: RoomId, enabled: Boolean): Result<Unit>
 
     companion object {
