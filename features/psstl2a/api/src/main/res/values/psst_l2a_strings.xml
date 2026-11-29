@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2612): channels, topics, checklists, Saved messages, folders, no forwarding. Wording from the iOS packages
+     PsstRooms, PsstContent, PsstOrganize (Localizable.strings). Keep values-sk in sync. -->
+<resources>
+    <!-- Channels: creation -->
+    <string name="psst_channel_create_title">New channel</string>
+    <string name="psst_channel_create_action">Create</string>
+    <string name="psst_channel_create_name">Channel name</string>
+    <string name="psst_channel_create_topic">Description (optional)</string>
+    <string name="psst_channel_create_intro">Only you and the admins you choose post in a channel. Everyone else reads, reacts and comments.</string>
+    <string name="psst_channel_create_access">Who can join</string>
+    <string name="psst_channel_access_public">Anyone with the link</string>
+    <string name="psst_channel_access_invite">Only invited people</string>
+    <string name="psst_channel_access_public_footer">The channel is not listed anywhere; people join through its psst.pro link.</string>
+    <string name="psst_channel_access_invite_footer">People join only when you invite them.</string>
+    <string name="psst_channel_create_alias">Channel address</string>
+    <string name="psst_channel_create_alias_invalid">Use only lower-case letters, digits and . _ = -</string>
+    <string name="psst_channel_create_link_by_id">Without an address, the link is generated after the channel is created.</string>
+    <string name="psst_channel_create_e2ee">End-to-end encrypted, like every chat in psst</string>
+    <string name="psst_channel_create_how_footer">psst creates two encrypted rooms: the channel and its discussion group. Other psst apps show them as two chats.</string>
+    <string name="psst_channel_create_invalid">Check the channel name and address.</string>
+    <string name="psst_channel_create_failed_alias">The channel could not be created. The address may already be taken.</string>
+    <string name="psst_channel_create_failed_link">The channel was created, but its discussion group could not be linked. Try again later.</string>
+    <string name="psst_channel_discussion_room_name">%1$s – discussion</string>
+    <string name="psst_channel_discussion_room_topic">Comments on the posts of the channel %1$s</string>
+    <!-- Channels: posts and comments -->
+    <string name="psst_channel_anchor_body">💬 Comments on a post in %1$s: “%2$s”\n%3$s</string>
+    <string name="psst_channel_comments_none">Comment</string>
+    <string name="psst_channel_comments_count">Comments: %1$d</string>
+    <string name="psst_channel_comment_failed">The comment could not be sent.</string>
+    <string name="psst_channel_banner_title">Channel</string>
+    <string name="psst_channel_banner_admin">Members: %1$d · you can post</string>
+    <string name="psst_channel_banner_member">Members: %1$d · only admins post</string>
+    <string name="psst_channel_banner_discussion">Discussion</string>
+    <string name="psst_channel_info_header">Channel</string>
+    <string name="psst_channel_info_link">Invite link</string>
+    <string name="psst_channel_info_copy">Copy link</string>
+    <string name="psst_channel_info_copied">Copied</string>
+    <string name="psst_channel_info_share">Share</string>
+    <string name="psst_channel_info_discussion">Open discussion group</string>
+    <string name="psst_discussion_banner">Comments on the posts of a channel.</string>
+    <string name="psst_discussion_banner_open">Open channel</string>
+    <string name="psst_home_new_channel">New channel</string>
+    <!-- Topics -->
+    <string name="psst_topics_title">Topics</string>
+    <string name="psst_topics_new">New topic</string>
+    <string name="psst_topics_rename">Rename topic</string>
+    <string name="psst_topics_close">Close topic</string>
+    <string name="psst_topics_reopen">Reopen topic</string>
+    <string name="psst_topics_replies">Replies: %1$d</string>
+    <string name="psst_topics_no_replies">No replies</string>
+    <string name="psst_topics_show_closed">Closed (%1$d)</string>
+    <string name="psst_topics_hide_closed">Hide closed</string>
+    <string name="psst_topics_editor_placeholder">Topic name</string>
+    <string name="psst_topics_editor_create">Create</string>
+    <string name="psst_topics_editor_create_footer">A topic is a thread of this group. Other psst apps show it as a thread starting with 📌.</string>
+    <string name="psst_topics_editor_rename_footer">Renaming edits the first message of the topic.</string>
+    <string name="psst_topics_failed">The topic could not be changed.</string>
+    <string name="psst_topics_settings_toggle">Show topics as tabs</string>
+    <string name="psst_topics_settings_footer">Threads of this group are shown as topics above the messages. Only admins can turn this on or off.</string>
+    <!-- Checklists -->
+    <string name="psst_checklist">Checklist</string>
+    <string name="psst_checklist_new">New checklist</string>
+    <string name="psst_checklist_progress">%1$d/%2$d</string>
+    <string name="psst_checklist_add_item">Add item</string>
+    <string name="psst_checklist_add">Add</string>
+    <string name="psst_checklist_item_placeholder">Item</string>
+    <string name="psst_checklist_remove_item">Remove item</string>
+    <string name="psst_checklist_title_placeholder">E.g. Shopping</string>
+    <string name="psst_checklist_title_header">Title</string>
+    <string name="psst_checklist_allow_others">Others can add items</string>
+    <string name="psst_checklist_allow_others_footer_on">Everyone in the chat can tick items off and add new ones.</string>
+    <string name="psst_checklist_allow_others_footer_off">Everyone in the chat can tick items off; only you can add new ones.</string>
+    <string name="psst_checklist_create">Create</string>
+    <string name="psst_checklist_ticked_by">✓ %1$s, %2$s</string>
+    <string name="psst_checklist_added_by">added by %1$s</string>
+    <string name="psst_checklist_send_failed">The checklist could not be sent.</string>
+    <!-- Folders -->
+    <string name="psst_folder_all">All</string>
+    <string name="psst_folders_title">Folders</string>
+    <string name="psst_folders_edit">Edit folders</string>
+    <string name="psst_folders_create">Create folder</string>
+    <string name="psst_folders_footer">Folders sort your chats into tabs above the chat list. They are synced to all your devices in your Matrix account data, which stores only the folder names, rules and room IDs — never messages.</string>
+    <string name="psst_folders_read_only">These folders were saved by a newer version of psst. Update the app to change them.</string>
+    <string name="psst_folders_save_failed">The folders could not be saved. Check your connection and try again.</string>
+    <string name="psst_folders_suggested">Suggested folders</string>
+    <string name="psst_folders_add">Add</string>
+    <string name="psst_folder_chat_count">Chats: %1$d</string>
+    <string name="psst_folder_suggest_unread">Unread</string>
+    <string name="psst_folder_suggest_direct">People</string>
+    <string name="psst_folder_suggest_groups">Groups</string>
+    <string name="psst_folder_suggest_channels">Channels</string>
+    <string name="psst_folder_delete">Delete folder</string>
+    <string name="psst_folder_move_left">Move left</string>
+    <string name="psst_folder_move_right">Move right</string>
+    <string name="psst_editor_new">New folder</string>
+    <string name="psst_editor_edit">Edit folder</string>
+    <string name="psst_editor_emoji">Emoji</string>
+    <string name="psst_editor_name">Name, e.g. Work</string>
+    <string name="psst_editor_include">Included chats</string>
+    <string name="psst_editor_exclude">Excluded chats</string>
+    <string name="psst_editor_preview">Chats in this folder now: %1$d</string>
+    <string name="psst_editor_need_name">Enter a name for the folder.</string>
+    <string name="psst_editor_need_rule">Include at least one type of chat or one chat.</string>
+    <string name="psst_rule_direct">Direct chats</string>
+    <string name="psst_rule_groups">Groups</string>
+    <string name="psst_rule_channels">Channels</string>
+    <string name="psst_rule_exclude_read">Read chats</string>
+    <string name="psst_rule_exclude_muted">Muted chats</string>
+    <string name="psst_rule_chat_include">Include</string>
+    <string name="psst_rule_chat_exclude">Exclude</string>
+    <!-- Saved messages -->
+    <string name="psst_saved_title">Saved</string>
+    <string name="psst_saved_room_name">Saved</string>
+    <string name="psst_saved_room_topic">Your saved messages. Only you are a member; end-to-end encrypted.</string>
+    <string name="psst_saved_pinned">Pinned</string>
+    <string name="psst_saved_create_hint">Tap to create your personal end-to-end encrypted room for saved messages.</string>
+    <string name="psst_saved_empty_hint">Save messages here with “Save” in the message menu.</string>
+    <string name="psst_saved_create_failed">The Saved room could not be created. Check your connection and try again.</string>
+    <string name="psst_saved_action">Save to Saved</string>
+    <string name="psst_saved_done">Saved</string>
+    <string name="psst_saved_failed">The message could not be saved.</string>
+    <string name="psst_saved_attribution">%1$s · %2$s · %3$s</string>
+    <!-- No forwarding -->
+    <string name="psst_nf_title">No forwarding or saving</string>
+    <string name="psst_nf_explanation">When on, psst hides forwarding, copying, saving and sharing of the messages in this chat for all members. It only applies in psst apps: other Matrix apps ignore it, and it cannot stop screenshots or photos of the screen — turn on screen protection too.</string>
+    <string name="psst_nf_admins_only">Only admins of this chat can change it.</string>
+    <string name="psst_nf_failed">The setting could not be changed.</string>
+    <string name="psst_nf_menu_notice">Forwarding, copying and saving are turned off in this chat.</string>
+    <string name="psst_nf_state_on">%1$s turned off forwarding and saving of messages</string>
+    <string name="psst_nf_state_off">%1$s allowed forwarding and saving of messages</string>
+</resources>

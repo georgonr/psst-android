@@ -55,6 +55,8 @@ dependencies {
     implementation(projects.libraries.architecture)
     implementation(projects.services.analytics.api)
     implementation(projects.libraries.sessionStorage.api)
+    // PSST (R-2612): L2 codecs (channels, topics, checklists, folders, Saved, no forwarding) used by PsstL2aMatrixService
+    api(projects.libraries.psstl2a)
 
     testCommonDependencies(libs)
     testImplementation(projects.libraries.matrix.test)
