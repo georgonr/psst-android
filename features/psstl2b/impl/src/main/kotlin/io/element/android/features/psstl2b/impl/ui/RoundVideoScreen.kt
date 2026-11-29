@@ -94,6 +94,7 @@ import java.io.FileOutputStream
 import java.util.Date
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
+import timber.log.Timber
 
 private data class RoundVideoFile(val video: File, val thumbnail: File, val durationMs: Long)
 
@@ -224,7 +225,7 @@ internal fun RoundVideoScreen(service: DefaultPsstL2bService, roomId: RoomId, on
                     },
                 )
                 else -> if (granted) {
-                    CameraPreview(lifecycleOwner, videoCapture, circle)
+                    CameraPreview(lifecycleOwner, videoCapture, circle, onError = { phase = RecorderPhase.Failed(failedText) })
                 } else {
                     Text(stringResource(R.string.psst_l2_round_video_permission_denied), modifier = Modifier.padding(24.dp))
                 }
@@ -271,7 +272,12 @@ internal fun RoundVideoScreen(service: DefaultPsstL2bService, roomId: RoomId, on
 }
 
 @Composable
-private fun CameraPreview(lifecycleOwner: androidx.lifecycle.LifecycleOwner, videoCapture: VideoCapture<Recorder>, modifier: Modifier) {
+private fun CameraPreview(
+    lifecycleOwner: androidx.lifecycle.LifecycleOwner,
+    videoCapture: VideoCapture<Recorder>,
+    modifier: Modifier,
+    onError: () -> Unit,
+) {
     val context = LocalContext.current
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     DisposableEffect(lifecycleOwner) {
@@ -281,7 +287,12 @@ private fun CameraPreview(lifecycleOwner: androidx.lifecycle.LifecycleOwner, vid
                 val provider = providerFuture.get()
                 val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                 provider.unbindAll()
-                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_FRONT_CAMERA, preview, videoCapture)
+                // PSST (R-2612): selfie camera as on iOS; a device without one records with the back camera.
+                val camera = if (provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                provider.bindToLifecycle(lifecycleOwner, camera, preview, videoCapture)
+            }.onFailure {
+                Timber.e(it, "PSST: camera for the round video not available")
+                onError()
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose { runCatching { providerFuture.get().unbindAll() } }
