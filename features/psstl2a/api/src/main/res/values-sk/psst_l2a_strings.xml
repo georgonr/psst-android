@@ -38,6 +38,8 @@
     <string name="psst_discussion_banner">Komentáre k príspevkom kanála.</string>
     <string name="psst_discussion_banner_open">Otvoriť kanál</string>
     <string name="psst_home_new_channel">Nový kanál</string>
+    <!-- PSST (R-2701) -->
+    <string name="psst_topics_all">Všetky</string>
     <string name="psst_topics_title">Témy</string>
     <string name="psst_topics_new">Nová téma</string>
     <string name="psst_topics_rename">Premenovať tému</string>

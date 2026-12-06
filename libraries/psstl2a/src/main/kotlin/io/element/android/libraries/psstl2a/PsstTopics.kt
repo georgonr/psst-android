@@ -180,3 +180,37 @@ object PsstTopicMerge {
         .thenByDescending { it.lastActivity }
         .thenBy { it.rootEventID }
 }
+
+/** PSST (R-2701): one chip of the topic bar above a group's timeline. */
+sealed interface PsstTopicTab {
+    /** "Všetky / All": the whole group timeline (every topic's root with its thread summary and the other messages). */
+    data object All : PsstTopicTab
+
+    data class Topic(val topic: PsstTopic) : PsstTopicTab
+
+    /** Shows / hides the closed topics. */
+    data class ClosedToggle(val closedCount: Int, val showingClosed: Boolean) : PsstTopicTab
+
+    data object New : PsstTopicTab
+}
+
+object PsstTopicTabs {
+    /**
+     * The chips in order, as iOS PsstTopicsBar: "All" first (the group timeline, selected while it is shown), the
+     * topics in tab order (closed ones only when [showClosed]), the closed toggle when any is closed, "+".
+     */
+    fun tabs(topics: List<PsstTopic>, showClosed: Boolean): List<PsstTopicTab> = buildList {
+        add(PsstTopicTab.All)
+        topics.sortedWith(PsstTopicMerge.tabOrder).filter { showClosed || !it.isClosed }.forEach { add(PsstTopicTab.Topic(it)) }
+        val closedCount = topics.count { it.isClosed }
+        if (closedCount > 0) add(PsstTopicTab.ClosedToggle(closedCount, showClosed))
+        add(PsstTopicTab.New)
+    }
+
+    /** "All" is the selected tab on the group timeline; a topic's own thread screen has no topic bar. */
+    fun isSelected(tab: PsstTopicTab, threadRootEventID: String?): Boolean = when (tab) {
+        PsstTopicTab.All -> threadRootEventID == null
+        is PsstTopicTab.Topic -> tab.topic.rootEventID == threadRootEventID
+        else -> false
+    }
+}
