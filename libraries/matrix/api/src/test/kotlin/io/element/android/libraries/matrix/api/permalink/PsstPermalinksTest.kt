@@ -109,4 +109,18 @@ class PsstPermalinksTest {
             assertThat(PsstPermalinks.parse(it)).isNull()
         }
     }
+
+    // PSST (R-2701)
+    @Test
+    fun `community links`() {
+        assertThat(PsstPermalinks.community("!Space:psst.pro")).isEqualTo("https://psst.pro/c/!Space:psst.pro?via=psst.pro")
+        assertThat(PsstPermalinks.community("#klub:psst.pro")).isEqualTo("https://psst.pro/c/%23klub:psst.pro?via=psst.pro")
+        assertThat(PsstPermalinks.parse("https://psst.pro/c/!Space:psst.pro?via=psst.pro"))
+            .isEqualTo(PsstPermalinks.Link.Room("!Space:psst.pro", via = listOf("psst.pro")))
+        assertThat(PsstPermalinks.parse("https://www.psst.pro/c/%23klub:psst.pro")).isEqualTo(PsstPermalinks.Link.Room("#klub:psst.pro"))
+        assertThat(PsstPermalinks.parse("https://psst.pro/c/#klub:psst.pro")).isEqualTo(PsstPermalinks.Link.Room("#klub:psst.pro"))
+        assertThat(PsstPermalinks.parse("https://psst.pro/c/")).isNull()
+        assertThat(PsstPermalinks.parse("https://psst.pro/c/klub")).isNull()
+        assertThat(PsstPermalinks.parse("https://psst.pro/c/!Space:psst.pro/\$evt")).isNull()
+    }
 }

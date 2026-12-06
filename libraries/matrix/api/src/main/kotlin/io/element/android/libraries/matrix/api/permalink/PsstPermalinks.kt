@@ -16,9 +16,14 @@ package io.element.android.libraries.matrix.api.permalink
  * | room by alias  | `https://psst.pro/r/%23general:psst.pro`               |
  * | room by id     | `https://psst.pro/r/!AbCd:psst.pro?via=psst.pro`       |
  * | event in room  | `https://psst.pro/r/!AbCd:psst.pro/$evtId?via=psst.pro` |
+ * | community      | `https://psst.pro/c/!Space:psst.pro?via=psst.pro`      |
  *
  * Each identifier is one path segment, percent-encoded like JavaScript's `encodeURIComponent`, except that
  * `@ ! $ :` stay literal (so `#` becomes `%23`). `via` is only added to room-id links.
+ *
+ * PSST (R-2701): a community (Matrix space) link is `/c/<space ID or alias>?via=…` — `via` also for an alias, as in the
+ * spec. [parse] reads `/c/` like `/r/` (same identifier rules); the room flow opens a space as the community preview, so a
+ * `/r/` link to a space works the same way.
  *
  * [parse] also accepts the fragment form `https://psst.pro/r/#general:psst.pro[/$evt]` and the host `www.psst.pro`.
  * The other accepted inputs (old Matrix-standard links, matrix: URIs, app.psst.pro/#/room/…) are handled by [PermalinkParser].
@@ -35,6 +40,10 @@ object PsstPermalinks {
     fun roomAlias(roomAlias: String): String = "$BASE_URL/r/${encode(roomAlias)}"
 
     fun roomId(roomId: String, via: List<String> = emptyList()): String = "$BASE_URL/r/${encode(roomId)}${viaQuery(via)}"
+
+    /** PSST (R-2701): link to a community (space). */
+    fun community(spaceIdOrAlias: String, via: List<String> = listOf("psst.pro")): String =
+        "$BASE_URL/c/${encode(spaceIdOrAlias)}${viaQuery(via)}"
 
     /**
      * Link to an event; [roomIdOrAlias] is a room id (`!…`, [via] is then appended) or an alias (`#…`, [via] is ignored).
@@ -57,7 +66,7 @@ object PsstPermalinks {
     fun isPsstHost(url: String): Boolean = splitUrl(url) != null
 
     /**
-     * Parses a psst.pro `/u/` or `/r/` link. Returns null when [url] is not one (other host, other path, malformed
+     * Parses a psst.pro `/u/`, `/r/` or `/c/` link. Returns null when [url] is not one (other host, other path, malformed
      * identifier), so that the caller can fall back to the other permalink formats or to opening it in a browser.
      * The identifiers are only checked for their sigil here, [PermalinkParser] validates them fully.
      */
@@ -70,6 +79,9 @@ object PsstPermalinks {
                 userId.takeIf { it.length > 1 && it.startsWith("@") }?.let { Link.User(it) }
             }
             path == "/r" || path.startsWith("/r/") -> parseRoom(path.removePrefix("/r").removePrefix("/"), parts.query, parts.fragment)
+            // PSST (R-2701): community links, opened like room links (a space shows as the community preview)
+            path == "/c" || path.startsWith("/c/") -> parseRoom(path.removePrefix("/c").removePrefix("/"), parts.query, parts.fragment)
+                ?.takeIf { (it as? Link.Room)?.eventId == null }
             else -> null
         }
     }
