@@ -39,6 +39,8 @@
     <string name="psst_discussion_banner_open">Open channel</string>
     <string name="psst_home_new_channel">New channel</string>
     <!-- Topics -->
+    <!-- PSST (R-2701) -->
+    <string name="psst_topics_all">All</string>
     <string name="psst_topics_title">Topics</string>
     <string name="psst_topics_new">New topic</string>
     <string name="psst_topics_rename">Rename topic</string>

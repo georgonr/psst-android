@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import io.element.android.features.psstl2b.api.PsstNicknameReader
 import io.element.android.libraries.core.extensions.flatMap
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.core.log.logger.LoggerTag
@@ -97,6 +98,8 @@ class DefaultNotifiableEventResolver(
     private val fallbackNotificationFactory: FallbackNotificationFactory,
     private val featureFlagService: FeatureFlagService,
     private val sessionStore: SessionStore,
+    // PSST (R-2701): my custom names of senders (local copy only)
+    private val psstNicknameReader: PsstNicknameReader,
 ) : NotifiableEventResolver {
     override suspend fun resolveEvents(
         sessionId: SessionId,
@@ -128,7 +131,8 @@ class DefaultNotifiableEventResolver(
         // The null check is done above
         val notificationDataMap = notificationsResult.getOrNull()!!.mapValues { (_, notificationData) ->
             notificationData.flatMap { data ->
-                data.asNotifiableEvent(client, sessionId, otherSessionUserIds)
+                PsstNotificationNicknames.apply(data, data.content.senderIdOrNull()) { userId -> psstNicknameReader.nickname(sessionId, userId) }
+                    .asNotifiableEvent(client, sessionId, otherSessionUserIds)
             }
         }
 

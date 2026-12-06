@@ -68,6 +68,8 @@ import kotlin.jvm.optionals.getOrNull
 import io.element.android.libraries.psstl2a.PsstJson
 import io.element.android.libraries.psstl2a.PsstRoomsEventType
 import io.element.android.libraries.psstl2a.PsstTopic
+import io.element.android.libraries.psstl2a.PsstTopicTab
+import io.element.android.libraries.psstl2a.PsstTopicTabs
 import io.element.android.services.toolbox.api.strings.StringProvider
 import kotlinx.coroutines.launch
 
@@ -202,7 +204,6 @@ private class RoomExtras(
         var creating by remember { mutableStateOf(false) }
         var renaming by remember { mutableStateOf<PsstTopic?>(null) }
         var menuFor by remember { mutableStateOf<String?>(null) }
-        val closedCount = topics.count { it.isClosed }
         fun run(block: suspend () -> Result<*>) {
             scope.launch { block().onFailure { error = R.string.psst_topics_failed } }
         }
@@ -214,43 +215,50 @@ private class RoomExtras(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            for (topic in topics.filter { showClosed || !it.isClosed }) {
-                Box {
-                    PsstChip(
-                        text = (if (topic.isClosed) "🔒 " else "") + topic.title + if (topic.replyCount > 0) " · ${topic.replyCount}" else "",
-                        selected = false,
-                        dimmed = topic.isClosed,
-                        onClick = { callbacks.openThread(EventId(topic.rootEventID)) },
-                        onLongClick = { menuFor = topic.rootEventID },
-                    )
-                    DropdownMenu(expanded = menuFor == topic.rootEventID, onDismissRequest = { menuFor = null }) {
-                        if (model.canRename(topic)) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.psst_topics_rename)) }, onClick = {
-                                menuFor = null
-                                renaming = topic
-                            })
-                        }
-                        if (model.canToggleClosed(topic, canManage)) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(if (topic.isClosed) R.string.psst_topics_reopen else R.string.psst_topics_close)) },
-                                onClick = {
+            // PSST (R-2701): "Všetky / All" first — the whole group timeline across topics, selected here (as iOS).
+            for (tab in PsstTopicTabs.tabs(topics, showClosed)) when (tab) {
+                PsstTopicTab.All -> PsstChip(
+                    text = "# " + stringResource(R.string.psst_topics_all),
+                    selected = PsstTopicTabs.isSelected(tab, threadRoot?.value),
+                    onClick = {},
+                )
+                is PsstTopicTab.Topic -> {
+                    val topic = tab.topic
+                    Box {
+                        PsstChip(
+                            text = (if (topic.isClosed) "🔒 " else "") + topic.title + if (topic.replyCount > 0) " · ${topic.replyCount}" else "",
+                            selected = false,
+                            dimmed = topic.isClosed,
+                            onClick = { callbacks.openThread(EventId(topic.rootEventID)) },
+                            onLongClick = { menuFor = topic.rootEventID },
+                        )
+                        DropdownMenu(expanded = menuFor == topic.rootEventID, onDismissRequest = { menuFor = null }) {
+                            if (model.canRename(topic)) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.psst_topics_rename)) }, onClick = {
                                     menuFor = null
-                                    run { model.setClosed(topic, !topic.isClosed, canManage) }
-                                },
-                            )
+                                    renaming = topic
+                                })
+                            }
+                            if (model.canToggleClosed(topic, canManage)) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (topic.isClosed) R.string.psst_topics_reopen else R.string.psst_topics_close)) },
+                                    onClick = {
+                                        menuFor = null
+                                        run { model.setClosed(topic, !topic.isClosed, canManage) }
+                                    },
+                                )
+                            }
                         }
                     }
                 }
-            }
-            if (closedCount > 0) {
-                PsstChip(
-                    text = if (showClosed) stringResource(R.string.psst_topics_hide_closed) else stringResource(R.string.psst_topics_show_closed, closedCount),
+                is PsstTopicTab.ClosedToggle -> PsstChip(
+                    text = if (tab.showingClosed) stringResource(R.string.psst_topics_hide_closed) else stringResource(R.string.psst_topics_show_closed, tab.closedCount),
                     selected = false,
                     dimmed = true,
                     onClick = { showClosed = !showClosed },
                 )
+                PsstTopicTab.New -> PsstChip(text = "+ " + stringResource(R.string.psst_topics_new), selected = false, onClick = { creating = true })
             }
-            PsstChip(text = "+ " + stringResource(R.string.psst_topics_new), selected = false, onClick = { creating = true })
         }
         if (creating) {
             TextFieldDialog(

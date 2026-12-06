@@ -317,7 +317,7 @@ class MessageComposerPresenterSlashCommandTest {
         draftService = draftService,
         mentionSpanProvider = mentionSpanProvider,
         pillificationHelper = textPillificator,
-        suggestionsProcessor = SuggestionsProcessor(slashCommandService = slashCommandService),
+        suggestionsProcessor = SuggestionsProcessor(slashCommandService = slashCommandService, psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService),
         mediaOptimizationConfigProvider = mediaOptimizationConfigProvider,
         notificationConversationService = notificationConversationService,
         slashCommandService = slashCommandService,
