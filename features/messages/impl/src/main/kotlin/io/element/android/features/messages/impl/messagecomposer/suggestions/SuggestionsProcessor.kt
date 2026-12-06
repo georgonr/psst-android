@@ -9,6 +9,8 @@
 package io.element.android.features.messages.impl.messagecomposer.suggestions
 
 import dev.zacsweers.metro.Inject
+import io.element.android.features.messages.impl.timeline.psst.PsstMentionNicknames
+import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.core.data.filterUpTo
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.RoomMember
@@ -26,6 +28,8 @@ import io.element.android.libraries.textcomposer.model.SuggestionType
 @Inject
 class SuggestionsProcessor(
     private val slashCommandService: SlashCommandService,
+    // PSST (R-2701): my custom names of people (L2-19) are shown and searched in the mention picker.
+    private val psstL2bService: PsstL2bService,
 ) {
     /**
      *  Process the suggestion.
@@ -110,13 +114,20 @@ class SuggestionsProcessor(
                     member.displayName?.withoutWhitespace()?.contains(query, ignoreCase = true) == true
             }
 
+            // PSST (R-2701): a member is found by my custom name as well as by the display name and shown with the
+            // custom name (the mention itself carries only the user ID).
+            fun nickname(member: RoomMember): String? = psstL2bService.nickname(member.userId)
+
             val matchingMembers = roomMembers
                 // Search only in joined members, up to MAX_BATCH_ITEMS, exclude the current user
                 .filterUpTo(MAX_BATCH_ITEMS) { member ->
-                    isJoinedMemberAndNotSelf(member) && memberMatchesQuery(member, query)
+                    isJoinedMemberAndNotSelf(member) &&
+                        (memberMatchesQuery(member, query) || nickname(member)?.withoutWhitespace()?.contains(query, ignoreCase = true) == true)
                 }
-                .sortedBy { member -> matchRank(member, query) }
-                .map(ResolvedSuggestion::Member)
+                .sortedBy { member ->
+                    minOf(matchRank(member, query), nickname(member)?.let { matchRank(PsstMentionNicknames.withNickname(member, it), query) } ?: Int.MAX_VALUE)
+                }
+                .map { member -> ResolvedSuggestion.Member(nickname(member)?.let { PsstMentionNicknames.withNickname(member, it) } ?: member) }
 
             if ("room".startsWith(query, ignoreCase = true) && canSendRoomMention) {
                 listOf(ResolvedSuggestion.AtRoom) + matchingMembers

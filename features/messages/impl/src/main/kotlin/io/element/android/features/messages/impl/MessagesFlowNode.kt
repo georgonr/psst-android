@@ -66,8 +66,10 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
 import io.element.android.features.messages.impl.timeline.model.event.blurHash
 import io.element.android.features.messages.impl.timeline.model.event.duration
+import io.element.android.features.messages.impl.timeline.psst.PsstMentionNicknames
 import io.element.android.features.poll.api.create.CreatePollEntryPoint
 import io.element.android.features.poll.api.create.CreatePollMode
+import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.androidutils.system.DeviceHasVulkanSupport
 import io.element.android.libraries.architecture.BackstackView
 import io.element.android.libraries.architecture.BaseFlowNode
@@ -115,8 +117,10 @@ import io.element.android.services.analytics.api.AnalyticsService
 import io.element.android.services.analyticsproviders.api.trackers.captureInteraction
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlin.time.Duration.Companion.milliseconds
@@ -147,6 +151,8 @@ class MessagesFlowNode(
     private val dateFormatter: DateFormatter,
     private val coroutineDispatchers: CoroutineDispatchers,
     private val hasVulkanSupport: DeviceHasVulkanSupport,
+    // PSST (R-2701): my custom names in the mention pills
+    private val psstL2bService: PsstL2bService,
 ) : BaseFlowNode<MessagesFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = plugins.filterIsInstance<MessagesEntryPoint.Params>().first().initialTarget.toNavTarget(),
@@ -239,10 +245,11 @@ class MessagesFlowNode(
     }
 
     private fun setupCacheUpdaters() {
-        room.membersStateFlow
+        // PSST (R-2701): the pills show my custom names (L2-19), updated when a name changes.
+        combine(room.membersStateFlow, psstL2bService.changes.onStart { emit(Unit) }) { membersState, _ -> membersState }
             .onEach { membersState ->
                 withContext(coroutineDispatchers.computation) {
-                    roomMemberProfilesCache.replace(membersState.activeRoomMembers())
+                    roomMemberProfilesCache.replace(PsstMentionNicknames.apply(membersState.activeRoomMembers(), psstL2bService::nickname))
                 }
             }
             .launchIn(lifecycleScope)

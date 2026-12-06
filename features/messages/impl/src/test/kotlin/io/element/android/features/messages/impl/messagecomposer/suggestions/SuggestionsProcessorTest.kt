@@ -9,6 +9,7 @@
 package io.element.android.features.messages.impl.messagecomposer.suggestions
 
 import com.google.common.truth.Truth.assertThat
+import io.element.android.features.psstl2b.api.NoOpPsstL2bService
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipState
@@ -35,6 +36,7 @@ class SuggestionsProcessorTest {
         slashCommandService = FakeSlashCommandService(
             getSuggestionsResult = { _, _ -> emptyList() },
         ),
+        psstL2bService = NoOpPsstL2bService,
     )
 
     @Test
@@ -64,6 +66,7 @@ class SuggestionsProcessorTest {
                     )
                 },
             ),
+            psstL2bService = NoOpPsstL2bService,
         )
         val result = suggestionsProcessorWithCommand.process(
             suggestion = Suggestion(0, 1, SuggestionType.Command, ""),
@@ -90,6 +93,7 @@ class SuggestionsProcessorTest {
                     )
                 },
             ),
+            psstL2bService = NoOpPsstL2bService,
         )
         val result = suggestionsProcessorWithCommand.process(
             suggestion = Suggestion(1, 2, SuggestionType.Command, ""),
@@ -529,5 +533,39 @@ class SuggestionsProcessorTest {
                 ResolvedSuggestion.Member(aRoomMember),
             )
         )
+    }
+
+    // PSST (R-2701): custom names in the mention picker
+    @Test
+    fun `processing Mention suggestion finds and shows members by my custom name`() = runTest {
+        val processor = SuggestionsProcessor(
+            slashCommandService = FakeSlashCommandService(getSuggestionsResult = { _, _ -> emptyList() }),
+            psstL2bService = object : io.element.android.features.psstl2b.api.PsstL2bService by NoOpPsstL2bService {
+                override fun nickname(userId: UserId): String? = if (userId == A_USER_ID_2) "Mamka" else null
+            },
+        )
+        val members = persistentListOf(
+            aRoomMember(userId = A_USER_ID_2, displayName = "Jana Nováková", isNameAmbiguous = true),
+            aRoomMember(userId = UserId("@other:domain"), displayName = "Peter"),
+        )
+        suspend fun query(text: String) = processor.process(
+            suggestion = aMentionSuggestion(text),
+            roomMembersState = RoomMembersState.Ready(members),
+            roomAliasSuggestions = emptyList(),
+            currentUserId = A_USER_ID,
+            canSendRoomMention = { false },
+            isInThread = false,
+        )
+        val byNickname = query("mam")
+        assertThat(byNickname).hasSize(1)
+        val member = (byNickname.single() as ResolvedSuggestion.Member).roomMember
+        assertThat(member.userId).isEqualTo(A_USER_ID_2)
+        assertThat(member.displayName).isEqualTo("Mamka")
+        assertThat(member.disambiguatedDisplayName).isEqualTo("Mamka")
+        // Still found by the original display name, but shown with the custom name.
+        val byOriginal = query("jana")
+        assertThat((byOriginal.single() as ResolvedSuggestion.Member).roomMember.displayName).isEqualTo("Mamka")
+        // Others are unchanged.
+        assertThat((query("pet").single() as ResolvedSuggestion.Member).roomMember.displayName).isEqualTo("Peter")
     }
 }
