@@ -30,5 +30,8 @@ class PsstL2bRegistry {
         current = service.client.sessionId
     }
 
+    /** PSST (R-2701): the service of [sessionId] if it runs (the notifications read its custom names). */
+    fun session(sessionId: SessionId): DefaultPsstL2bService? = sessions[sessionId]
+
     fun current(): DefaultPsstL2bService? = current?.let(sessions::get) ?: sessions.values.firstOrNull()
 }

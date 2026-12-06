@@ -10,6 +10,7 @@ package io.element.android.libraries.push.impl.notifications
 
 import android.content.Context
 import com.google.common.truth.Truth.assertThat
+import io.element.android.features.psstl2b.api.PsstNicknameReader
 import io.element.android.libraries.featureflag.test.FakeFeatureFlagService
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.exception.NotificationResolverException
@@ -115,6 +116,30 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
         val result = sut.resolveEvents(A_SESSION_ID, listOf(request))
         val expectedResult = ResolvedPushEvent.Event(
             aNotifiableMessageEvent(body = "Hello world")
+        )
+        assertThat(result.getEvent(request)).isEqualTo(Result.success(expectedResult))
+    }
+
+    // PSST (R-2701): my custom name of the sender, read locally for the account of the push
+    @Test
+    fun `resolve event message text uses my custom name of the sender`() = runTest {
+        val sut = createDefaultNotifiableEventResolver(
+            notificationResult = Result.success(
+                mapOf(
+                    AN_EVENT_ID to Result.success(aNotificationData(
+                        content = NotificationContent.MessageLike.RoomMessage(
+                            senderId = A_USER_ID_2,
+                            messageType = TextMessageType(body = "Hello world", formatted = null)
+                        ),
+                    ))
+                )
+            ),
+            psstNicknameReader = { sessionId, userId -> if (sessionId == A_SESSION_ID && userId == A_USER_ID_2) "Mamka" else null },
+        )
+        val request = aPushRequest(A_SESSION_ID, A_ROOM_ID, AN_EVENT_ID, "firebase")
+        val result = sut.resolveEvents(A_SESSION_ID, listOf(request))
+        val expectedResult = ResolvedPushEvent.Event(
+            aNotifiableMessageEvent(body = "Hello world", senderDisambiguatedDisplayName = "Mamka")
         )
         assertThat(result.getEvent(request)).isEqualTo(Result.success(expectedResult))
     }
@@ -1060,6 +1085,7 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
         notificationResult: Result<Map<EventId, Result<NotificationData>>> = Result.success(emptyMap()),
         callNotificationEventResolver: FakeCallNotificationEventResolver = FakeCallNotificationEventResolver(),
         sessionStore: SessionStore = InMemorySessionStore(),
+        psstNicknameReader: PsstNicknameReader = PsstNicknameReader.NONE,
     ): DefaultNotifiableEventResolver {
         val context = RuntimeEnvironment.getApplication() as Context
         notificationService?.givenGetNotificationsResult(notificationResult)
@@ -1085,6 +1111,7 @@ class DefaultNotifiableEventResolverTest : RobolectricTest() {
             ),
             featureFlagService = FakeFeatureFlagService(),
             sessionStore = sessionStore,
+            psstNicknameReader = psstNicknameReader,
         )
     }
 }

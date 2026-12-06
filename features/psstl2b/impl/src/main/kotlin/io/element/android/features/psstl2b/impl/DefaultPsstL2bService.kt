@@ -11,6 +11,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.features.psstl2b.api.R
+import io.element.android.features.psstl2b.impl.contacts.DefaultPsstNicknameReader
 import io.element.android.features.psstl2b.impl.contacts.MatrixPrivateStoreBackend
 import io.element.android.features.psstl2b.impl.history.MatrixHistoryServer
 import io.element.android.features.psstl2b.impl.history.PrefsHistoryLocalStore
@@ -72,7 +73,7 @@ class DefaultPsstL2bService(
 
     // MARK: - Custom contact names (L2-19)
 
-    private val nicknameFile = EncryptedTextFile(context, "nicknames-$stem.json")
+    private val nicknameFile = EncryptedTextFile(context, DefaultPsstNicknameReader.nicknameFileName(client.sessionId.value))
     val nicknameStore = PsstNicknameStore(
         initial = runCatching { PsstNicknameLocalCopy.decode(nicknameFile.read()) }.getOrNull() ?: PsstNicknameLocalCopy(),
         persist = { copy -> scope.launch(Dispatchers.IO) { nicknameFile.write(copy.encoded()) } },
