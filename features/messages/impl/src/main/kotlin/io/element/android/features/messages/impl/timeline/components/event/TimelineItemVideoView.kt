@@ -9,6 +9,7 @@
 package io.element.android.features.messages.impl.timeline.components.event
 
 import io.element.android.features.messages.impl.timeline.psst.PsstRoundVideoBubble
+import io.element.android.features.messages.impl.timeline.psst.PsstRoundVideoState
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -68,11 +69,14 @@ fun TimelineItemVideoView(
     onShowContentClick: () -> Unit,
     contentValidationState: ContentValidationState,
     modifier: Modifier = Modifier,
+    // PSST (R-2701): inline playback of a round video (null = a tap opens the media viewer).
+    roundVideoState: PsstRoundVideoState? = null,
 ) {
     val isTalkbackActive = isTalkbackActive()
     val a11yLabel = stringResource(CommonStrings.common_video)
     val description = content.caption?.let { "$a11yLabel: $it" } ?: a11yLabel
-    // PSST (R-2612, L2-06): round video messages (iOS, web, Android psst) are drawn as a circle; tap plays them.
+    // PSST (R-2612, L2-06): round video messages (iOS, web, Android psst) are drawn as a circle; tap plays them
+    // (R-2701: inline).
     if (content.isRound && !hideMediaContent) {
         PsstRoundVideoBubble(
             thumbnail = MediaRequestData(
@@ -84,6 +88,7 @@ fun TimelineItemVideoView(
             onClick = onContentClick,
             onLongClick = onLongClick,
             modifier = modifier,
+            state = roundVideoState,
         )
         return
     }

@@ -55,6 +55,7 @@ import io.element.android.features.messages.impl.timeline.model.event.ensureActi
 import io.element.android.features.messages.impl.timeline.model.event.formattedCaptionOrNull
 import io.element.android.features.messages.impl.timeline.protection.TimelineProtectionEvent
 import io.element.android.features.messages.impl.timeline.protection.TimelineProtectionState
+import io.element.android.features.messages.impl.timeline.psst.PsstRoundVideoState
 import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
 import io.element.android.features.psstl2a.api.PsstChecklistView
 import io.element.android.libraries.architecture.Presenter
@@ -201,6 +202,12 @@ fun TimelineItemEventContentView(
                     )
                 }
                 is TimelineItemVideoContent -> {
+                    // PSST (R-2701): a round video plays inline in its bubble.
+                    val roundVideoState = if (content.isRound && !hideMediaContent) {
+                        presenterFactories.rememberPresenter<TimelineItemVideoContent, PsstRoundVideoState>(content).present()
+                    } else {
+                        null
+                    }
                     TimelineItemVideoView(
                         content = content,
                         hideMediaContent = hideMediaContent,
@@ -208,6 +215,7 @@ fun TimelineItemEventContentView(
                         onLongClick = onLongClick,
                         onShowContentClick = onShowContentClick,
                         contentValidationState = contentValidationState,
+                        roundVideoState = roundVideoState,
                     )
                 }
                 is TimelineItemGalleryContent -> TimelineItemGalleryView(
