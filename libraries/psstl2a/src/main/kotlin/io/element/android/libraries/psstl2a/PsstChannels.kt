@@ -176,6 +176,11 @@ data class PsstChannelCreationRequest(
     val access: PsstChannelAccess = PsstChannelAccess.PUBLIC_LINK,
     val aliasLocalPart: String = "",
     val creatorUserID: String,
+    /**
+     * PSST (R-2701): the community (space) the channel is created in. A private channel is then restricted to the
+     * community's members instead of invite-only (the announcements channel too); a public one stays public.
+     */
+    val communitySpaceID: String? = null,
 ) {
     val serverName: String get() = PsstRoomsText.serverName(creatorUserID) ?: "psst.pro"
 
@@ -232,7 +237,11 @@ object PsstChannelSpecs {
             name = request.trimmedName,
             topic = topic.ifEmpty { null },
             preset = if (isPublic) PsstRoomCreationSpec.Preset.PUBLIC_CHAT else PsstRoomCreationSpec.Preset.PRIVATE_CHAT,
-            joinRule = if (isPublic) PsstRoomCreationSpec.JoinRule.PublicJoin else PsstRoomCreationSpec.JoinRule.Invite,
+            joinRule = when {
+                isPublic -> PsstRoomCreationSpec.JoinRule.PublicJoin
+                request.communitySpaceID != null -> PsstRoomCreationSpec.JoinRule.Restricted(request.communitySpaceID)
+                else -> PsstRoomCreationSpec.JoinRule.Invite
+            },
             historyVisibility = "shared",
             aliasLocalPart = request.normalizedAlias,
             powerLevels = PsstPowerLevelsSpec(
