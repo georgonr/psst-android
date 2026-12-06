@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701, A): komunity. -->
+<resources>
+    <string name="psst_community_create_title">Nová komunita</string>
+    <string name="psst_community_create_intro">Komunita spája vaše skupiny a kanály. Začína kanálom Oznámenia, do ktorého píšu jej správcovia.</string>
+    <string name="psst_community_name">Názov</string>
+    <string name="psst_community_description">Popis (nepovinný)</string>
+    <string name="psst_community_icon_choose">Vybrať ikonu</string>
+    <string name="psst_community_icon_remove">Odstrániť ikonu</string>
+    <string name="psst_community_access">Kto sa môže pridať</string>
+    <string name="psst_community_access_link">Ktokoľvek s odkazom</string>
+    <string name="psst_community_access_link_footer">Pridať sa môže každý, kto má odkaz psst.pro. Komunita nie je nikde zverejnená.</string>
+    <string name="psst_community_access_approval">Vstup na schválenie</string>
+    <string name="psst_community_access_approval_footer">Ľudia s odkazom požiadajú o vstup a správca ich schváli.</string>
+    <string name="psst_community_privacy_footer">Server vidí názov, popis, ikonu a členov komunity a to, ktoré skupiny a kanály do nej patria — rovnako ako názov každej skupiny. Správy zostávajú šifrované end-to-end.</string>
+    <string name="psst_community_create_action">Vytvoriť komunitu</string>
+    <string name="psst_community_create_failed">Komunitu sa nepodarilo vytvoriť.</string>
+    <string name="psst_community_announcements">Oznámenia</string>
+
+    <string name="psst_community_link">Odkaz na pozvanie</string>
+    <string name="psst_community_link_copied">Odkaz je skopírovaný</string>
+    <string name="psst_community_share">Zdieľať</string>
+    <string name="psst_community_admins">Správcovia</string>
+    <string name="psst_community_members">Členovia</string>
+    <string name="psst_community_admins_title">Správcovia a členovia</string>
+    <string name="psst_community_admins_footer">Správcovia spravujú komunitu a píšu do Oznámení. Nový správca sa stane správcom aj v skupinách a kanáloch komunity, kde na to máte oprávnenie.</string>
+    <string name="psst_community_make_admin">Urobiť správcom</string>
+    <string name="psst_community_remove_admin">Odobrať správcu</string>
+    <string name="psst_community_remove_member">Odstrániť z komunity</string>
+    <string name="psst_community_remove_reason">Odstránený z komunity</string>
+    <string name="psst_community_remove_confirm">Odstrániť používateľa %1$s z komunity a zo všetkých jej skupín a kanálov?</string>
+    <string name="psst_community_partial_failure">V týchto miestnostiach sa to nepodarilo (chýba oprávnenie): %1$s</string>
+    <string name="psst_community_action_failed">Zmenu sa nepodarilo uložiť.</string>
+    <string name="psst_community_admin_badge">Správca</string>
+    <string name="psst_community_new_channel">Nový kanál</string>
+    <string name="psst_community_welcome">Uvítacia správa</string>
+
+    <string name="psst_community_join">Pridať sa</string>
+    <string name="psst_community_request_join">Požiadať o vstup</string>
+    <string name="psst_community_pending">Žiadosť čaká</string>
+    <string name="psst_community_open">Otvoriť</string>
+    <string name="psst_community_other_rooms">Ďalšie skupiny a kanály v tejto komunite</string>
+    <string name="psst_community_request_failed">Žiadosť sa nepodarilo odoslať.</string>
+</resources>

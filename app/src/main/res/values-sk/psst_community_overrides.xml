@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701): psst volá Matrix priestory (spaces) „komunity“. -->
+<resources>
+    <string name="screen_home_tab_spaces">Komunity</string>
+    <string name="action_create_space">Nová komunita</string>
+    <string name="screen_space_list_empty_state_title">Vytvorte komunitu pre svoje skupiny a kanály</string>
+    <string name="action_leave_space">Opustiť komunitu</string>
+    <string name="screen_space_settings_leave_space">Opustiť komunitu</string>
+    <string name="common_space">Komunita</string>
+    <string name="common_share_space">Zdieľať komunitu</string>
+    <string name="common_space_topic_placeholder">O čom je táto komunita?</string>
+    <string name="screen_space_list_parent_space">Komunita %1$s</string>
+    <string name="screen_create_room_space_selection_sheet_title">Pridať do komunity</string>
+    <string name="screen_create_room_space_selection_no_space_title">Nie je vybraná komunita</string>
+    <string name="screen_create_room_space_selection_no_space_description">(bez komunity)</string>
+</resources>

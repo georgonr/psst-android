@@ -43,6 +43,10 @@ dependencies {
     implementation(projects.features.rolesandpermissions.api)
     implementation(projects.features.roomdetailsedit.api)
     api(projects.features.space.api)
+    // PSST (R-2701): communities
+    implementation(projects.features.psstcommunity.api)
+    implementation(projects.features.psstl2a.api)
+    implementation(projects.libraries.psstcommunity)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.services.analytics.test)

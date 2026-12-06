@@ -10,6 +10,7 @@
 
 package io.element.android.features.space.impl.root
 
+import io.element.android.features.psstcommunity.api.PsstCommunityService
 import com.google.common.truth.Truth.assertThat
 import com.google.testing.junit.testparameterinjector.KotlinTestParameters.namedTestValues
 import com.google.testing.junit.testparameterinjector.TestParameter
@@ -695,6 +696,7 @@ class SpacePresenterTest {
             acceptDeclineInvitePresenter = acceptDeclineInvitePresenter,
             sessionCoroutineScope = this,
             spaceService = spaceService,
+            psstCommunityService = PsstCommunityService.None,
         )
     }
 }

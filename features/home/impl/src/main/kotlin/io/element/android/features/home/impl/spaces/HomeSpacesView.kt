@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.element.android.libraries.designsystem.atomic.atoms.CounterAtom
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -109,6 +110,10 @@ fun HomeSpacesView(
                     },
                     onLongClick = {
                         // TODO
+                    },
+                    // PSST (R-2701): unread sum of the community's rooms
+                    trailingAction = state.psstUnreadCounts[spaceRoom.roomId]?.takeIf { it > 0 }?.let { count ->
+                        { CounterAtom(count = count) }
                     },
                 )
                 if (index != state.spaceRooms.lastIndex) {

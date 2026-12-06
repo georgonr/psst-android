@@ -24,6 +24,8 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.createroom.api.CreateRoomEntryPoint
+import io.element.android.features.psstcommunity.api.PsstCommunityService
+import io.element.android.features.psstl2a.api.PsstChannelCreateEntryPoint
 import io.element.android.features.rolesandpermissions.api.ChangeRoomMemberRolesEntryPoint
 import io.element.android.features.rolesandpermissions.api.ChangeRoomMemberRolesListType
 import io.element.android.features.space.api.SpaceEntryPoint
@@ -60,6 +62,9 @@ class SpaceFlowNode(
     private val createRoomEntryPoint: CreateRoomEntryPoint,
     private val changeRoomMemberRolesEntryPoint: ChangeRoomMemberRolesEntryPoint,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
+    // PSST (R-2701): "New channel" in a community
+    private val psstChannelCreateEntryPoint: PsstChannelCreateEntryPoint,
+    private val psstCommunityService: PsstCommunityService,
 ) : BaseFlowNode<SpaceFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = NavTarget.Root,
@@ -90,6 +95,9 @@ class SpaceFlowNode(
 
         @Parcelize
         data object ChangeOwners : NavTarget
+
+        @Parcelize
+        data object PsstCreateChannel : NavTarget
     }
 
     override fun onBuilt() {
@@ -147,6 +155,10 @@ class SpaceFlowNode(
                     override fun navigateToAddRoom() {
                         backstack.push(NavTarget.AddRoom)
                     }
+
+                    override fun navigateToPsstCreateChannel() {
+                        backstack.push(NavTarget.PsstCreateChannel)
+                    }
                 }
                 createNode<SpaceNode>(buildContext, listOf(callback))
             }
@@ -193,6 +205,24 @@ class SpaceFlowNode(
                     }
                 }
                 createNode<AddRoomToSpaceNode>(buildContext, listOf(callback))
+            }
+            NavTarget.PsstCreateChannel -> {
+                // PSST (R-2701): a channel created here is restricted to the community and listed in it
+                val createCallback = object : PsstChannelCreateEntryPoint.Callback {
+                    override fun onChannelCreated(roomId: RoomId) {
+                        sessionCoroutineScope.launch {
+                            psstCommunityService.addChild(spaceRoomList.spaceId, roomId, openToMembers = false)
+                            spaceRoomList.reset()
+                        }
+                        callback.navigateToRoom(roomId, emptyList())
+                        backstack.pop()
+                    }
+
+                    override fun onCancel() {
+                        backstack.pop()
+                    }
+                }
+                psstChannelCreateEntryPoint.createNode(this, buildContext, createCallback, communitySpaceId = spaceRoomList.spaceId)
             }
             NavTarget.ChangeOwners -> {
                 val node = changeRoomMemberRolesEntryPoint.createNode(

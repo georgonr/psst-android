@@ -243,8 +243,9 @@ class ConfigureRoomPresenterTest : RobolectricTest() {
             initialState.eventSink(ConfigureRoomEvent.SetParentSpace(parentSpace))
             assertThat(awaitItem().config.parentSpace).isEqualTo(parentSpace)
 
-            initialState.eventSink(ConfigureRoomEvent.JoinRuleChanged(JoinRuleItem.PublicVisibility.AskToJoin))
-            assertThat(awaitItem().config.visibilityState.joinRuleItem).isEqualTo(JoinRuleItem.PublicVisibility.AskToJoin)
+            // PSST (R-2701): in a community the options are "for members" (restricted) and "on approval" (knock)
+            initialState.eventSink(ConfigureRoomEvent.JoinRuleChanged(JoinRuleItem.PrivateVisibility.PsstOnApproval))
+            consumeItemsUntilPredicate { it.config.visibilityState.joinRuleItem == JoinRuleItem.PrivateVisibility.PsstOnApproval }
 
             initialState.eventSink(ConfigureRoomEvent.CreateRoom)
             assertThat(awaitItem().createRoomAction).isInstanceOf(AsyncAction.Loading::class.java)
@@ -286,8 +287,9 @@ class ConfigureRoomPresenterTest : RobolectricTest() {
             initialState.eventSink(ConfigureRoomEvent.SetParentSpace(parentSpace))
             assertThat(awaitItem().config.parentSpace).isEqualTo(parentSpace)
 
-            initialState.eventSink(ConfigureRoomEvent.JoinRuleChanged(JoinRuleItem.PublicVisibility.AskToJoin))
-            assertThat(awaitItem().config.visibilityState.joinRuleItem).isEqualTo(JoinRuleItem.PublicVisibility.AskToJoin)
+            // PSST (R-2701): in a community the options are "for members" (restricted) and "on approval" (knock)
+            initialState.eventSink(ConfigureRoomEvent.JoinRuleChanged(JoinRuleItem.PrivateVisibility.PsstOnApproval))
+            consumeItemsUntilPredicate { it.config.visibilityState.joinRuleItem == JoinRuleItem.PrivateVisibility.PsstOnApproval }
 
             initialState.eventSink(ConfigureRoomEvent.CreateRoom)
 
@@ -494,18 +496,21 @@ class ConfigureRoomPresenterTest : RobolectricTest() {
 
             // Then check changing the parent space resets it to private
             // (via LaunchedEffect fallback since Public is not in availableJoinRules for non-public parent)
-            initialState.eventSink(ConfigureRoomEvent.SetParentSpace(aSpaceRoom()))
+            // PSST (R-2701): ... to "for community members" (communities offer no "Private")
+            val space = aSpaceRoom()
+            val restricted = RoomVisibilityState.Private(JoinRuleItem.PrivateVisibility.Restricted(space.roomId))
+            initialState.eventSink(ConfigureRoomEvent.SetParentSpace(space))
             skipItems(1) // Skip intermediate state
-            assertThat(awaitItem().config.visibilityState).isEqualTo(RoomVisibilityState.Private(JoinRuleItem.PrivateVisibility.Private))
+            assertThat(awaitItem().config.visibilityState).isEqualTo(restricted)
 
             // If we change the join rule back to public
             initialState.eventSink(ConfigureRoomEvent.JoinRuleChanged(JoinRuleItem.PublicVisibility.Public))
             skipItems(1) // Skip intermediate state (Public is still invalid)
-            assertThat(awaitItem().config.visibilityState).isEqualTo(RoomVisibilityState.Private(JoinRuleItem.PrivateVisibility.Private))
+            assertThat(awaitItem().config.visibilityState).isEqualTo(restricted)
 
             // Then remove the parent space, the join rule stays private
             initialState.eventSink(ConfigureRoomEvent.SetParentSpace(null))
-            assertThat(awaitItem().config.visibilityState).isEqualTo(RoomVisibilityState.Private(JoinRuleItem.PrivateVisibility.Private))
+            consumeItemsUntilPredicate { it.config.visibilityState == RoomVisibilityState.Private(JoinRuleItem.PrivateVisibility.Private) }
         }
     }
 

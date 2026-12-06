@@ -32,4 +32,6 @@
     <string name="psst_welcome_failed">Uvítaciu správu sa nepodarilo uložiť.</string>
     <string name="psst_welcome_card_title">Vitajte</string>
     <string name="psst_welcome_card_close">Zavrieť</string>
+    <string name="psst_channel_access_community">Členovia komunity</string>
+    <string name="psst_channel_access_community_footer">Pridať sa môžu iba členovia komunity (jedným ťuknutím).</string>
 </resources>

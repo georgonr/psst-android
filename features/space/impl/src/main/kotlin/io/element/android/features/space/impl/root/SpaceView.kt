@@ -46,6 +46,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import io.element.android.features.psstcommunity.api.R as PsstCommunityR
+import io.element.android.libraries.designsystem.theme.components.ButtonSize
+import io.element.android.libraries.matrix.api.room.join.JoinRule
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.space.impl.R
@@ -108,6 +111,8 @@ fun SpaceView(
     onCreateRoomClick: () -> Unit,
     onAddRoomClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // PSST (R-2701): the community header (invite link, admins, welcome message, new channel)
+    psstHeader: @Composable () -> Unit = {},
     acceptDeclineInviteView: @Composable () -> Unit,
 ) {
     var handledBack by remember { mutableStateOf(false) }
@@ -177,6 +182,7 @@ fun SpaceView(
                     },
                     onCreateRoomClick = onCreateRoomClick,
                     onAddRoomClick = onAddRoomClick,
+                    psstHeader = psstHeader,
                 )
                 JoinFailuresEffect(
                     hasAnyFailure = state.hasAnyJoinFailures,
@@ -252,6 +258,7 @@ private fun SpaceViewContent(
     onCreateRoomClick: () -> Unit,
     onAddRoomClick: () -> Unit,
     modifier: Modifier = Modifier,
+    psstHeader: @Composable () -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -276,6 +283,7 @@ private fun SpaceViewContent(
                         numberOfMembers = spaceInfo.joinedMembersCount.toInt(),
                         onTopicClick = onTopicClick
                     )
+                    psstHeader()
                     HorizontalDivider()
                 }
             }
@@ -293,6 +301,17 @@ private fun SpaceViewContent(
                 items = state.children,
                 key = { _, spaceRoom -> spaceRoom.roomId }
             ) { index, spaceRoom ->
+                // PSST (R-2701): the rooms this user has not joined come after a section header
+                val isJoinedRoom = spaceRoom.state == CurrentUserMembership.JOINED
+                val previousJoined = index == 0 || state.children[index - 1].state == CurrentUserMembership.JOINED
+                if (!state.isManageMode && !isJoinedRoom && previousJoined && state.children.any { it.state == CurrentUserMembership.JOINED }) {
+                    Text(
+                        text = stringResource(PsstCommunityR.string.psst_community_other_rooms),
+                        style = ElementTheme.typography.fontBodySmMedium,
+                        color = ElementTheme.colors.textSecondary,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+                    )
+                }
                 val isInvitation = spaceRoom.state == CurrentUserMembership.INVITED
                 val isCurrentlyJoining = state.isJoining(spaceRoom.roomId)
                 val isSelected = state.isSelected(spaceRoom.roomId)
@@ -315,7 +334,11 @@ private fun SpaceViewContent(
                             )
                         }
                     } else {
-                        spaceRoom.trailingAction(isCurrentlyJoining = isCurrentlyJoining) {
+                        spaceRoom.trailingAction(
+                            isCurrentlyJoining = isCurrentlyJoining,
+                            isPsstKnocked = spaceRoom.roomId in state.psstKnockedIds,
+                            onOpen = { onRoomClick(spaceRoom) },
+                        ) {
                             state.eventSink(SpaceEvent.Join(spaceRoom))
                         }
                     },
@@ -608,14 +631,46 @@ private fun SpaceAvatarAndNameRow(
 
 private fun SpaceRoom.trailingAction(
     isCurrentlyJoining: Boolean,
+    isPsstKnocked: Boolean,
+    onOpen: () -> Unit,
     onClick: () -> Unit
 ): @Composable (() -> Unit)? {
-    return when (state) {
-        null, CurrentUserMembership.LEFT -> {
+    // PSST (R-2701): "Request to join" for rooms on approval, "Request pending" after it, "Open" for joined rooms
+    return when {
+        state == CurrentUserMembership.KNOCKED || (isPsstKnocked && state != CurrentUserMembership.JOINED) -> {
             {
-                JoinButton(
-                    showProgress = isCurrentlyJoining,
-                    onClick = onClick,
+                Text(
+                    text = stringResource(PsstCommunityR.string.psst_community_pending),
+                    style = ElementTheme.typography.fontBodySmRegular,
+                    color = ElementTheme.colors.textSecondary,
+                )
+            }
+        }
+        state == null || state == CurrentUserMembership.LEFT -> {
+            if (joinRule == JoinRule.Knock) {
+                {
+                    TextButton(
+                        text = stringResource(PsstCommunityR.string.psst_community_request_join),
+                        onClick = onClick,
+                        size = ButtonSize.LargeLowPadding,
+                        showProgress = isCurrentlyJoining,
+                    )
+                }
+            } else {
+                {
+                    JoinButton(
+                        showProgress = isCurrentlyJoining,
+                        onClick = onClick,
+                    )
+                }
+            }
+        }
+        state == CurrentUserMembership.JOINED && !isSpace -> {
+            {
+                TextButton(
+                    text = stringResource(PsstCommunityR.string.psst_community_open),
+                    onClick = onOpen,
+                    size = ButtonSize.LargeLowPadding,
                 )
             }
         }

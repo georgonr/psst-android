@@ -30,6 +30,8 @@ import im.vector.app.features.analytics.plan.UserProperties
 import io.element.android.features.networkmonitor.api.NetworkMonitor
 import io.element.android.features.networkmonitor.api.NetworkStatus
 import io.element.android.libraries.architecture.AsyncData
+import io.element.android.features.psstcommunity.api.PsstCommunityService
+import io.element.android.features.psstl2a.api.PsstWelcomeService
 import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.log.logger.LoggerTag
@@ -70,6 +72,9 @@ class LoggedInPresenter(
     private val psstSearchIndexing: PsstSearchIndexing,
     // PSST (R-2612): custom names sync, cleared-history index, scheduled messages
     private val psstL2bService: PsstL2bService,
+    // PSST (R-2701): welcome messages (show/re-post) and joining the announcements channel of communities
+    private val psstWelcomeService: PsstWelcomeService,
+    private val psstCommunityService: PsstCommunityService,
 ) : Presenter<LoggedInState> {
     private val localNetworkPermissionsPresenter: PermissionsPresenter =
         permissionsPresenterFactory.create(Manifest.permission.ACCESS_LOCAL_NETWORK)
@@ -90,6 +95,13 @@ class LoggedInPresenter(
         // PSST (R-2612): the L2 features' background work of this session while psst is on screen
         LaunchedEffect(lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstL2bService.runWhileVisible() }
+        }
+        // PSST (R-2701)
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstWelcomeService.runWhileVisible() }
+        }
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstCommunityService.runWhileVisible() }
         }
         LaunchedEffect(Unit) {
             sessionVerificationService.sessionVerifiedStatus

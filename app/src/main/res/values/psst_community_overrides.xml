@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PSST (R-2701): psst calls Matrix spaces "communities". Overrides of upstream (Localazy-managed) library strings;
+  the app module wins at merge time. Slovak in values-sk/psst_community_overrides.xml.
+-->
+<resources>
+    <string name="screen_home_tab_spaces">Communities</string>
+    <string name="action_create_space">New community</string>
+    <string name="screen_space_list_empty_state_title">Create a community for your groups and channels</string>
+    <string name="action_leave_space">Leave community</string>
+    <string name="screen_space_settings_leave_space">Leave community</string>
+    <string name="common_space">Community</string>
+    <string name="common_share_space">Share community</string>
+    <string name="common_space_members">Community members</string>
+    <string name="common_space_topic_placeholder">What is this community about?</string>
+    <string name="screen_space_list_parent_space">%1$s community</string>
+    <string name="screen_create_room_space_selection_sheet_title">Add to a community</string>
+    <string name="screen_create_room_space_selection_no_space_option">Do not add to a community</string>
+    <string name="screen_create_room_space_selection_no_space_title">No community selected</string>
+    <string name="screen_create_room_space_selection_no_space_description">(no community)</string>
+</resources>

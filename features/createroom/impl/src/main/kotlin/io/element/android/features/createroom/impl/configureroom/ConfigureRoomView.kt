@@ -305,6 +305,7 @@ private fun RoomJoinRuleOptions(
                             JoinRuleItem.PublicVisibility.AskToJoin,
                             is JoinRuleItem.PrivateVisibility.AskToJoinRestricted -> CompoundIcons.UserAdd()
                             JoinRuleItem.PrivateVisibility.Private -> CompoundIcons.Lock()
+                            JoinRuleItem.PrivateVisibility.PsstOnApproval -> CompoundIcons.UserAdd()
                         },
                         tint = if (isSelected) ElementTheme.colors.iconPrimary else ElementTheme.colors.iconSecondary,
                         backgroundTint = Color.Transparent,
@@ -313,12 +314,14 @@ private fun RoomJoinRuleOptions(
                 content = {
                     val title = when (item) {
                         JoinRuleItem.PublicVisibility.Public -> stringResource(R.string.screen_create_room_room_access_section_public_option_title)
-                        is JoinRuleItem.PrivateVisibility.Restricted -> stringResource(R.string.screen_create_room_room_access_section_restricted_option_title)
+                        // PSST (R-2701): "For community members"
+                        is JoinRuleItem.PrivateVisibility.Restricted -> stringResource(R.string.psst_create_room_access_community)
                         JoinRuleItem.PublicVisibility.AskToJoin -> stringResource(R.string.screen_create_room_room_access_section_knocking_option_title)
                         is JoinRuleItem.PrivateVisibility.AskToJoinRestricted -> stringResource(
                             R.string.screen_create_room_room_access_section_knocking_restricted_option_title
                         )
                         JoinRuleItem.PrivateVisibility.Private -> stringResource(R.string.screen_create_room_room_access_section_private_option_title)
+                        JoinRuleItem.PrivateVisibility.PsstOnApproval -> stringResource(R.string.psst_create_room_access_on_approval)
                     }
                     Text(text = title)
                 },
@@ -335,6 +338,7 @@ private fun RoomJoinRuleOptions(
                             parentSpace?.displayName.orEmpty()
                         )
                         JoinRuleItem.PrivateVisibility.Private -> stringResource(R.string.screen_create_room_room_access_section_private_option_description)
+                        JoinRuleItem.PrivateVisibility.PsstOnApproval -> stringResource(R.string.psst_create_room_access_on_approval_description)
                     }
                     Text(text = description)
                 },

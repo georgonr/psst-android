@@ -20,6 +20,8 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.invite.api.acceptdecline.AcceptDeclineInviteView
+import io.element.android.features.psstcommunity.api.PsstCommunityCallbacks
+import io.element.android.features.psstcommunity.api.PsstCommunitySpaceExtension
 import io.element.android.features.space.impl.di.SpaceFlowScope
 import io.element.android.libraries.androidutils.R
 import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
@@ -40,6 +42,8 @@ class SpaceNode(
     private val matrixClient: MatrixClient,
     private val spaceRoomList: SpaceRoomList,
     private val acceptDeclineInviteView: AcceptDeclineInviteView,
+    // PSST (R-2701): the community header
+    private val psstCommunitySpaceExtension: PsstCommunitySpaceExtension,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : Plugin {
         fun navigateToRoom(roomId: RoomId, viaParameters: List<String>)
@@ -49,6 +53,9 @@ class SpaceNode(
         fun navigateToAddRoom()
 
         fun onCreateRoom()
+
+        /** PSST (R-2701): "New channel" in this community. */
+        fun navigateToPsstCreateChannel()
     }
 
     private val callback: Callback = callback()
@@ -108,7 +115,16 @@ class SpaceNode(
                 )
             },
             onCreateRoomClick = callback::onCreateRoom,
-            modifier = modifier
+            modifier = modifier,
+            psstHeader = {
+                psstCommunitySpaceExtension.Header(
+                    callbacks = object : PsstCommunityCallbacks {
+                        override fun openRoom(roomId: RoomId) = callback.navigateToRoom(roomId, emptyList())
+                        override fun createChannel() = callback.navigateToPsstCreateChannel()
+                    },
+                    modifier = Modifier,
+                )
+            },
         )
     }
 }

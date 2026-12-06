@@ -26,7 +26,9 @@ import io.element.android.features.invite.api.acceptdecline.AcceptDeclineInviteE
 import io.element.android.features.invite.api.acceptdecline.AcceptDeclineInviteState
 import io.element.android.features.invite.api.toInviteData
 import io.element.android.libraries.architecture.AsyncAction
+import io.element.android.features.psstcommunity.api.PsstCommunityService
 import io.element.android.libraries.architecture.Presenter
+import io.element.android.libraries.psstcommunity.PsstCommunityOrdering
 import io.element.android.libraries.core.coroutine.mapState
 import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.matrix.api.MatrixClient
@@ -66,6 +68,8 @@ class SpacePresenter(
     private val acceptDeclineInvitePresenter: Presenter<AcceptDeclineInviteState>,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
     private val spaceService: SpaceService,
+    // PSST (R-2701): communities — announcements first, knocking on "join on approval" rooms
+    private val psstCommunityService: PsstCommunityService,
 ) : Presenter<SpaceState> {
     private var children by mutableStateOf<ImmutableList<SpaceRoom>>(persistentListOf())
 
@@ -116,6 +120,10 @@ class SpacePresenter(
         // Track locally removed rooms for partial failure cases
         var removedRoomIds by remember { mutableStateOf<Set<RoomId>>(emptySet()) }
 
+        // PSST (R-2701): the community's announcements channel, and the rooms this user asked to join
+        val psstAnnouncementsId by remember { psstCommunityService.announcementsFlow(room.roomId) }.collectAsState(null)
+        var psstKnocked by remember { mutableStateOf<Set<RoomId>>(emptySet()) }
+
         val filteredChildren by remember {
             derivedStateOf {
                 val visibleChildren = children
@@ -125,7 +133,13 @@ class SpacePresenter(
                     // In manage mode, only show rooms (not spaces)
                     visibleChildren.filter { !it.isSpace }.toImmutableList()
                 } else {
-                    visibleChildren.toImmutableList()
+                    // PSST (R-2701): announcements first, then the joined rooms, then the others
+                    PsstCommunityOrdering.order(
+                        children = visibleChildren,
+                        announcementsRoomID = psstAnnouncementsId?.value,
+                        roomID = { it.roomId.value },
+                        isJoined = { it.state == CurrentUserMembership.JOINED },
+                    ).toImmutableList()
                 }
             }
         }
@@ -155,7 +169,20 @@ class SpacePresenter(
                 // SpaceRoomList is loaded automatically as backend is really slow. Event is kept for future.
                 SpaceEvent.LoadMore -> Unit
                 is SpaceEvent.Join -> {
-                    sessionCoroutineScope.joinRoom(event.spaceRoom, joinActions, setJoinActions)
+                    if (event.spaceRoom.joinRule == JoinRule.Knock) {
+                        // PSST (R-2701): "Request to join" a room of the community that needs approval
+                        sessionCoroutineScope.launch {
+                            setJoinActions(joinActions + mapOf(event.spaceRoom.roomId to AsyncAction.Loading))
+                            psstCommunityService.knock(event.spaceRoom.roomId, event.spaceRoom.via)
+                                .onSuccess {
+                                    psstKnocked = psstKnocked + event.spaceRoom.roomId
+                                    setJoinActions(joinActions - event.spaceRoom.roomId)
+                                }
+                                .onFailure { setJoinActions(joinActions + mapOf(event.spaceRoom.roomId to AsyncAction.Failure(it))) }
+                        }
+                    } else {
+                        sessionCoroutineScope.joinRoom(event.spaceRoom, joinActions, setJoinActions)
+                    }
                 }
                 SpaceEvent.ClearFailures -> {
                     val failedActions = joinActions
@@ -239,6 +266,8 @@ class SpacePresenter(
             canEditSpaceGraph = canEditSpaceGraph,
             removeRoomsAction = removeRoomsAction,
             eventSink = ::handleEvent,
+            psstAnnouncementsId = psstAnnouncementsId,
+            psstKnockedIds = psstKnocked.toImmutableSet(),
         )
     }
 

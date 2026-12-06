@@ -18,6 +18,9 @@ import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.ui.safety.rememberHideInvitesAvatar
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.flow.combine
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
@@ -39,6 +42,16 @@ class HomeSpacesPresenter(
             seenInvitesStore.seenRoomIds().map { it.toImmutableSet() }
         }.collectAsState(persistentSetOf())
 
+        // PSST (R-2701): unread sum of each community's rooms (all descendants the space filters know)
+        val psstUnreadCounts by remember {
+            combine(client.spaceService.spaceFiltersFlow, client.roomListService.allRooms.summaries) { filters, summaries ->
+                val unread = summaries.associate { it.roomId to it.info.numUnreadMessages }
+                filters.associate { filter ->
+                    filter.spaceRoom.roomId to filter.descendants.sumOf { unread[it] ?: 0L }.toInt()
+                }.toImmutableMap()
+            }
+        }.collectAsState(persistentMapOf())
+
         fun handleEvent(event: HomeSpacesEvent) {
             // when (event) { }
         }
@@ -51,6 +64,7 @@ class HomeSpacesPresenter(
             // TODO enable once we can link to the screen to explore public spaces
             canExploreSpaces = false,
             eventSink = ::handleEvent,
+            psstUnreadCounts = psstUnreadCounts,
         )
     }
 }

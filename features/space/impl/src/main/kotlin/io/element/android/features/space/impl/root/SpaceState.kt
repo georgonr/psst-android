@@ -17,6 +17,7 @@ import io.element.android.libraries.matrix.api.spaces.SpaceRoom
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 
 data class SpaceState(
     val spaceInfo: RoomInfo,
@@ -32,7 +33,11 @@ data class SpaceState(
     val selectedRoomIds: ImmutableSet<RoomId>,
     val canEditSpaceGraph: Boolean,
     val removeRoomsAction: AsyncAction<Unit>,
-    val eventSink: (SpaceEvent) -> Unit
+    val eventSink: (SpaceEvent) -> Unit,
+    /** PSST (R-2701): the community's announcements channel (listed first). */
+    val psstAnnouncementsId: RoomId? = null,
+    /** PSST (R-2701): rooms this user asked to join ("Request pending"). */
+    val psstKnockedIds: ImmutableSet<RoomId> = persistentSetOf(),
 ) {
     fun isJoining(spaceId: RoomId): Boolean = joinActions[spaceId] == AsyncAction.Loading
     fun isSelected(spaceId: RoomId): Boolean = selectedRoomIds.contains(spaceId)

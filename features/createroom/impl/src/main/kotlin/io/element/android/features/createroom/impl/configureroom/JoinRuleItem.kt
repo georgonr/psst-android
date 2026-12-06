@@ -22,6 +22,9 @@ sealed interface JoinRuleItem {
         data object Private : PrivateVisibility
         data class Restricted(val parentSpaceId: RoomId) : PrivateVisibility
         data class AskToJoinRestricted(val parentSpaceId: RoomId) : PrivateVisibility
+
+        /** PSST (R-2701): a group of a community that members join on approval (`knock`, encrypted, not listed). */
+        data object PsstOnApproval : PrivateVisibility
     }
 
     /**
@@ -40,6 +43,7 @@ sealed interface JoinRuleItem {
         PrivateVisibility.Private -> JoinRule.Invite
         is PrivateVisibility.Restricted -> JoinRule.Restricted(persistentListOf(AllowRule.RoomMembership(parentSpaceId)))
         is PrivateVisibility.AskToJoinRestricted -> JoinRule.KnockRestricted(persistentListOf(AllowRule.RoomMembership(parentSpaceId)))
+        PrivateVisibility.PsstOnApproval -> JoinRule.Knock
         PublicVisibility.Public -> JoinRule.Public
         PublicVisibility.AskToJoin -> JoinRule.Knock
     }

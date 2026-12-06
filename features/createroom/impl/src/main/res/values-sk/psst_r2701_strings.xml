@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701): kto sa môže pridať do skupiny vytvorenej v komunite -->
+<resources>
+    <string name="psst_create_room_access_community">Pre členov komunity</string>
+    <string name="psst_create_room_access_on_approval">Súkromná — na schválenie</string>
+    <string name="psst_create_room_access_on_approval_description">Členovia komunity požiadajú o vstup; správca skupiny ich schváli.</string>
+</resources>

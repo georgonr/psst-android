@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701): who can join a group created in a community -->
+<resources>
+    <string name="psst_create_room_access_community">For community members</string>
+    <string name="psst_create_room_access_on_approval">Private — on approval</string>
+    <string name="psst_create_room_access_on_approval_description">Community members ask to join; an admin of the group approves them.</string>
+</resources>

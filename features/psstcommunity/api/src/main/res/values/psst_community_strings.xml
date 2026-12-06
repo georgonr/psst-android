@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701, A): communities. Slovak in values-sk. -->
+<resources>
+    <string name="psst_community_create_title">New community</string>
+    <string name="psst_community_create_intro">A community brings your groups and channels together. It starts with an Announcements channel where its admins post.</string>
+    <string name="psst_community_name">Name</string>
+    <string name="psst_community_description">Description (optional)</string>
+    <string name="psst_community_icon_choose">Choose an icon</string>
+    <string name="psst_community_icon_remove">Remove the icon</string>
+    <string name="psst_community_access">Who can join</string>
+    <string name="psst_community_access_link">Anyone with the link</string>
+    <string name="psst_community_access_link_footer">Anyone who has the psst.pro link can join. The community is not listed anywhere.</string>
+    <string name="psst_community_access_approval">Join on approval</string>
+    <string name="psst_community_access_approval_footer">People with the link ask to join; an admin approves them.</string>
+    <string name="psst_community_privacy_footer">The server sees the community\'s name, description, icon, members and which groups and channels belong to it — as for any group name. Messages stay end-to-end encrypted.</string>
+    <string name="psst_community_create_action">Create community</string>
+    <string name="psst_community_create_failed">The community could not be created.</string>
+    <string name="psst_community_announcements">Announcements</string>
+
+    <string name="psst_community_link">Invite link</string>
+    <string name="psst_community_link_copied">Link copied</string>
+    <string name="psst_community_share">Share</string>
+    <string name="psst_community_admins">Admins</string>
+    <string name="psst_community_members">Members</string>
+    <string name="psst_community_admins_title">Admins and members</string>
+    <string name="psst_community_admins_footer">Admins manage the community and post in Announcements. Adding an admin also makes them admin in the community\'s groups and channels where you are allowed to.</string>
+    <string name="psst_community_make_admin">Make admin</string>
+    <string name="psst_community_remove_admin">Remove admin</string>
+    <string name="psst_community_remove_member">Remove from community</string>
+    <string name="psst_community_remove_reason">Removed from the community</string>
+    <string name="psst_community_remove_confirm">Remove %1$s from the community and from all its groups and channels?</string>
+    <string name="psst_community_partial_failure">Not done in these rooms (no permission): %1$s</string>
+    <string name="psst_community_action_failed">The change could not be saved.</string>
+    <string name="psst_community_admin_badge">Admin</string>
+    <string name="psst_community_new_channel">New channel</string>
+    <string name="psst_community_welcome">Welcome message</string>
+
+    <string name="psst_community_join">Join</string>
+    <string name="psst_community_request_join">Request to join</string>
+    <string name="psst_community_pending">Request pending</string>
+    <string name="psst_community_open">Open</string>
+    <string name="psst_community_other_rooms">Other groups and channels in this community</string>
+    <string name="psst_community_request_failed">The request could not be sent.</string>
+</resources>

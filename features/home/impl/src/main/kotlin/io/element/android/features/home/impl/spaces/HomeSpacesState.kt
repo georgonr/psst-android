@@ -11,6 +11,8 @@ package io.element.android.features.home.impl.spaces
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.spaces.SpaceRoom
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.ImmutableSet
 
 data class HomeSpacesState(
@@ -20,6 +22,8 @@ data class HomeSpacesState(
     val hideInvitesAvatar: Boolean,
     val canExploreSpaces: Boolean,
     val eventSink: (HomeSpacesEvent) -> Unit,
+    /** PSST (R-2701): unread messages of each community (sum over its rooms), shown as a counter. */
+    val psstUnreadCounts: ImmutableMap<RoomId, Int> = persistentMapOf(),
 )
 
 sealed interface CurrentSpace {

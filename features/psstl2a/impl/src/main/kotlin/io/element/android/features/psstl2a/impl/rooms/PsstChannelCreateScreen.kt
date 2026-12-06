@@ -45,6 +45,7 @@ import io.element.android.libraries.designsystem.theme.components.TextButton
 import io.element.android.libraries.designsystem.theme.components.TextField
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.matrix.api.MatrixClient
+import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.permalink.PsstPermalinks
 import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
 import io.element.android.libraries.psstl2a.PsstChannelAccess
@@ -56,8 +57,12 @@ import kotlinx.coroutines.launch
 
 @ContributesBinding(AppScope::class)
 class DefaultPsstChannelCreateEntryPoint : PsstChannelCreateEntryPoint {
-    override fun createNode(parentNode: Node, buildContext: BuildContext, callback: PsstChannelCreateEntryPoint.Callback): Node =
-        parentNode.createNode<PsstChannelCreateNode>(buildContext, listOf(callback))
+    override fun createNode(
+        parentNode: Node,
+        buildContext: BuildContext,
+        callback: PsstChannelCreateEntryPoint.Callback,
+        communitySpaceId: RoomId?,
+    ): Node = parentNode.createNode<PsstChannelCreateNode>(buildContext, listOf(callback, PsstChannelCreateEntryPoint.Inputs(communitySpaceId)))
 }
 
 @ContributesNode(SessionScope::class)
@@ -71,10 +76,14 @@ class PsstChannelCreateNode(
 ) : Node(buildContext, plugins = plugins) {
     private val callback: PsstChannelCreateEntryPoint.Callback = callback()
 
+    // PSST (R-2701): created in a community
+    private val communitySpaceId = plugins.filterIsInstance<PsstChannelCreateEntryPoint.Inputs>().firstOrNull()?.communitySpaceId
+
     @Composable
     override fun View(modifier: Modifier) {
         PsstChannelCreateView(
             ownUserId = matrixClient.sessionId.value,
+            communitySpaceId = communitySpaceId?.value,
             create = { request ->
                 PsstChannelCreationFlow.create(
                     request = request,
@@ -93,6 +102,7 @@ class PsstChannelCreateNode(
 @Composable
 internal fun PsstChannelCreateView(
     ownUserId: String,
+    communitySpaceId: String? = null,
     create: suspend (PsstChannelCreationRequest) -> PsstChannelCreationResult,
     onCreated: (io.element.android.libraries.matrix.api.core.RoomId) -> Unit,
     onCancel: () -> Unit,
@@ -112,6 +122,7 @@ internal fun PsstChannelCreateView(
         access = access,
         aliasLocalPart = if (access == PsstChannelAccess.PUBLIC_LINK) alias else "",
         creatorUserID = ownUserId,
+        communitySpaceID = communitySpaceId,
     )
     val errors = PsstChannelSpecs.validate(request)
     Column(
@@ -151,13 +162,19 @@ internal fun PsstChannelCreateView(
             onClick = { access = PsstChannelAccess.PUBLIC_LINK },
         )
         ListItem(
-            content = { Text(stringResource(R.string.psst_channel_access_invite)) },
+            content = {
+                Text(stringResource(if (communitySpaceId != null) R.string.psst_channel_access_community else R.string.psst_channel_access_invite))
+            },
             leadingContent = ListItemContent.RadioButton(selected = access == PsstChannelAccess.INVITE_ONLY),
             onClick = { access = PsstChannelAccess.INVITE_ONLY },
         )
         PsstFooter(
             stringResource(
-                if (access == PsstChannelAccess.PUBLIC_LINK) R.string.psst_channel_access_public_footer else R.string.psst_channel_access_invite_footer
+                when {
+                    access == PsstChannelAccess.PUBLIC_LINK -> R.string.psst_channel_access_public_footer
+                    communitySpaceId != null -> R.string.psst_channel_access_community_footer
+                    else -> R.string.psst_channel_access_invite_footer
+                }
             )
         )
         if (access == PsstChannelAccess.PUBLIC_LINK) {

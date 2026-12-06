@@ -32,4 +32,6 @@
     <string name="psst_welcome_failed">The welcome message could not be saved.</string>
     <string name="psst_welcome_card_title">Welcome</string>
     <string name="psst_welcome_card_close">Close</string>
+    <string name="psst_channel_access_community">Members of the community</string>
+    <string name="psst_channel_access_community_footer">Only members of the community can join (one tap).</string>
 </resources>

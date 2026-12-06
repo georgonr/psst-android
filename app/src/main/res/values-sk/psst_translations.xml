@@ -26,7 +26,7 @@
     <string name="screen_create_room_public_option_title">Verejná</string>
     <string name="screen_create_room_room_access_section_private_option_title">Súkromná</string>
     <string name="screen_create_room_room_access_section_public_option_title">Verejná</string>
-    <string name="screen_create_room_space_selection_no_space_option">Nepridávať do priestoru</string>
+    <string name="screen_create_room_space_selection_no_space_option">Nepridávať do komunity</string>
 
     <!-- sign out / identity -->
     <string name="screen_identity_confirmation_sign_out">Odhlásiť sa</string>
@@ -226,8 +226,8 @@
     <string name="screen_recovery_key_success_title">Váš nový kľúč na obnovenie je aktívny</string>
 
     <!-- spaces, security & privacy -->
-    <string name="screen_security_and_privacy_room_access_space_members_option_title">Členovia priestoru</string>
-    <string name="screen_leave_space_subtitle_last_owner">Ste jediný vlastník priestoru %1$s. Pred odchodom musíte odovzdať vlastníctvo niekomu inému.</string>
+    <string name="screen_security_and_privacy_room_access_space_members_option_title">Členovia komunity</string>
+    <string name="screen_leave_space_subtitle_last_owner">Ste jediný vlastník komunity %1$s. Pred odchodom musíte odovzdať vlastníctvo niekomu inému.</string>
     <string name="screen_leave_space_title_last_owner">Odovzdať vlastníctvo</string>
 
     <!-- accounts, media, permissions -->
@@ -351,7 +351,7 @@
     <string name="common_results_for">Výsledky pre „%1$s“</string>
     <string name="common_shared_live_location">Zdieľaná živá poloha</string>
     <string name="common_signed_in">Prihlásené</string>
-    <string name="common_space_members">Členovia priestoru</string>
+    <string name="common_space_members">Členovia komunity</string>
     <string name="common_spoiler">Spoiler</string>
     <string name="common_switch_accounts">Prepnúť účty</string>
     <string name="common_threads">Vlákna</string>

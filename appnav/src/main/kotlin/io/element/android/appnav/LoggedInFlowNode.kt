@@ -49,6 +49,7 @@ import io.element.android.appnav.room.joined.JoinedRoomLoadedFlowNode
 import io.element.android.compound.colors.SemanticColorsLightDark
 import io.element.android.features.callnative.api.NativeCallHost
 import io.element.android.features.createroom.api.CreateRoomEntryPoint
+import io.element.android.features.psstcommunity.api.PsstCommunityCreateEntryPoint
 import io.element.android.features.enterprise.api.EnterpriseService
 import io.element.android.features.enterprise.api.SessionEnterpriseService
 import io.element.android.features.ftue.api.FtueEntryPoint
@@ -155,6 +156,8 @@ class LoggedInFlowNode(
     private val analyticsService: AnalyticsService,
     private val analyticsRoomListStateWatcher: AnalyticsRoomListStateWatcher,
     private val createRoomEntryPoint: CreateRoomEntryPoint,
+    // PSST (R-2701): "New community" replaces the upstream space creation
+    private val psstCommunityCreateEntryPoint: PsstCommunityCreateEntryPoint,
     private val activeLiveLocationShareManager: ActiveLiveLocationShareManager,
     private val locationService: LocationService,
     private val loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
@@ -530,21 +533,24 @@ class LoggedInFlowNode(
                 )
             }
             is NavTarget.CreateSpace -> {
-                val callback = object : CreateRoomEntryPoint.Callback {
-                    override fun onRoomCreated(roomId: RoomId) {
+                // PSST (R-2701): a community (space + announcements channel + community state), then its screen
+                val callback = object : PsstCommunityCreateEntryPoint.Callback {
+                    override fun onCommunityCreated(spaceId: RoomId) {
                         lifecycleScope.launch {
+                            backstack.pop()
                             attachRoom(
-                                roomIdOrAlias = roomId.toRoomIdOrAlias(),
+                                roomIdOrAlias = spaceId.toRoomIdOrAlias(),
                                 serverNames = emptyList(),
                                 clearBackstack = false,
                             )
                         }
                     }
+
+                    override fun onCancel() {
+                        backstack.pop()
+                    }
                 }
-                createRoomEntryPoint
-                    .builder(parentNode = this, buildContext = buildContext, callback = callback)
-                    .setIsSpace(true)
-                    .build()
+                psstCommunityCreateEntryPoint.createNode(parentNode = this, buildContext = buildContext, callback = callback)
             }
             is NavTarget.SecureBackup -> {
                 secureBackupEntryPoint.createNode(

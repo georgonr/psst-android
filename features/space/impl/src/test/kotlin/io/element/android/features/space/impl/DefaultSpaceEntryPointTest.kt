@@ -50,6 +50,15 @@ class DefaultSpaceEntryPointTest {
                 createRoomEntryPoint = FakeCreateRoomEntryPoint(),
                 changeRoomMemberRolesEntryPoint = FakeChangeRoomMemberRolesEntryPoint(),
                 sessionCoroutineScope = backgroundScope,
+                psstChannelCreateEntryPoint = object : io.element.android.features.psstl2a.api.PsstChannelCreateEntryPoint {
+                    override fun createNode(
+                        parentNode: com.bumble.appyx.core.node.Node,
+                        buildContext: com.bumble.appyx.core.modality.BuildContext,
+                        callback: io.element.android.features.psstl2a.api.PsstChannelCreateEntryPoint.Callback,
+                        communitySpaceId: RoomId?,
+                    ) = lambdaError()
+                },
+                psstCommunityService = io.element.android.features.psstcommunity.api.PsstCommunityService.None,
             )
         }
         val callback = object : SpaceEntryPoint.Callback {
