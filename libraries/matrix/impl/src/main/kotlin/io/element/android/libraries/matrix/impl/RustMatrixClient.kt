@@ -254,6 +254,9 @@ class RustMatrixClient(
         sessionCoroutineScope = sessionCoroutineScope,
         sessionDispatcher = sessionDispatcher,
         analyticsService = analyticsService,
+        // PSST (R-2701): m.space.child / m.space.parent in the psst format
+        psstRoom = { roomId -> innerClient.getRoom(roomId) },
+        psstOwnServer = sessionId.value.substringAfter(':', "psst.pro").ifEmpty { "psst.pro" },
     )
 
     override val ownBeaconInfoUpdates = mxCallbackFlow {

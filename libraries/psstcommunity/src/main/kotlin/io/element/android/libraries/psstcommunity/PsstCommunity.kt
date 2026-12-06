@@ -264,14 +264,17 @@ object PsstCommunitySpecs {
     }
 }
 
-/** The power levels the community features read and change (`m.room.power_levels` content). */
-data class PsstPowerLevels(val content: JsonObject) {
+/**
+ * The power levels the community features read and change (`m.room.power_levels` content). [creators]: the room's
+ * creators in room version 12, who outrank everybody and are not listed in `users`.
+ */
+data class PsstPowerLevels(val content: JsonObject, val creators: Set<String> = emptySet()) {
     val usersDefault: Int get() = PsstJson.int(content["users_default"]) ?: 0
     private val stateDefault: Int get() = PsstJson.int(content["state_default"]) ?: 50
     private val users: JsonObject get() = content["users"] as? JsonObject ?: JsonObject(emptyMap())
     private val events: JsonObject get() = content["events"] as? JsonObject ?: JsonObject(emptyMap())
 
-    fun userLevel(userID: String): Int = PsstJson.int(users[userID]) ?: usersDefault
+    fun userLevel(userID: String): Int = if (userID in creators) CREATOR_LEVEL else PsstJson.int(users[userID]) ?: usersDefault
     val kickLevel: Int get() = PsstJson.int(content["kick"]) ?: 50
     val inviteLevel: Int get() = PsstJson.int(content["invite"]) ?: 0
 
@@ -297,12 +300,15 @@ data class PsstPowerLevels(val content: JsonObject) {
     /** The content with [target] at [level] (an explicit entry, also for 0). */
     fun settingLevel(target: String, level: Int): PsstPowerLevels {
         val newUsers = JsonObject(users + (target to JsonPrimitive(level)))
-        return PsstPowerLevels(JsonObject(content + ("users" to newUsers)))
+        return copy(content = JsonObject(content + ("users" to newUsers)))
     }
 
     val json: String get() = PsstJson.string(content)
 
     companion object {
+        /** Above every power level a `users` entry can give. */
+        const val CREATOR_LEVEL = Int.MAX_VALUE
+
         fun fromJson(json: String?): PsstPowerLevels? = PsstJson.obj(json)?.let(::PsstPowerLevels)
     }
 }

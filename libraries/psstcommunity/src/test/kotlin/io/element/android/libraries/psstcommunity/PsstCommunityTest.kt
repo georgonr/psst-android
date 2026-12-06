@@ -122,6 +122,11 @@ class PsstCommunityTest {
         assertThat(levels.canKick("@a:x", "@b:x")).isTrue()
         assertThat(levels.canKick("@b:x", "@a:x")).isFalse()
         assertThat(levels.canKick("@a:x", "@a:x")).isFalse()
+        // Room version 12: the creator outranks admins and is not in "users"
+        val v12 = levels.copy(creators = setOf("@z:x"))
+        assertThat(v12.canSetLevel("@z:x", "@a:x", 0)).isTrue()
+        assertThat(v12.canSetLevel("@a:x", "@z:x", 0)).isFalse()
+        assertThat(v12.canKick("@z:x", "@a:x")).isTrue()
     }
 
     @Test

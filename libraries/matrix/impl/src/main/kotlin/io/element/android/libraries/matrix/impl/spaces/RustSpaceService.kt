@@ -18,6 +18,9 @@ import io.element.android.libraries.matrix.api.spaces.SpaceRoomList
 import io.element.android.libraries.matrix.api.spaces.SpaceService
 import io.element.android.libraries.matrix.api.spaces.SpaceServiceFilter
 import io.element.android.libraries.matrix.impl.util.cancelAndDestroy
+import io.element.android.libraries.psstcommunity.PsstSpaceChild
+import io.element.android.libraries.psstcommunity.PsstSpaceLink
+import io.element.android.libraries.psstcommunity.PsstSpaceParent
 import io.element.android.services.analytics.api.AnalyticsService
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
+import org.matrix.rustcomponents.sdk.Room
 import org.matrix.rustcomponents.sdk.SpaceFilterUpdate
 import org.matrix.rustcomponents.sdk.SpaceListUpdate
 import org.matrix.rustcomponents.sdk.SpaceServiceInterface
@@ -46,6 +50,12 @@ class RustSpaceService(
     private val sessionDispatcher: CoroutineDispatcher,
     private val roomMembershipObserver: RoomMembershipObserver,
     private val analyticsService: AnalyticsService,
+    /**
+     * PSST (R-2701): rooms of the client, to write m.space.child / m.space.parent in the psst format (spec R-2701:
+     * child {"via":[server]}, parent {"canonical":true,"via":[server]}, removal {}) instead of the SDK's own; null = SDK.
+     */
+    private val psstRoom: ((String) -> Room?)? = null,
+    private val psstOwnServer: String = "psst.pro",
 ) : SpaceService {
     private val spaceRoomMapper = SpaceRoomMapper()
     private val spaceFilterMapper = SpaceServiceFilterMapper(spaceRoomMapper)
@@ -111,13 +121,33 @@ class RustSpaceService(
 
     override suspend fun addChildToSpace(spaceId: RoomId, childId: RoomId): Result<Unit> = withContext(sessionDispatcher) {
         runCatchingExceptions {
-            innerSpaceService.addChildToSpace(childId = childId.value, spaceId = spaceId.value)
+            val roomOf = psstRoom
+            if (roomOf != null) {
+                // PSST (R-2701): the child is listed even when the parent link cannot be set (no power in the child)
+                val via = listOf(psstOwnServer)
+                roomOf(spaceId.value)!!.use { it.sendStateEventRaw("m.space.child", childId.value, PsstSpaceChild(via).json, null) }
+                runCatchingExceptions {
+                    roomOf(childId.value)?.use { it.sendStateEventRaw("m.space.parent", spaceId.value, PsstSpaceParent(via).json, null) }
+                }
+                Unit
+            } else {
+                innerSpaceService.addChildToSpace(childId = childId.value, spaceId = spaceId.value)
+            }
         }
     }
 
     override suspend fun removeChildFromSpace(spaceId: RoomId, childId: RoomId): Result<Unit> = withContext(sessionDispatcher) {
         runCatchingExceptions {
-            innerSpaceService.removeChildFromSpace(childId = childId.value, spaceId = spaceId.value)
+            val roomOf = psstRoom
+            if (roomOf != null) {
+                roomOf(spaceId.value)!!.use { it.sendStateEventRaw("m.space.child", childId.value, PsstSpaceLink.REMOVED_JSON, null) }
+                runCatchingExceptions {
+                    roomOf(childId.value)?.use { it.sendStateEventRaw("m.space.parent", spaceId.value, PsstSpaceLink.REMOVED_JSON, null) }
+                }
+                Unit
+            } else {
+                innerSpaceService.removeChildFromSpace(childId = childId.value, spaceId = spaceId.value)
+            }
         }
     }
 

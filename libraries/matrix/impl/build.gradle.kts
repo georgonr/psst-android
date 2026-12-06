@@ -50,6 +50,7 @@ dependencies {
     implementation(projects.features.enterprise.api)
     implementation(projects.features.networkmonitor.api)
     implementation(projects.libraries.androidutils)
+    implementation(projects.libraries.psstcommunity) // PSST (R-2701)
     implementation(projects.libraries.architecture)
     implementation(projects.libraries.di)
     implementation(projects.libraries.featureflag.api)
