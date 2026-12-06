@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701): channels and the welcome message (B1–B4). Slovak in values-sk. -->
+<resources>
+    <!-- B2: subscribers, mute, link -->
+    <plurals name="psst_channel_subscribers">
+        <item quantity="one">%1$d subscriber</item>
+        <item quantity="other">%1$d subscribers</item>
+    </plurals>
+    <string name="psst_channel_banner_role_admin">you can post</string>
+    <string name="psst_channel_banner_role_member">only admins post</string>
+    <string name="psst_channel_mute">Mute</string>
+    <string name="psst_channel_mute_footer">No notifications from this channel.</string>
+    <string name="psst_channel_mute_failed">The notification setting could not be changed.</string>
+    <string name="psst_channel_link">Channel link</string>
+    <!-- B3: forwarded with the source -->
+    <string name="psst_forwarded_from">Forwarded from %1$s</string>
+    <string name="psst_forwarded_from_channel">Forwarded from a channel</string>
+    <!-- B4: comments -->
+    <plurals name="psst_channel_comments">
+        <item quantity="one">%1$d comment</item>
+        <item quantity="other">%1$d comments</item>
+    </plurals>
+    <!-- B1: welcome message -->
+    <string name="psst_welcome_title">Welcome message</string>
+    <string name="psst_welcome_settings_on">On — new members see it when they join.</string>
+    <string name="psst_welcome_settings_off">Off</string>
+    <string name="psst_welcome_editor_placeholder">Write a welcome for new members…</string>
+    <string name="psst_welcome_editor_footer">End-to-end encrypted like every message. New members see it after an admin\'s psst device has been online since they joined.</string>
+    <string name="psst_welcome_editor_counter">%1$d / %2$d</string>
+    <string name="psst_welcome_save">Save</string>
+    <string name="psst_welcome_turn_off">Turn off</string>
+    <string name="psst_welcome_failed">The welcome message could not be saved.</string>
+    <string name="psst_welcome_card_title">Welcome</string>
+    <string name="psst_welcome_card_close">Close</string>
+</resources>

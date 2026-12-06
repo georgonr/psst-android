@@ -33,6 +33,7 @@ dependencies {
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.roomselect.api)
     implementation(projects.libraries.uiStrings)
+    implementation(projects.features.psstl2a.api) // PSST (R-2701, B3)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)

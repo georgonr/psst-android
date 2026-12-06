@@ -359,6 +359,13 @@ fun TimelineItemEventRow(
             )
         }
 
+        // PSST (R-2701, B3): "Forwarded from <channel>" under a post forwarded with its source (features/psstl2a)
+        LocalPsstTimelineExtras.current.ForwardedFrom(
+            eventId = event.eventId,
+            isMine = event.isMine,
+            originalJson = { event.timelineItemDebugInfoProvider().originalJson },
+        )
+
         // PSST (R-2612): comments button under the posts of a channel (features/psstl2a)
         LocalPsstTimelineExtras.current.BelowEvent(
             eventId = event.eventId,

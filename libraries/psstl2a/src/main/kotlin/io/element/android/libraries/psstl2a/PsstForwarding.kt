@@ -57,6 +57,11 @@ object PsstForwarding {
 
     fun footer(channelName: String, link: String): String = "\n\n— $channelName: $link"
 
+    private val footerPattern = Regex("\n\n— (.+): https://(?:www\\.)?psst\\.pro/r/\\S+\\s*$")
+
+    /** The channel name in a forwarded text's footer (when the receiver does not know the channel room). */
+    fun channelNameFromFooter(body: String?): String? = body?.let { footerPattern.find(it)?.groupValues?.get(1) }
+
     /**
      * The content to send: [original] (the newest version of the post's content) with the source, and the footer for
      * text. [link] is the psst.pro link of the post (PsstPermalinks.event).

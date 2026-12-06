@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.zacsweers.metro.ContributesBinding
@@ -36,6 +37,8 @@ import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
 import io.element.android.features.psstl2a.api.PsstMessagesCallbacks
 import io.element.android.features.psstl2a.api.PsstMessagesExtension
 import io.element.android.features.psstl2a.api.PsstTimelineExtras
+import io.element.android.features.psstl2a.api.PsstWelcomeCard
+import io.element.android.features.psstl2a.api.PsstWelcomeService
 import io.element.android.features.psstl2a.api.R
 import io.element.android.features.psstl2a.impl.PsstChip
 import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
@@ -59,6 +62,9 @@ import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsSta
 import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
 import io.element.android.libraries.psstl2a.PsstChannelMerge
 import io.element.android.libraries.psstl2a.PsstChecklist
+import io.element.android.libraries.psstl2a.PsstForwardedFrom
+import io.element.android.libraries.psstl2a.PsstForwarding
+import kotlin.jvm.optionals.getOrNull
 import io.element.android.libraries.psstl2a.PsstJson
 import io.element.android.libraries.psstl2a.PsstRoomsEventType
 import io.element.android.libraries.psstl2a.PsstTopic
@@ -72,6 +78,8 @@ class DefaultPsstMessagesExtension(
     private val service: PsstL2aMatrixService,
     private val topicsStore: PrefsPsstTopicsStore,
     private val stringProvider: StringProvider,
+    // PSST (R-2701, B1)
+    private val welcomeService: PsstWelcomeService,
 ) : PsstMessagesExtension {
     @Composable
     override fun Provide(threadRootEventId: EventId?, callbacks: PsstMessagesCallbacks, content: @Composable () -> Unit) {
@@ -86,7 +94,7 @@ class DefaultPsstMessagesExtension(
         }
         LaunchedEffect(Unit) { model.start() }
         val extras = remember(threadRootEventId, callbacks) {
-            RoomExtras(model, room, service, matrixClient.sessionId.value, threadRootEventId, callbacks)
+            RoomExtras(model, room, service, matrixClient, welcomeService, threadRootEventId, callbacks)
         }
         CompositionLocalProvider(LocalPsstTimelineExtras provides extras) {
             content()
@@ -99,10 +107,13 @@ private class RoomExtras(
     private val model: PsstRoomScreenModel,
     private val room: JoinedRoom,
     private val service: PsstL2aMatrixService,
-    override val ownUserId: String,
+    private val matrixClient: MatrixClient,
+    private val welcomeService: PsstWelcomeService,
     private val threadRoot: EventId?,
     private val callbacks: PsstMessagesCallbacks,
 ) : PsstTimelineExtras {
+    override val ownUserId: String = matrixClient.sessionId.value
+
     private var showChecklistComposer by mutableStateOf(false)
     private var error by mutableStateOf<Int?>(null)
 
@@ -128,11 +139,11 @@ private class RoomExtras(
         val canPost by room.permissionsAsState(false) { it.canOwnUserSendMessage(MessageEventType.RoomMessage) }
         if (threadRoot == null) {
             when (val k = kind) {
+                // PSST (R-2701, B2): "N subscribers" with the plural forms
                 is PsstRoomKind.Channel -> Banner(
-                    text = stringResource(R.string.psst_channel_banner_title) + " · " + stringResource(
-                        if (canPost) R.string.psst_channel_banner_admin else R.string.psst_channel_banner_member,
-                        info.joinedMembersCount.toInt(),
-                    ),
+                    text = stringResource(R.string.psst_channel_banner_title) + " · " +
+                        pluralStringResource(R.plurals.psst_channel_subscribers, info.joinedMembersCount.toInt(), info.joinedMembersCount.toInt()) +
+                        " · " + stringResource(if (canPost) R.string.psst_channel_banner_role_admin else R.string.psst_channel_banner_role_member),
                     action = k.state.discussionRoomID?.let { id ->
                         stringResource(R.string.psst_channel_banner_discussion) to { callbacks.openRoom(RoomId(id), null, k.state.via) }
                     },
@@ -148,6 +159,9 @@ private class RoomExtras(
                 is PsstRoomKind.Group -> if (k.topics.enabled) TopicTabs(modifier)
                 PsstRoomKind.Plain -> Unit
             }
+            // PSST (R-2701, B1): the welcome card for a new member
+            val welcome by remember { welcomeService.cardFlow(room.roomId) }.collectAsState(null)
+            welcome?.let { PsstWelcomeCard(text = it.body, onClose = { welcomeService.dismissCard(room.roomId) }) }
         }
         if (showChecklistComposer) {
             PsstChecklistComposerDialog(
@@ -273,6 +287,26 @@ private class RoomExtras(
         }
     }
 
+    // PSST (R-2701, B3): "Forwarded from <channel>", opens the post
+    @Composable
+    override fun ForwardedFrom(eventId: EventId?, isMine: Boolean, originalJson: () -> String?) {
+        if (eventId == null) return
+        val content = remember(eventId) { PsstJson.contentOfEvent(originalJson()) }
+        val from = remember(content) { PsstForwardedFrom.fromMessageContent(content) } ?: return
+        val roomInfo by remember(from.roomID) { matrixClient.getRoomInfoFlow(RoomId(from.roomID)) }.collectAsState(null)
+        val name = roomInfo?.getOrNull()?.name ?: remember(content) { PsstForwarding.channelNameFromFooter(PsstJson.str(content?.get("body"))) }
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start) {
+            Text(
+                text = "↪ " + if (name != null) stringResource(R.string.psst_forwarded_from, name) else stringResource(R.string.psst_forwarded_from_channel),
+                style = ElementTheme.typography.fontBodySmMedium,
+                color = ElementTheme.colors.textLinkExternal,
+                modifier = Modifier
+                    .clickable { callbacks.openEvent(RoomId(from.roomID), EventId(from.eventID), from.via) }
+                    .padding(vertical = 2.dp),
+            )
+        }
+    }
+
     @Composable
     override fun BelowEvent(eventId: EventId?, body: String?) {
         if (threadRoot != null || eventId == null || body == null) return
@@ -284,10 +318,12 @@ private class RoomExtras(
         val info by room.roomInfoFlow.collectAsState()
         var isWorking by remember { mutableStateOf(false) }
         val reactions = PsstChannelMerge.sortedReactions(summary?.reactions.orEmpty()).take(3).joinToString(" ") { "${it.key} ${it.count}" }
-        val label = if ((summary?.commentCount ?: 0) == 0) {
+        // PSST (R-2701, B4): "Comment" / "N comments" with the plural forms; live from the anchor's thread summary
+        val count = summary?.commentCount ?: 0
+        val label = if (count == 0) {
             stringResource(R.string.psst_channel_comments_none)
         } else {
-            stringResource(R.string.psst_channel_comments_count, summary?.commentCount ?: 0)
+            pluralStringResource(R.plurals.psst_channel_comments, count, count)
         }
         Column(modifier = Modifier.padding(start = 16.dp, top = 2.dp)) {
             PsstChip(

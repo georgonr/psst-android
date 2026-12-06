@@ -23,11 +23,8 @@
     <string name="psst_channel_discussion_room_topic">Komentáre k príspevkom kanála %1$s</string>
     <string name="psst_channel_anchor_body">💬 Komentáre k príspevku v kanáli %1$s: „%2$s“\n%3$s</string>
     <string name="psst_channel_comments_none">Komentovať</string>
-    <string name="psst_channel_comments_count">Komentáre: %1$d</string>
     <string name="psst_channel_comment_failed">Komentár sa nepodarilo odoslať.</string>
     <string name="psst_channel_banner_title">Kanál</string>
-    <string name="psst_channel_banner_admin">Členovia: %1$d · môžete prispievať</string>
-    <string name="psst_channel_banner_member">Členovia: %1$d · prispievajú iba správcovia</string>
     <string name="psst_channel_banner_discussion">Diskusia</string>
     <string name="psst_channel_info_header">Kanál</string>
     <string name="psst_channel_info_link">Odkaz na pozvanie</string>

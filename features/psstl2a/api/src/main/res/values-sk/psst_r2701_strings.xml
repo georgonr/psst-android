@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701): kanály a uvítacia správa (B1–B4). -->
+<resources>
+    <plurals name="psst_channel_subscribers">
+        <item quantity="one">%1$d odberateľ</item>
+        <item quantity="few">%1$d odberatelia</item>
+        <item quantity="many">%1$d odberateľa</item>
+        <item quantity="other">%1$d odberateľov</item>
+    </plurals>
+    <string name="psst_channel_banner_role_admin">môžete prispievať</string>
+    <string name="psst_channel_banner_role_member">prispievajú iba správcovia</string>
+    <string name="psst_channel_mute">Stlmiť</string>
+    <string name="psst_channel_mute_footer">Žiadne upozornenia z tohto kanála.</string>
+    <string name="psst_channel_mute_failed">Nastavenie upozornení sa nepodarilo zmeniť.</string>
+    <string name="psst_channel_link">Odkaz na kanál</string>
+    <string name="psst_forwarded_from">Preposlané z %1$s</string>
+    <string name="psst_forwarded_from_channel">Preposlané z kanála</string>
+    <plurals name="psst_channel_comments">
+        <item quantity="one">%1$d komentár</item>
+        <item quantity="few">%1$d komentáre</item>
+        <item quantity="many">%1$d komentára</item>
+        <item quantity="other">%1$d komentárov</item>
+    </plurals>
+    <string name="psst_welcome_title">Uvítacia správa</string>
+    <string name="psst_welcome_settings_on">Zapnutá — noví členovia ju uvidia po vstupe.</string>
+    <string name="psst_welcome_settings_off">Vypnutá</string>
+    <string name="psst_welcome_editor_placeholder">Napíšte privítanie pre nových členov…</string>
+    <string name="psst_welcome_editor_footer">Je šifrovaná end-to-end ako každá správa. Noví členovia ju uvidia, keď bolo po ich vstupe online zariadenie niektorého správcu s psst.</string>
+    <string name="psst_welcome_editor_counter">%1$d / %2$d</string>
+    <string name="psst_welcome_save">Uložiť</string>
+    <string name="psst_welcome_turn_off">Vypnúť</string>
+    <string name="psst_welcome_failed">Uvítaciu správu sa nepodarilo uložiť.</string>
+    <string name="psst_welcome_card_title">Vitajte</string>
+    <string name="psst_welcome_card_close">Zavrieť</string>
+</resources>

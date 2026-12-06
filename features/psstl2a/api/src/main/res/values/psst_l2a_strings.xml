@@ -26,11 +26,8 @@
     <!-- Channels: posts and comments -->
     <string name="psst_channel_anchor_body">💬 Comments on a post in %1$s: “%2$s”\n%3$s</string>
     <string name="psst_channel_comments_none">Comment</string>
-    <string name="psst_channel_comments_count">Comments: %1$d</string>
     <string name="psst_channel_comment_failed">The comment could not be sent.</string>
     <string name="psst_channel_banner_title">Channel</string>
-    <string name="psst_channel_banner_admin">Members: %1$d · you can post</string>
-    <string name="psst_channel_banner_member">Members: %1$d · only admins post</string>
     <string name="psst_channel_banner_discussion">Discussion</string>
     <string name="psst_channel_info_header">Channel</string>
     <string name="psst_channel_info_link">Invite link</string>

@@ -321,6 +321,11 @@ class ThreadedMessagesNode(
 
                         override fun toggleReaction(eventId: EventId, key: String) =
                             state.eventSink(MessagesEvent.ToggleReaction(key, EventOrTransactionId.Event(eventId)))
+
+                        // PSST (R-2701, B3): "Forwarded from <channel>" opens the post
+                        override fun openEvent(roomId: RoomId, eventId: EventId, via: List<String>) = callback.handlePermalinkClick(
+                            PermalinkData.RoomLink(roomIdOrAlias = roomId.toRoomIdOrAlias(), eventId = eventId, viaParameters = via.toImmutableList())
+                        )
                     }
                 }
                 psstMessagesExtension.Provide(threadRootEventId = inputs.threadRootEventId.asEventId(), callbacks = psstCallbacks) {

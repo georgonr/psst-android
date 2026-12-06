@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.features.psstl2a.api.PsstChannelForwarder
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.architecture.runCatchingUpdatingState
@@ -33,6 +34,8 @@ class ForwardMessagesPresenter(
     private val room: JoinedRoom,
     @SessionCoroutineScope
     private val sessionCoroutineScope: CoroutineScope,
+    // PSST (R-2701, B3): posts of a psst channel are forwarded with their source (features/psstl2a)
+    private val psstChannelForwarder: PsstChannelForwarder,
 ) : Presenter<ForwardMessagesState> {
     @AssistedFactory
     fun interface Factory {
@@ -64,19 +67,28 @@ class ForwardMessagesPresenter(
         roomIds: List<RoomId>,
     ) = launch {
         suspend {
-            // The events can come from any timeline (live, detached, thread, pinned, media) and can be far apart,
-            // so use a dedicated timeline focused on each event, sequentially to keep the order.
-            eventIds.forEach { eventId ->
-                room.createTimeline(CreateTimelineParams.Focused(eventId))
-                    .flatMap { timeline ->
-                        timeline.use { it.forwardEvents(listOf(eventId), roomIds) }
-                    }
-                    .onFailure {
-                        Timber.e(it, "Error while forwarding event $eventId")
-                    }
-                    .getOrThrow()
+            // PSST (R-2701, B3): from a channel, the posts keep their source (eu.macet.psst.forwarded_from + text footer)
+            if (psstChannelForwarder.isChannel()) {
+                psstChannelForwarder.forward(eventIds, roomIds).getOrThrow()
+            } else {
+                forwardUpstream(eventIds, roomIds)
             }
             roomIds
         }.runCatchingUpdatingState(forwardingActionState)
+    }
+
+    private suspend fun forwardUpstream(eventIds: List<EventId>, roomIds: List<RoomId>) {
+        // The events can come from any timeline (live, detached, thread, pinned, media) and can be far apart,
+        // so use a dedicated timeline focused on each event, sequentially to keep the order.
+        eventIds.forEach { eventId ->
+            room.createTimeline(CreateTimelineParams.Focused(eventId))
+                .flatMap { timeline ->
+                    timeline.use { it.forwardEvents(listOf(eventId), roomIds) }
+                }
+                .onFailure {
+                    Timber.e(it, "Error while forwarding event $eventId")
+                }
+                .getOrThrow()
+        }
     }
 }

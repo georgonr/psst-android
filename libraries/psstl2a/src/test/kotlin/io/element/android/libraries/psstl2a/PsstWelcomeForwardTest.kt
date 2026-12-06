@@ -87,6 +87,8 @@ class PsstWelcomeForwardTest {
                 """"eu.macet.psst.forwarded_from":{"event_id":"${'$'}p","room_id":"!c:psst.pro","version":1,"via":["psst.pro"]},"msgtype":"m.text"}"""
         )
         assertThat(PsstForwarding.footer("K", "L")).isEqualTo("\n\n— K: L")
+        assertThat(PsstForwarding.channelNameFromFooter(PsstJson.str(content["body"]))).isEqualTo("Novinky")
+        assertThat(PsstForwarding.channelNameFromFooter("Novinka")).isNull()
         assertThat(PsstForwardedFrom.fromMessageContent(content)).isEqualTo(from)
         assertThat(PsstForwardedFrom.fromMessageContent(original)).isNull()
         assertThat(PsstForwardedFrom.fromMessageContent(PsstJson.obj("""{"eu.macet.psst.forwarded_from":{"event_id":"x","room_id":"!c","version":1}}"""))).isNull()

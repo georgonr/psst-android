@@ -25,6 +25,9 @@ interface PsstMessagesCallbacks {
 
     /** Toggles the own reaction [key] on an event of the shown timeline (checklist ticks). */
     fun toggleReaction(eventId: EventId, key: String)
+
+    /** PSST (R-2701, B3): opens a post of another room ("Forwarded from <channel>"). */
+    fun openEvent(roomId: RoomId, eventId: EventId, via: List<String>) = openRoom(roomId, null, via)
 }
 
 /** Provided around a messages screen; read by the timeline (checklists, channel posts) and the composer menu. */
@@ -35,6 +38,13 @@ interface PsstTimelineExtras {
     /** Channel / discussion banner, topic tabs and the psst dialogs, above the timeline. */
     @Composable
     fun Header(modifier: Modifier) = Unit
+
+    /**
+     * PSST (R-2701, B3): under a message — "Forwarded from <channel>" for posts forwarded with their source.
+     * [originalJson] is the event's original JSON (decrypted).
+     */
+    @Composable
+    fun ForwardedFrom(eventId: EventId?, isMine: Boolean, originalJson: () -> String?) = Unit
 
     /** Under a message of a channel room: the comments button. */
     @Composable
