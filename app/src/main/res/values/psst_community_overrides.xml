@@ -18,4 +18,12 @@
     <string name="screen_create_room_space_selection_no_space_option">Do not add to a community</string>
     <string name="screen_create_room_space_selection_no_space_title">No community selected</string>
     <string name="screen_create_room_space_selection_no_space_description">(no community)</string>
+    <!-- PSST (R-2701): the Communities tab and the room list still said "Spaces" (live QA) -->
+    <string name="screen_space_list_title">Communities</string>
+    <string name="screen_space_list_description">Communities you have created or joined.</string>
+    <string name="screen_roomlist_your_spaces">Your communities</string>
+    <plurals name="common_spaces">
+        <item quantity="one">%1$d community</item>
+        <item quantity="other">%1$d communities</item>
+    </plurals>
 </resources>

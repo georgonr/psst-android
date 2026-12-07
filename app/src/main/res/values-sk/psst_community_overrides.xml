@@ -13,4 +13,13 @@
     <string name="screen_create_room_space_selection_sheet_title">Pridať do komunity</string>
     <string name="screen_create_room_space_selection_no_space_title">Nie je vybraná komunita</string>
     <string name="screen_create_room_space_selection_no_space_description">(bez komunity)</string>
+    <!-- PSST (R-2701): the Komunity tab and the room list still said "Priestory" (live QA) -->
+    <string name="screen_space_list_title">Komunity</string>
+    <string name="screen_space_list_description">Komunity, ktoré ste vytvorili alebo ku ktorým ste sa pripojili.</string>
+    <string name="screen_roomlist_your_spaces">Vaše komunity</string>
+    <plurals name="common_spaces">
+        <item quantity="one">%1$d komunita</item>
+        <item quantity="few">%1$d komunity</item>
+        <item quantity="other">%1$d komunít</item>
+    </plurals>
 </resources>
