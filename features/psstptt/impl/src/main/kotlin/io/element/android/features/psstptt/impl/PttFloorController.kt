@@ -190,8 +190,8 @@ class PttFloorController(
         if (local == null) remoteHolderId = holder
         _state.value = when {
             local != null -> Floor.Transmitting(secondsLeft(now - local.receivedAt))
-            holder != null && isBusyPressed -> Floor.Busy(nameOf(holder))
-            holder != null -> Floor.Receiving(nameOf(holder))
+            holder != null && isBusyPressed -> Floor.Busy(nameOf(holder), holder)
+            holder != null -> Floor.Receiving(nameOf(holder), holder)
             else -> Floor.Idle
         }
     }

@@ -28,6 +28,7 @@ import io.element.android.features.psstptt.api.PsstWalkieService
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.matrix.api.MatrixClient
+import io.element.android.libraries.matrix.api.core.MatrixPatterns
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.CurrentUserMembership
@@ -129,8 +130,10 @@ class DefaultPsstWalkieService(
                     // The connected session's own floor logic.
                     sessionManager.state.map { here ->
                         val speaker = when (val floor = here?.floor) {
-                            is PsstPttSessionState.Floor.Receiving -> floor.name
-                            is PsstPttSessionState.Floor.Busy -> floor.name
+                            // PSST (R-2701-UX QA): the holder's user ID, not the display name (name() resolves it;
+                            // a name here crashed with "is not a valid user id" and never highlighted the speaker).
+                            is PsstPttSessionState.Floor.Receiving -> floor.userId
+                            is PsstPttSessionState.Floor.Busy -> floor.userId
                             is PsstPttSessionState.Floor.Transmitting -> matrixClient.sessionId.value
                             else -> null
                         }
@@ -240,6 +243,8 @@ class DefaultPsstWalkieService(
     private suspend fun name(roomId: RoomId, userId: String): String {
         if (userId == matrixClient.sessionId.value) return names.getOrPut(userId) { matrixClient.getUserProfile().getOrNull()?.displayName ?: userId }
         names[userId]?.let { return it }
+        // PSST (R-2701-UX QA): never build a UserId from anything else (it throws).
+        if (!MatrixPatterns.isUserId(userId)) return userId
         val room = matrixClient.getJoinedRoom(roomId)
         val original = try {
             room?.userDisplayName(UserId(userId))?.getOrNull()

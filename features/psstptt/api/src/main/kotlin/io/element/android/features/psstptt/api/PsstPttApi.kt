@@ -88,11 +88,11 @@ data class PsstPttSessionState(
         /** This device transmits. */
         data class Transmitting(val secondsLeft: Int) : Floor
 
-        /** Somebody else holds the floor and this device pressed: busy. */
-        data class Busy(val name: String) : Floor
+        /** Somebody else holds the floor and this device pressed: busy. [userId] = the holder (PSST R-2701-UX QA). */
+        data class Busy(val name: String, val userId: String) : Floor
 
-        /** Somebody else talks. */
-        data class Receiving(val name: String) : Floor
+        /** Somebody else talks. [userId] = the holder (PSST R-2701-UX QA). */
+        data class Receiving(val name: String, val userId: String) : Floor
     }
 
     val isTransmitting: Boolean get() = floor is Floor.Transmitting

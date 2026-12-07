@@ -99,18 +99,18 @@ class PttFloorControllerTest {
         s.transport.events.emit(PttFloorIncoming(alice, PsstPttFloorEvent.take(3), serverTimestamp = 1))
         runCurrent()
         assertThat(s.tones.played).containsExactly("start")
-        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica"))
+        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica", alice))
 
         s.controller.press()
         runCurrent()
         assertThat(s.mic).isEmpty()
         assertThat(s.transport.sent).isEmpty()
         assertThat(s.tones.played).containsExactly("start", "busy").inOrder()
-        assertThat(s.controller.state.value).isEqualTo(Floor.Busy("Alica"))
+        assertThat(s.controller.state.value).isEqualTo(Floor.Busy("Alica", alice))
 
         s.controller.release()
         runCurrent()
-        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica"))
+        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica", alice))
 
         s.transport.events.emit(PttFloorIncoming(alice, PsstPttFloorEvent.release(3), serverTimestamp = 2))
         runCurrent()
@@ -132,7 +132,7 @@ class PttFloorControllerTest {
         assertThat(s.mic).containsExactly(true, false).inOrder()
         assertThat(s.tones.played).containsExactly("start", "busy").inOrder()
         assertThat(s.transport.sent.last()).isEqualTo(PsstPttFloorEvent.release(seq))
-        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica"))
+        assertThat(s.controller.state.value).isEqualTo(Floor.Receiving("Alica", alice))
     }
 
     @Test
