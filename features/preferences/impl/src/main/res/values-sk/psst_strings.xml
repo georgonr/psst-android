@@ -3,4 +3,28 @@
 <resources>
     <string name="psst_about_delete_account">Zmazanie účtu</string>
     <string name="psst_about_contact">Kontakt: psst@psst.pro</string>
+    <!-- PSST (R-2701-UX, C/H): pomocník v aplikácii — stránky sú na psst.pro/docs -->
+    <string name="psst_help">Pomocník</string>
+    <string name="psst_help_docs">Dokumentácia</string>
+    <string name="psst_help_intro">Každá téma sa otvorí v prehliadači.</string>
+    <string name="psst_help_topic_first_steps">Prvé kroky</string>
+    <string name="psst_help_topic_account">Účet a prihlásenie</string>
+    <string name="psst_help_topic_verification">Overenie zariadení a záloha kľúča</string>
+    <string name="psst_help_topic_chats">Rozhovory</string>
+    <string name="psst_help_topic_groups">Skupiny</string>
+    <string name="psst_help_topic_channels">Kanály a komentáre</string>
+    <string name="psst_help_topic_communities">Komunity</string>
+    <string name="psst_help_topic_threads">Vlákna a témy</string>
+    <string name="psst_help_topic_walkie_talkie">Vysielačka</string>
+    <string name="psst_help_topic_calls">Hovory</string>
+    <string name="psst_help_topic_round_video">Okrúhle videá</string>
+    <string name="psst_help_topic_screen_protection">Ochrana obrazovky a zákaz preposielania</string>
+    <string name="psst_help_topic_welcome">Uvítacia správa</string>
+    <string name="psst_help_topic_lora">LoRa</string>
+    <string name="psst_help_topic_notifications">Notifikácie</string>
+    <string name="psst_help_topic_desktop_web">Desktop a web</string>
+    <string name="psst_help_topic_install">Inštalácia a aktualizácia</string>
+    <string name="psst_help_topic_privacy">Súkromie</string>
+    <string name="psst_help_topic_faq">Časté otázky</string>
+    <string name="psst_help_topic_changelog">História zmien</string>
 </resources>

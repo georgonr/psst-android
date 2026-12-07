@@ -7,4 +7,28 @@
     <string name="psst_about_contact">Contact: psst@psst.pro</string>
     <!-- PSST (D99): copyright shown in About (licence texts and upstream copyright headers are unchanged) -->
     <string name="psst_about_copyright" translatable="false">© 2026 GEOTON</string>
+    <!-- PSST (R-2701-UX, C/H): help in the app — the pages live on psst.pro/docs -->
+    <string name="psst_help">Help</string>
+    <string name="psst_help_docs">Documentation</string>
+    <string name="psst_help_intro">Each topic opens in your browser.</string>
+    <string name="psst_help_topic_first_steps">First steps</string>
+    <string name="psst_help_topic_account">Account and sign-in</string>
+    <string name="psst_help_topic_verification">Device verification and key backup</string>
+    <string name="psst_help_topic_chats">Chats</string>
+    <string name="psst_help_topic_groups">Groups</string>
+    <string name="psst_help_topic_channels">Channels and comments</string>
+    <string name="psst_help_topic_communities">Communities</string>
+    <string name="psst_help_topic_threads">Threads and topics</string>
+    <string name="psst_help_topic_walkie_talkie">Walkie-talkie</string>
+    <string name="psst_help_topic_calls">Calls</string>
+    <string name="psst_help_topic_round_video">Round videos</string>
+    <string name="psst_help_topic_screen_protection">Screen protection and forwarding ban</string>
+    <string name="psst_help_topic_welcome">Welcome message</string>
+    <string name="psst_help_topic_lora">LoRa</string>
+    <string name="psst_help_topic_notifications">Notifications</string>
+    <string name="psst_help_topic_desktop_web">Desktop and web</string>
+    <string name="psst_help_topic_install">Installation and updates</string>
+    <string name="psst_help_topic_privacy">Privacy</string>
+    <string name="psst_help_topic_faq">FAQ</string>
+    <string name="psst_help_topic_changelog">Changelog</string>
 </resources>

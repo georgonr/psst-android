@@ -291,6 +291,8 @@ private fun ColumnScope.GeneralSection(
             onClick = onOpenLabs,
         )
     }
+    // PSST (R-2701-UX, C/H): „Pomocník“ and „Dokumentácia“, where About lives
+    PsstHelpItems()
     ListItem(
         content = { Text(stringResource(id = CommonStrings.common_about)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Info())),
