@@ -160,6 +160,7 @@ class PttSession(
         floor = controller
         controller.start()
         controller.state.onEach { floorState -> _state.update { it.copy(floor = floorState) } }.launchIn(scope)
+        controller.sendFailure.onEach { failure -> _state.update { it.copy(sendFailure = failure) } }.launchIn(scope)
 
         // Turned off by an admin (also on another device: the state is re-read while connected): disconnect.
         deps.parentState.filter { isPttTurnedOff(it, pttRoomId.value) }.onEach { stop(leavePttRoom = true) }.launchIn(scope)
@@ -244,6 +245,10 @@ class PttSession(
 
     fun release() {
         floor?.release()
+    }
+
+    fun dismissSendFailure() {
+        floor?.dismissSendFailure()
     }
 
     fun toggleTalk() {

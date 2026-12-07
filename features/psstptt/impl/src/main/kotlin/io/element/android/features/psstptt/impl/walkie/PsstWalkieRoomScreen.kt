@@ -76,6 +76,7 @@ import io.element.android.features.psstptt.api.PsstWalkiePerson
 import io.element.android.features.psstptt.api.PsstWalkieRoomInfo
 import io.element.android.features.psstptt.api.PsstWalkieService
 import io.element.android.features.psstptt.api.R
+import io.element.android.features.psstptt.impl.messageRes
 import io.element.android.libraries.architecture.NodeInputs
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.architecture.createNode
@@ -138,6 +139,7 @@ class PsstWalkieRoomNode(
             onPress = sessionManager::press,
             onRelease = sessionManager::release,
             onDisconnect = sessionManager::disconnect,
+            onDismissSendFailure = sessionManager::dismissSendFailure,
             onSwitch = { callback.openWalkie(it, replaceCurrent = true) },
             onChat = { callback.openChat(roomId) },
             onSettings = { callback.openSettings(roomId) },
@@ -157,6 +159,7 @@ internal fun PsstWalkieRoomView(
     onPress: () -> Unit,
     onRelease: () -> Unit,
     onDisconnect: () -> Unit,
+    onDismissSendFailure: () -> Unit,
     onSwitch: (RoomId) -> Unit,
     onChat: () -> Unit,
     onSettings: () -> Unit,
@@ -293,6 +296,8 @@ internal fun PsstWalkieRoomView(
         }
     }
     error?.let { message -> ErrorDialog(content = stringResource(message), onSubmit = { error = null }) }
+    // PSST (R-2701-UX QA, Q4): a take that could not be sent is never silent.
+    session?.sendFailure?.let { failure -> ErrorDialog(content = stringResource(failure.messageRes()), onSubmit = onDismissSendFailure) }
 }
 
 @Composable

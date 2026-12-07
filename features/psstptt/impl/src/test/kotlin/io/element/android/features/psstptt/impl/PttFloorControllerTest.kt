@@ -7,6 +7,8 @@ package io.element.android.features.psstptt.impl
 
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.psstptt.api.PsstPttSessionState.Floor
+import io.element.android.features.psstptt.api.PsstPttSessionState.SendFailure
+import io.element.android.libraries.matrix.api.room.psst.community.PsstUnsignedDeviceException
 import io.element.android.libraries.psstptt.PsstPttFloorAction
 import io.element.android.libraries.psstptt.PsstPttFloorEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,8 +29,9 @@ class PttFloorControllerTest {
         val sent = mutableListOf<PsstPttFloorEvent>()
         var wakes = 0
         var failSends = false
+        var failure: Throwable = IllegalStateException("offline")
         override suspend fun send(event: PsstPttFloorEvent): Result<Unit> {
-            if (failSends) return Result.failure(IllegalStateException("offline"))
+            if (failSends) return Result.failure(failure)
             sent += event
             return Result.success(Unit)
         }
@@ -184,6 +187,46 @@ class PttFloorControllerTest {
         assertThat(s.mic).containsExactly(true, false).inOrder()
         assertThat(s.transport.wakes).isEqualTo(0)
         assertThat(s.controller.state.value).isEqualTo(Floor.Idle)
+        assertThat(s.controller.sendFailure.value).isEqualTo(SendFailure.OTHER)
+    }
+
+    @Test
+    fun `an unsigned own device - the take fails visibly, the floor is released, the next press clears it`() = runTest {
+        val s = setup()
+        s.transport.failSends = true
+        s.transport.failure = PsstUnsignedDeviceException(isOwnAccount = true)
+        s.controller.press()
+        runCurrent()
+        assertThat(s.controller.sendFailure.value).isEqualTo(SendFailure.OWN_UNSIGNED_DEVICE)
+        assertThat(s.controller.state.value).isEqualTo(Floor.Idle)
+        assertThat(s.mic).containsExactly(true, false).inOrder()
+        assertThat(s.tones.played).containsExactly("start", "end").inOrder()
+        // Still holding the button: the release finds nothing to stop.
+        s.controller.release()
+        runCurrent()
+        assertThat(s.mic).containsExactly(true, false).inOrder()
+        assertThat(s.controller.state.value).isEqualTo(Floor.Idle)
+
+        s.transport.failSends = false
+        s.controller.press()
+        assertThat(s.controller.sendFailure.value).isNull()
+        runCurrent()
+        assertThat(s.controller.state.value).isInstanceOf(Floor.Transmitting::class.java)
+        assertThat(s.transport.sent.single().action).isEqualTo(PsstPttFloorAction.TAKE)
+    }
+
+    @Test
+    fun `a take that fails after a quick release is still reported, dismiss hides it`() = runTest {
+        val s = setup()
+        s.transport.failSends = true
+        s.transport.failure = PsstUnsignedDeviceException(isOwnAccount = false)
+        s.controller.press()
+        s.controller.release()
+        runCurrent()
+        assertThat(s.controller.sendFailure.value).isEqualTo(SendFailure.MEMBER_UNSIGNED_DEVICE)
+        assertThat(s.controller.state.value).isEqualTo(Floor.Idle)
+        s.controller.dismissSendFailure()
+        assertThat(s.controller.sendFailure.value).isNull()
     }
 
     @Test

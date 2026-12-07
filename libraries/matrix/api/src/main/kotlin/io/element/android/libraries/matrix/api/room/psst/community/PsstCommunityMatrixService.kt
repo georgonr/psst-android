@@ -44,7 +44,10 @@ interface PsstCommunityMatrixService {
 
     suspend fun kick(roomId: RoomId, userId: String, reason: String?): Result<Unit>
 
-    /** Sends a message-like event of [eventType] (encrypted in an E2EE room) and returns its ID. */
+    /**
+     * Sends a message-like event of [eventType] (encrypted in an E2EE room) and returns its ID. Fails with
+     * [PsstUnsignedDeviceException] when the SDK refuses to encrypt for a verified user's unsigned device.
+     */
     suspend fun sendEvent(roomId: RoomId, eventType: String, contentJson: String): Result<EventId>
 
     /** The decrypted events of [eventType] the syncs bring from now on. */
@@ -55,4 +58,27 @@ interface PsstCommunityMatrixService {
 
     /** origin_server_ts of an event (from the local cache or the homeserver), null when unknown. */
     suspend fun eventTimestamp(roomId: RoomId, eventId: EventId): Long?
+}
+
+/**
+ * PSST (R-2701-UX QA, Q4): the SDK refused to encrypt because a verified user — [isOwnAccount]: this account — has a
+ * device its owner did not sign (`VerifiedUserHasUnsignedDevice`). Room.sendRaw bypasses the send queue, so there is
+ * no send handle for Room.ignoreDeviceTrustAndResend: the user has to verify / sign out the device, or "send anyway"
+ * once in the timeline (which marks the devices as ignored for every later send).
+ */
+class PsstUnsignedDeviceException(val isOwnAccount: Boolean, cause: Throwable? = null) :
+    Exception("VerifiedUserHasUnsignedDevice", cause) {
+    companion object {
+        /**
+         * Reads the SDK's error text (message and debug details): the exception when it is the unsigned device error,
+         * else null. The debug details list the users (`{"@user:server": [...]}`); without them, own account is assumed.
+         */
+        fun fromErrorText(text: String, ownUserId: String, cause: Throwable? = null): PsstUnsignedDeviceException? {
+            if (!text.contains("VerifiedUserHasUnsignedDevice") && !text.contains("unsigned device", ignoreCase = true)) return null
+            val users = USER_ID.findAll(text).map { it.groupValues[1] }.toSet()
+            return PsstUnsignedDeviceException(isOwnAccount = users.isEmpty() || ownUserId in users, cause = cause)
+        }
+
+        private val USER_ID = Regex("\"(@[^\"\\s:]+:[^\"\\s]+)\"")
+    }
 }

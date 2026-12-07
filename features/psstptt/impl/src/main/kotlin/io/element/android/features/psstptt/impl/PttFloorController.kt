@@ -8,6 +8,8 @@
 package io.element.android.features.psstptt.impl
 
 import io.element.android.features.psstptt.api.PsstPttSessionState.Floor
+import io.element.android.features.psstptt.api.PsstPttSessionState.SendFailure
+import io.element.android.libraries.matrix.api.room.psst.community.PsstUnsignedDeviceException
 import io.element.android.libraries.psstptt.PsstPttFloor
 import io.element.android.libraries.psstptt.PsstPttFloorAction
 import io.element.android.libraries.psstptt.PsstPttFloorEvent
@@ -68,6 +70,10 @@ class PttFloorController(
     private val _state = MutableStateFlow<Floor>(Floor.Idle)
     val state: StateFlow<Floor> = _state
 
+    /** PSST (R-2701-UX QA, Q4): a take that could not be sent is never silent — the screens show why. */
+    private val _sendFailure = MutableStateFlow<SendFailure?>(null)
+    val sendFailure: StateFlow<SendFailure?> = _sendFailure
+
     private var members: Set<String>? = null
     private val names = HashMap<String, String>()
     private var remoteHolderId: String? = null
@@ -92,9 +98,15 @@ class PttFloorController(
             for (event in outgoing) {
                 val result = transport.send(event)
                 if (result.isSuccess && event.action == PsstPttFloorAction.TAKE) transport.wake()
-                if (result.isFailure && event.action == PsstPttFloorAction.TAKE && floor.localTake?.seq == event.seq) {
+                if (result.isFailure && event.action == PsstPttFloorAction.TAKE) {
                     Timber.w(result.exceptionOrNull(), "PSST: take not sent, stop transmitting")
-                    stopTransmitting(sendRelease = false, tone = { tones.end() })
+                    _sendFailure.value = result.exceptionOrNull().toSendFailure()
+                    isBusyPressed = false
+                    if (floor.localTake?.seq == event.seq) {
+                        stopTransmitting(sendRelease = false, tone = { tones.end() })
+                    } else {
+                        update()
+                    }
                 }
             }
         }
@@ -116,6 +128,7 @@ class PttFloorController(
     /** Talk button down. */
     fun press() {
         if (floor.localTake != null) return
+        _sendFailure.value = null
         val now = clock()
         if (!floor.canTake(members, now)) {
             isBusyPressed = true
@@ -139,6 +152,10 @@ class PttFloorController(
         } else {
             update()
         }
+    }
+
+    fun dismissSendFailure() {
+        _sendFailure.value = null
     }
 
     fun toggle() = if (floor.localTake != null) release() else press()
@@ -213,4 +230,10 @@ class PttFloorController(
     private companion object {
         const val TICK_MS = 1_000L
     }
+}
+
+internal fun Throwable?.toSendFailure(): SendFailure = when {
+    this is PsstUnsignedDeviceException && isOwnAccount -> SendFailure.OWN_UNSIGNED_DEVICE
+    this is PsstUnsignedDeviceException -> SendFailure.MEMBER_UNSIGNED_DEVICE
+    else -> SendFailure.OTHER
 }

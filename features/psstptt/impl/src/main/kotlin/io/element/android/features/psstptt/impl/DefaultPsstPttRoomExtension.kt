@@ -59,6 +59,7 @@ import io.element.android.features.psstptt.api.PsstPttSessionManager
 import io.element.android.features.psstptt.api.PsstPttSessionState
 import io.element.android.features.psstptt.api.PsstPttSessionState.Connection
 import io.element.android.features.psstptt.api.PsstPttSessionState.Floor
+import io.element.android.features.psstptt.api.PsstPttSessionState.SendFailure
 import io.element.android.features.psstptt.api.PsstWalkieUi
 import io.element.android.features.psstptt.api.R
 import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
@@ -157,6 +158,9 @@ class DefaultPsstPttRoomExtension(
         }
         error?.let { message ->
             ErrorDialog(content = stringResource(message), onSubmit = { error = null })
+        }
+        here.sendFailure?.let { failure ->
+            ErrorDialog(content = stringResource(failure.messageRes()), onSubmit = sessionManager::dismissSendFailure)
         }
     }
 
@@ -302,4 +306,11 @@ class DefaultPsstPttRoomExtension(
             ErrorDialog(content = stringResource(R.string.psst_ptt_settings_failed), onSubmit = { failed = false })
         }
     }
+}
+
+/** PSST (R-2701-UX QA, Q4): the message of a take that could not be sent. */
+internal fun SendFailure.messageRes(): Int = when (this) {
+    SendFailure.OWN_UNSIGNED_DEVICE -> R.string.psst_ptt_send_failed_own_unsigned_device
+    SendFailure.MEMBER_UNSIGNED_DEVICE -> R.string.psst_ptt_send_failed_member_unsigned_device
+    SendFailure.OTHER -> R.string.psst_ptt_send_failed
 }

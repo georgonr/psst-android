@@ -18,6 +18,7 @@ import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.psst.community.PsstCommunityMatrixService
 import io.element.android.libraries.matrix.api.room.psst.community.PsstRawEvent
+import io.element.android.libraries.matrix.api.room.psst.community.PsstUnsignedDeviceException
 import io.element.android.libraries.matrix.impl.RustMatrixClient
 import io.element.android.libraries.matrix.impl.rtc.messageLikeEvents
 import io.element.android.libraries.matrix.impl.rtc.stateEventSets
@@ -33,6 +34,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import org.matrix.rustcomponents.sdk.Client
+import org.matrix.rustcomponents.sdk.ClientException
 import org.matrix.rustcomponents.sdk.RequestConfigOverride
 import org.matrix.rustcomponents.sdk.Room
 import timber.log.Timber
@@ -101,7 +103,14 @@ class DefaultPsstCommunityMatrixService(
     override suspend fun sendEvent(roomId: RoomId, eventType: String, contentJson: String): Result<EventId> = io {
         val room = client.getRoom(roomId.value) ?: error("Not a known room: $roomId")
         room.use { EventId(it.sendRaw(eventType, contentJson, retry)) }
-    }.onFailure { Timber.w(it, "PSST: $eventType not sent") }
+    }.recoverCatching { throw it.toUnsignedDeviceException() ?: it }
+        .onFailure { Timber.w(it, "PSST: $eventType not sent") }
+
+    /** PSST (R-2701-UX QA, Q4): the SDK's VerifiedUserHasUnsignedDevice refusal as an API exception. */
+    private fun Throwable.toUnsignedDeviceException(): PsstUnsignedDeviceException? {
+        val text = listOfNotNull(message, (this as? ClientException.Generic)?.details).joinToString(" ")
+        return PsstUnsignedDeviceException.fromErrorText(text, ownUserId, cause = this)
+    }
 
     override fun liveEvents(roomId: RoomId, eventType: String): Flow<PsstRawEvent> = withSdkRoom(roomId) { room, emit ->
         room.messageLikeEvents(eventType, dispatchers).collect { event ->

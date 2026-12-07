@@ -87,6 +87,10 @@ class DefaultPsstPttSessionManager(
     override fun toggleTalk() {
         active.value?.toggleTalk()
     }
+
+    override fun dismissSendFailure() {
+        active.value?.dismissSendFailure()
+    }
 }
 
 /** The other features' view of the host. */

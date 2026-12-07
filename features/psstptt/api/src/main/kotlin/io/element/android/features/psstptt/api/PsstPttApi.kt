@@ -71,7 +71,20 @@ data class PsstPttSessionState(
     val roomName: String,
     val connection: Connection,
     val floor: Floor,
+    /** PSST (R-2701-UX QA, Q4): why the last take could not be sent (shown until dismissed or the next press). */
+    val sendFailure: SendFailure? = null,
 ) {
+    enum class SendFailure {
+        /** This (verified) account has a device it did not sign: the SDK refuses to encrypt. */
+        OWN_UNSIGNED_DEVICE,
+
+        /** Another verified member has a device they did not sign. */
+        MEMBER_UNSIGNED_DEVICE,
+
+        /** Any other failure (network, room not available). */
+        OTHER,
+    }
+
     enum class Connection {
         /** Joining the PTT room. */
         JOINING,
@@ -118,6 +131,9 @@ interface PsstPttSessionManager {
 
     /** The notification's "Talk": start or stop transmitting. */
     fun toggleTalk()
+
+    /** Hides [PsstPttSessionState.sendFailure]. */
+    fun dismissSendFailure() = Unit
 
     companion object {
         val None = object : PsstPttSessionManager {
