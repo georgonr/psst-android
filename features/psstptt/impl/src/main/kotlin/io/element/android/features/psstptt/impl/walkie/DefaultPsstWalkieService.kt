@@ -381,7 +381,13 @@ class DefaultPsstWalkieService(
         val remote = matrixClient.searchUsers(q, SEARCH_LIMIT).getOrNull()?.results.orEmpty()
             .filter { it.userId != me && local.none { p -> p.userId == it.userId } }
             .map { PsstWalkiePerson(it.userId, it.displayName ?: it.userId.value, it.avatarUrl, false) }
-        return local + remote
+        // PSST (R-2701-UX QA): the server's user directory is off (D88), so a typed account name ("jana", "@jana" or
+        // "@jana:psst.pro") is looked up as that exact user, like the start-chat search does; shown only if it exists.
+        val exact = psstWalkieExactUserId(q, me.value)
+            ?.takeIf { id -> (local + remote).none { it.userId == id } }
+            ?.let { id -> matrixClient.getProfile(id).getOrNull() }
+            ?.let { PsstWalkiePerson(it.userId, it.displayName ?: it.userId.value, it.avatarUrl, false) }
+        return listOfNotNull(exact) + local + remote
     }
 
     override suspend fun acceptInvite(roomId: RoomId): Result<Unit> = matrixClient.joinRoom(roomId).map { }
@@ -399,3 +405,24 @@ class DefaultPsstWalkieService(
 /** combine() of a dynamic list that also emits for an empty one. */
 internal inline fun <reified T> combineAll(flows: List<Flow<T>>): Flow<List<T>> =
     if (flows.isEmpty()) flowOf(emptyList()) else combine(flows) { it.toList() }
+
+private val PSST_WALKIE_LOCALPART = Regex("[a-z0-9._=/+-]+")
+
+/**
+ * PSST (R-2701-UX QA): the exact user a typed query names: "jana" / "@jana" → @jana:<my server>, "@jana:server" as is.
+ * Null for anything else and for myself.
+ */
+internal fun psstWalkieExactUserId(query: String, myUserId: String): UserId? {
+    val q = query.trim().lowercase()
+    val full = if (q.contains(':')) {
+        q.takeIf { it.startsWith("@") }
+    } else {
+        val localpart = q.removePrefix("@")
+        val server = myUserId.substringAfter(':', "")
+        if (localpart.isEmpty() || server.isEmpty()) null else "@$localpart:$server"
+    } ?: return null
+    val localpart = full.removePrefix("@").substringBefore(':')
+    val server = full.substringAfter(':', "")
+    if (!PSST_WALKIE_LOCALPART.matches(localpart) || server.isEmpty() || server.contains(' ')) return null
+    return UserId(full).takeIf { it.value != myUserId }
+}
