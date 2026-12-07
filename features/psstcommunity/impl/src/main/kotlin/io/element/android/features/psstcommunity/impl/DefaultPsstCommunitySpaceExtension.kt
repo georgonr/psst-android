@@ -7,8 +7,8 @@
 package io.element.android.features.psstcommunity.impl
 
 import android.content.Intent
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,10 +91,10 @@ class DefaultPsstCommunitySpaceExtension(
         var copied by remember { mutableStateOf(false) }
         var showAdmins by remember { mutableStateOf(false) }
         var showWelcome by remember { mutableStateOf(false) }
-        Row(
-            modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        // PSST (R-2701-UX, B2): the actions wrap instead of scrolling sideways (the last ones were cut off at the edge)
+        FlowRow(
+            modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         ) {
             TextButton(
                 text = "🔗 " + stringResource(if (copied) R.string.psst_community_link_copied else R.string.psst_community_link),

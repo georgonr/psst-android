@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701-UX, B5): the empty threads list. -->
+<resources>
+    <string name="psst_threads_empty">Threads keep replies to one message together so the main chat stays tidy. Start one from a message\'s menu → Reply in thread.</string>
+    <string name="psst_threads_more_help">More in Help</string>
+</resources>

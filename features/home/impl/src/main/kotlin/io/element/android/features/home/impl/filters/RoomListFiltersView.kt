@@ -185,7 +185,9 @@ private fun RoomListFilterView(
         label = "chip text colour",
     )
     val borderColour = animateColorAsState(
-        targetValue = if (selected) Color.Transparent else ElementTheme.colors.borderInteractiveSecondary,
+        // PSST (R-2701-UX, B1): the unselected chip's boundary needs ≥ 3:1 against the page (WCAG 1.4.11):
+        // borderInteractiveSecondary is 1.76:1 in both themes, borderInteractivePrimary 3.50:1 (light) / 3.51:1 (dark).
+        targetValue = if (selected) Color.Transparent else ElementTheme.colors.borderInteractivePrimary,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "chip border colour",
     )

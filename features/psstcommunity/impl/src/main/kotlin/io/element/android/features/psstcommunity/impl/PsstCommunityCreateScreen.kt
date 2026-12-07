@@ -59,7 +59,6 @@ import io.element.android.libraries.psstcommunity.PsstCommunityAccess
 import io.element.android.libraries.psstcommunity.PsstCommunityCreationRequest
 import io.element.android.libraries.psstcommunity.PsstCommunitySpecs
 import io.element.android.libraries.ui.strings.CommonStrings
-import io.element.android.services.toolbox.api.strings.StringProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,13 +77,15 @@ class PsstCommunityCreateNode(
     @Assisted plugins: List<Plugin>,
     private val matrixClient: MatrixClient,
     private val communityService: PsstCommunityService,
-    private val stringProvider: StringProvider,
 ) : Node(buildContext, plugins = plugins) {
     private val callback: PsstCommunityCreateEntryPoint.Callback = callback()
 
     @Composable
     override fun View(modifier: Modifier) {
         val context = LocalContext.current
+        // PSST (R-2701-UX, B3): the announcements channel is named in the creator's UI language at creation
+        // („Oznámenia“ / “Announcements”), read from the screen's own resources; existing rooms are never renamed.
+        val announcementsName = stringResource(R.string.psst_community_announcements)
         PsstCommunityCreateView(
             create = { name, description, access, icon ->
                 val avatarUrl = icon?.let { uri ->
@@ -99,7 +100,7 @@ class PsstCommunityCreateNode(
                         creatorUserID = matrixClient.sessionId.value,
                         avatarUrl = avatarUrl,
                     ),
-                    announcementsName = stringProvider.getString(R.string.psst_community_announcements),
+                    announcementsName = announcementsName,
                 )
             },
             onCreated = { callback.onCommunityCreated(it) },

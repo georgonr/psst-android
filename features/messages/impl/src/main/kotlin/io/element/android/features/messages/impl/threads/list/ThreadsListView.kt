@@ -69,6 +69,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageTy
 import io.element.android.libraries.matrix.api.timeline.item.event.getAvatarUrl
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.androidutils.system.openUrlInExternalApp
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
@@ -151,6 +152,11 @@ fun ThreadsListView(
                     HorizontalDivider()
                 }
             }
+        }
+
+        // PSST (R-2701-UX, B5): what threads are, and the help page
+        if (state.threads.isEmpty()) {
+            PsstThreadsEmptyState(modifier = Modifier.padding(padding))
         }
 
         ScrollHelper(lazyListState) {
@@ -410,3 +416,38 @@ fun aThreadListItemEvent(
     content = content,
     timestamp = timestamp,
 )
+
+@Composable
+private fun PsstThreadsEmptyState(modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = CompoundIcons.Threads(),
+            contentDescription = null,
+            tint = ElementTheme.colors.iconSecondary,
+            modifier = Modifier.size(48.dp),
+        )
+        Text(
+            text = stringResource(io.element.android.features.messages.impl.R.string.psst_threads_empty),
+            style = ElementTheme.typography.fontBodyMdRegular,
+            color = ElementTheme.colors.textSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        io.element.android.libraries.designsystem.theme.components.TextButton(
+            text = stringResource(io.element.android.features.messages.impl.R.string.psst_threads_more_help),
+            size = io.element.android.libraries.designsystem.theme.components.ButtonSize.Small,
+            onClick = {
+                val language = context.resources.configuration.locales[0].language
+                context.openUrlInExternalApp(io.element.android.libraries.psstl2a.PsstHelp.topicUrl(language, "threads"))
+            },
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}

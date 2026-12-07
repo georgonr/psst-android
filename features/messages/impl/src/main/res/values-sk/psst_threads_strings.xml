@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701-UX, B5): prázdny zoznam vlákien. -->
+<resources>
+    <string name="psst_threads_empty">Vlákna držia odpovede na jednu správu pokope, aby hlavný rozhovor ostal prehľadný. Vlákno začnete cez ponuku správy → Odpovedať vo vlákne.</string>
+    <string name="psst_threads_more_help">Viac v pomocníkovi</string>
+</resources>

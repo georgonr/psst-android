@@ -35,7 +35,8 @@ internal fun PsstChip(
         modifier = modifier
             .heightIn(min = 32.dp)
             .clip(CircleShape)
-            .border(1.dp, if (selected) Color.Transparent else ElementTheme.colors.borderInteractiveSecondary, CircleShape)
+            // PSST (R-2701-UX, B1): boundary ≥ 3:1 against the page (borderInteractivePrimary 3.50 / 3.51:1)
+            .border(1.dp, if (selected) Color.Transparent else ElementTheme.colors.borderInteractivePrimary, CircleShape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = CircleShape,
         color = if (selected) ElementTheme.colors.bgActionPrimaryRest else ElementTheme.colors.bgCanvasDefault,
