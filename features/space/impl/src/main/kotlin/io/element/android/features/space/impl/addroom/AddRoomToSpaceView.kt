@@ -33,8 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import io.element.android.compound.theme.ElementTheme
-import io.element.android.features.space.impl.R
+import io.element.android.features.psstcommunity.api.R as PsstCommunityR
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.designsystem.components.async.AsyncActionView
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
@@ -44,6 +43,7 @@ import io.element.android.libraries.designsystem.components.list.AvatarListItem
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
+import io.element.android.libraries.designsystem.theme.components.ListItem
 import io.element.android.libraries.designsystem.theme.components.ListSectionHeader
 import io.element.android.libraries.designsystem.theme.components.Scaffold
 import io.element.android.libraries.designsystem.theme.components.SearchBar
@@ -166,11 +166,12 @@ fun AddRoomToSpaceView(
                         )
                 ) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.screen_space_add_rooms_room_access_description),
-                        color = ElementTheme.colors.textSecondary,
-                        style = ElementTheme.typography.fontBodySmRegular,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    // PSST (R-2701): "Sprístupniť členom komunity" instead of upstream's "adding does not change access"
+                    ListItem(
+                        supportingContent = { Text(stringResource(PsstCommunityR.string.psst_community_add_existing_open_description)) },
+                        trailingContent = ListItemContent.Switch(checked = state.openToMembers),
+                        onClick = { state.eventSink(AddRoomToSpaceEvent.SetOpenToMembers(!state.openToMembers)) },
+                        content = { Text(stringResource(PsstCommunityR.string.psst_community_add_existing_open)) },
                     )
                     if (state.selectedRooms.isNotEmpty()) {
                         SelectedRoomsRow(

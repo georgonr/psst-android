@@ -41,4 +41,7 @@
     <string name="psst_community_open">Open</string>
     <string name="psst_community_other_rooms">Other groups and channels in this community</string>
     <string name="psst_community_request_failed">The request could not be sent.</string>
+    <!-- PSST (R-2701): adding an existing invite-only room -->
+    <string name="psst_community_add_existing_open">Open to community members</string>
+    <string name="psst_community_add_existing_open_description">Community members can join the added invite-only groups with one tap.</string>
 </resources>

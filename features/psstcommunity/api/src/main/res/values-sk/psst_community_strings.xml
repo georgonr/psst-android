@@ -41,4 +41,7 @@
     <string name="psst_community_open">Otvoriť</string>
     <string name="psst_community_other_rooms">Ďalšie skupiny a kanály v tejto komunite</string>
     <string name="psst_community_request_failed">Žiadosť sa nepodarilo odoslať.</string>
+    <!-- PSST (R-2701): adding an existing invite-only room -->
+    <string name="psst_community_add_existing_open">Sprístupniť členom komunity</string>
+    <string name="psst_community_add_existing_open_description">Do pridaných skupín iba pre pozvaných sa členovia komunity pripoja jedným ťuknutím.</string>
 </resources>

@@ -20,6 +20,8 @@ data class AddRoomToSpaceState(
     val selectedRooms: ImmutableList<SelectRoomInfo>,
     val suggestions: ImmutableList<SelectRoomInfo>,
     val saveAction: AsyncAction<Unit>,
+    // PSST (R-2701): an added invite-only room becomes restricted to the community members (default on)
+    val openToMembers: Boolean = true,
     val eventSink: (AddRoomToSpaceEvent) -> Unit,
 ) {
     val canSave: Boolean = selectedRooms.isNotEmpty() && !saveAction.isLoading()

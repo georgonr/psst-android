@@ -11,6 +11,7 @@ package io.element.android.features.space.impl.addroom
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import com.google.common.truth.Truth.assertThat
+import io.element.android.features.psstcommunity.api.PsstCommunityService
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.designsystem.theme.components.SearchBarResultState
 import io.element.android.libraries.matrix.api.core.RoomId
@@ -379,6 +380,10 @@ class AddRoomToSpacePresenterTest {
         matrixClient: FakeMatrixClient = FakeMatrixClient(
             roomListService = roomListService,
         ),
+        // PSST (R-2701): by default the psst service lists the room through the same SDK call
+        psstCommunityService: PsstCommunityService = RecordingPsstCommunityService { spaceId, childId ->
+            spaceService.addChildToSpace(spaceId, childId)
+        },
     ): AddRoomToSpacePresenter {
         val dataSourceFactory = object : AddRoomToSpaceSearchDataSource.Factory {
             override fun create(coroutineScope: CoroutineScope) = AddRoomToSpaceSearchDataSource(
@@ -393,7 +398,59 @@ class AddRoomToSpacePresenterTest {
             spaceRoomList = spaceRoomList,
             spaceService = spaceService,
             dataSourceFactory = dataSourceFactory,
+            psstCommunityService = psstCommunityService,
         )
+    }
+
+    // PSST (R-2701): live QA — adding an existing invite-only group on Android never offered "Sprístupniť členom komunity".
+    @Test
+    fun `present - Save opens the added rooms to the community members by default`() = runTest {
+        val psst = RecordingPsstCommunityService { _, _ -> Result.success(Unit) }
+        val spaceService = FakeSpaceService(addChildToSpaceResult = { _, _ -> error("the psst service adds the room") })
+        val presenter = createAddRoomToSpacePresenter(spaceService = spaceService, psstCommunityService = psst)
+        presenter.test {
+            val state = awaitItem()
+            assertThat(state.openToMembers).isTrue()
+            state.eventSink(AddRoomToSpaceEvent.ToggleRoom(aSelectRoomInfo(roomId = A_ROOM_ID_2)))
+            awaitItem().eventSink(AddRoomToSpaceEvent.Save)
+            skipItems(1) // Loading
+            advanceUntilIdle()
+            skipItems(1) // Success
+        }
+        assertThat(psst.calls).containsExactly(Triple(A_ROOM_ID, A_ROOM_ID_2, true))
+    }
+
+    @Test
+    fun `present - Save without opening uses the plain child link`() = runTest {
+        val psst = RecordingPsstCommunityService { _, _ -> error("not opened") }
+        val added = lambdaRecorder<RoomId, RoomId, Result<Unit>> { _, _ -> Result.success(Unit) }
+        val presenter = createAddRoomToSpacePresenter(
+            spaceService = FakeSpaceService(addChildToSpaceResult = added),
+            psstCommunityService = psst,
+        )
+        presenter.test {
+            awaitItem().eventSink(AddRoomToSpaceEvent.SetOpenToMembers(false))
+            val closed = awaitItem()
+            assertThat(closed.openToMembers).isFalse()
+            closed.eventSink(AddRoomToSpaceEvent.ToggleRoom(aSelectRoomInfo(roomId = A_ROOM_ID_2)))
+            awaitItem().eventSink(AddRoomToSpaceEvent.Save)
+            skipItems(1) // Loading
+            advanceUntilIdle()
+            skipItems(1) // Success
+        }
+        added.assertions().isCalledOnce()
+        assertThat(psst.calls).isEmpty()
+    }
+}
+
+/** PSST (R-2701): records addChild; everything else is unsupported. */
+private class RecordingPsstCommunityService(
+    private val onAdd: suspend (RoomId, RoomId) -> Result<Unit>,
+) : PsstCommunityService by PsstCommunityService.None {
+    val calls = mutableListOf<Triple<RoomId, RoomId, Boolean>>()
+    override suspend fun addChild(spaceId: RoomId, childId: RoomId, openToMembers: Boolean): Result<Unit> {
+        calls += Triple(spaceId, childId, openToMembers)
+        return onAdd(spaceId, childId)
     }
 }
 

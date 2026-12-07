@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metro.Inject
+import io.element.android.features.psstcommunity.api.PsstCommunityService
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.architecture.runUpdatingState
@@ -41,6 +42,8 @@ class AddRoomToSpacePresenter(
     private val spaceRoomList: SpaceRoomList,
     private val spaceService: SpaceService,
     private val dataSourceFactory: AddRoomToSpaceSearchDataSource.Factory,
+    // PSST (R-2701): lists the room in the psst format and, when asked and allowed, opens it to the members
+    private val psstCommunityService: PsstCommunityService,
 ) : Presenter<AddRoomToSpaceState> {
     @Composable
     override fun present(): AddRoomToSpaceState {
@@ -50,6 +53,7 @@ class AddRoomToSpacePresenter(
         val saveAction = remember { mutableStateOf<AsyncAction<Unit>>(AsyncAction.Uninitialized) }
         // Track whether any rooms were added (for conditional reset on Dismiss)
         var hasAddedRooms by remember { mutableStateOf(false) }
+        var openToMembers by remember { mutableStateOf(true) }
 
         val coroutineScope = rememberCoroutineScope()
         val dataSource = remember { dataSourceFactory.create(coroutineScope) }
@@ -87,9 +91,11 @@ class AddRoomToSpacePresenter(
                         searchQuery.clearText()
                     }
                 }
+                is AddRoomToSpaceEvent.SetOpenToMembers -> openToMembers = event.open
                 AddRoomToSpaceEvent.Save -> {
                     coroutineScope.addRoomsToSpace(
                         selectedRooms = selectedRooms,
+                        openToMembers = openToMembers,
                         dataSource = dataSource,
                         saveAction = saveAction,
                         onPartialSuccess = { successfullyAdded ->
@@ -121,12 +127,14 @@ class AddRoomToSpacePresenter(
             selectedRooms = selectedRooms,
             suggestions = suggestions,
             saveAction = saveAction.value,
+            openToMembers = openToMembers,
             eventSink = ::handleEvent,
         )
     }
 
     private fun CoroutineScope.addRoomsToSpace(
         selectedRooms: ImmutableList<SelectRoomInfo>,
+        openToMembers: Boolean,
         dataSource: AddRoomToSpaceSearchDataSource,
         saveAction: MutableState<AsyncAction<Unit>>,
         onPartialSuccess: (Set<RoomId>) -> Unit,
@@ -136,10 +144,14 @@ class AddRoomToSpacePresenter(
             val successfullyAdded = mutableSetOf<RoomId>()
             val results = selectedRooms.map { room ->
                 async {
-                    spaceService.addChildToSpace(
-                        spaceId = spaceId,
-                        childId = room.roomId,
-                    ).onSuccess { successfullyAdded.add(room.roomId) }
+                    // PSST (R-2701): with "open to community members" the psst service adds the child and parent and
+                    // switches an invite-only room to restricted (spec R-2701 A, existing group/channel)
+                    val added = if (openToMembers) {
+                        psstCommunityService.addChild(spaceId = spaceId, childId = room.roomId, openToMembers = true)
+                    } else {
+                        spaceService.addChildToSpace(spaceId = spaceId, childId = room.roomId)
+                    }
+                    added.onSuccess { successfullyAdded.add(room.roomId) }
                 }
             }.awaitAll()
             val anyFailure = results.any { it.isFailure }
