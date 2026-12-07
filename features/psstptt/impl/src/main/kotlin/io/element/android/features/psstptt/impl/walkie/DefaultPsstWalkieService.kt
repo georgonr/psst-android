@@ -351,11 +351,18 @@ class DefaultPsstWalkieService(
     // --- choices ------------------------------------------------------------------------------------------------
 
     override suspend fun adminCommunities(): List<PsstWalkieChoice> {
-        val spaces = matrixClient.roomListService.allRooms.summaries.first().map { it.info }
+        // PSST (R-2701-UX QA): the room list may hold no spaces; the space service's top-level spaces are added (as the
+        // community service does), otherwise "Pre komunitu" said "you manage no community" to a community admin.
+        val fromList = matrixClient.roomListService.allRooms.summaries.first().map { it.info }
             .filter { it.isSpace && it.currentUserMembership == CurrentUserMembership.JOINED }
-        return spaces.filter { canSend(it.id, StateEventType.SpaceChild) }
             .map { PsstWalkieChoice(it.id, it.name ?: it.id.value, it.avatarUrl) }
-            .sortedBy { it.name.lowercase() }
+        val topLevel = matrixClient.spaceService.topLevelSpacesFlow.first()
+            .filter { it.state == CurrentUserMembership.JOINED }
+            .map { PsstWalkieChoice(it.roomId, it.displayName, it.avatarUrl) }
+        val spaces = (fromList + topLevel).distinctBy { it.roomId }
+        val admin = spaces.filter { canSend(it.roomId, StateEventType.SpaceChild) }
+        Timber.d("PSST walkie: %d communities, %d where I am an admin", spaces.size, admin.size)
+        return admin.sortedBy { it.name.lowercase() }
     }
 
     override suspend fun adminRoomsOf(spaceId: RoomId): List<PsstWalkieChoice> {
