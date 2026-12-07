@@ -776,6 +776,7 @@ class RoomListPresenterTest {
         leaveRoomPresenter = { leaveRoomState },
         roomListDataSource = RoomListDataSource(
             psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
+            psstPttHiddenRooms = io.element.android.features.psstptt.api.PsstPttHiddenRooms.None,
             roomListService = client.roomListService,
             roomListRoomSummaryFactory = aRoomListRoomSummaryFactory(
                 dateFormatter = dateFormatter,

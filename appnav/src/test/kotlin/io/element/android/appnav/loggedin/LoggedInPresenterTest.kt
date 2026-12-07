@@ -135,6 +135,7 @@ class LoggedInPresenterTest {
             psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             psstWelcomeService = io.element.android.features.psstl2a.api.PsstWelcomeService.None,
             psstCommunityService = io.element.android.features.psstcommunity.api.PsstCommunityService.None,
+            psstPttService = io.element.android.features.psstptt.api.PsstPttService.None,
             matrixClient = FakeMatrixClient(
                 roomListService = roomListService,
                 encryptionService = encryptionService,
@@ -385,6 +386,7 @@ class LoggedInPresenterTest {
             psstL2bService = io.element.android.features.psstl2b.api.NoOpPsstL2bService,
             psstWelcomeService = io.element.android.features.psstl2a.api.PsstWelcomeService.None,
             psstCommunityService = io.element.android.features.psstcommunity.api.PsstCommunityService.None,
+            psstPttService = io.element.android.features.psstptt.api.PsstPttService.None,
             matrixClient = matrixClient,
             syncService = FakeSyncService(initialSyncState = syncState),
             pushService = pushService,

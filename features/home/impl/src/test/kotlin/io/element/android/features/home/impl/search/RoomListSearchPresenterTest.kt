@@ -156,6 +156,7 @@ fun TestScope.createRoomListSearchPresenter(
                     ),
                     coroutineDispatchers = testCoroutineDispatchers(),
                     coroutineScope = coroutineScope,
+                    psstPttHiddenRooms = io.element.android.features.psstptt.api.PsstPttHiddenRooms.None,
                 )
             }
         }

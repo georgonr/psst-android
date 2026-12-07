@@ -13,6 +13,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.features.home.impl.datasource.RoomListRoomSummaryFactory
 import io.element.android.features.home.impl.model.RoomListRoomSummary
+import io.element.android.features.psstptt.api.PsstPttHiddenRooms
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.roomlist.RoomList
 import io.element.android.libraries.matrix.api.roomlist.RoomListFilter
@@ -34,6 +35,8 @@ class RoomListSearchDataSource(
     roomListService: RoomListService,
     coroutineDispatchers: CoroutineDispatchers,
     private val roomSummaryFactory: RoomListRoomSummaryFactory,
+    // PSST (R-2701, F): walkie-talkie (PTT) rooms are never found
+    private val psstPttHiddenRooms: PsstPttHiddenRooms,
 ) {
     @AssistedFactory
     interface Factory {
@@ -51,6 +54,7 @@ class RoomListSearchDataSource(
     val roomSummaries: Flow<ImmutableList<RoomListRoomSummary>> = roomList.summaries
         .map { roomSummaries ->
             roomSummaries
+                .filterNot { psstPttHiddenRooms.isHidden(it.info) }
                 .map(roomSummaryFactory::create)
                 .toImmutableList()
         }

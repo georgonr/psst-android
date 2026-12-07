@@ -392,6 +392,7 @@ class AddRoomToSpacePresenterTest {
                 spaceRoomList = spaceRoomList,
                 matrixClient = matrixClient,
                 coroutineDispatchers = testCoroutineDispatchers(),
+                psstPttHiddenRooms = io.element.android.features.psstptt.api.PsstPttHiddenRooms.None,
             )
         }
         return AddRoomToSpacePresenter(

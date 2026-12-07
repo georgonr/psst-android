@@ -11,6 +11,7 @@ package io.element.android.libraries.roomselect.impl
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.features.psstptt.api.PsstPttHiddenRooms
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.room.CurrentUserMembership
@@ -51,6 +52,7 @@ class RoomSelectSearchDataSource(
     @Assisted private val client: MatrixClient,
     @Assisted private val mode: RoomSelectMode,
     coroutineDispatchers: CoroutineDispatchers,
+    private val psstPttHiddenRooms: PsstPttHiddenRooms,
 ) {
     @AssistedFactory
     interface Factory {
@@ -78,7 +80,9 @@ class RoomSelectSearchDataSource(
     private val filterRoomPredicate: (RoomInfo) -> Boolean = { info ->
         info.currentUserMembership == CurrentUserMembership.JOINED &&
             !info.isSpace &&
-            info.id != excludedRoomId
+            info.id != excludedRoomId &&
+            // PSST (R-2701, F): walkie-talkie (PTT) rooms are never forward or share targets
+            !psstPttHiddenRooms.isHidden(info)
     }
 
     /**

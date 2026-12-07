@@ -704,6 +704,7 @@ internal fun TestScope.createRoomSelectPresenter(
                 client = client,
                 mode = mode,
                 coroutineDispatchers = testCoroutineDispatchers(),
+                psstPttHiddenRooms = io.element.android.features.psstptt.api.PsstPttHiddenRooms.None,
             )
         }
     },

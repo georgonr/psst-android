@@ -45,6 +45,7 @@ dependencies {
     api(projects.features.space.api)
     // PSST (R-2701): communities
     implementation(projects.features.psstcommunity.api)
+    implementation(projects.features.psstptt.api) // PSST (R-2701, F)
     implementation(projects.features.psstl2a.api)
     implementation(projects.libraries.psstcommunity)
 

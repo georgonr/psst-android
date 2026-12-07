@@ -9,6 +9,7 @@
 package io.element.android.features.home.impl.datasource
 
 import io.element.android.features.psstl2b.api.PsstL2bService
+import io.element.android.features.psstptt.api.PsstPttHiddenRooms
 
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -64,11 +65,14 @@ class RoomListDataSource(
     private val analyticsService: AnalyticsService,
     // PSST (R-2612): names / cleared history changed → rebuild; the private settings room (L2-19) is not listed
     private val psstL2bService: PsstL2bService,
+    // PSST (R-2701, F): walkie-talkie (PTT) rooms are never listed
+    private val psstPttHiddenRooms: PsstPttHiddenRooms,
 ) {
     init {
         observeNotificationSettings()
         observeDateTimeChanges()
         psstL2bService.changes.onEach { rebuildAllRoomSummaries() }.launchIn(sessionCoroutineScope)
+        psstPttHiddenRooms.changes.onEach { rebuildAllRoomSummaries() }.launchIn(sessionCoroutineScope)
     }
 
     private val roomList = roomListService.createRoomList(
@@ -92,7 +96,7 @@ class RoomListDataSource(
         return roomList
             .summaries
             .onEach { roomSummaries ->
-                replaceWith(roomSummaries)
+                replaceWith(roomSummaries.filterNot { psstPttHiddenRooms.isHidden(it.info) })
             }
             .launchIn(coroutineScope)
     }
@@ -216,7 +220,7 @@ class RoomListDataSource(
 
     private suspend fun rebuildAllRoomSummaries() {
         lock.withLock {
-            roomList.summaries.replayCache.firstOrNull()?.let { roomSummaries ->
+            roomList.summaries.replayCache.firstOrNull()?.filterNot { psstPttHiddenRooms.isHidden(it.info) }?.let { roomSummaries ->
                 diffCacheUpdater.updateWith(roomSummaries)
                 buildAndEmitAllRooms(roomSummaries, useCache = false)
             }

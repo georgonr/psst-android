@@ -10,6 +10,7 @@ package io.element.android.features.space.impl.addroom
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.features.psstptt.api.PsstPttHiddenRooms
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
@@ -48,6 +49,8 @@ class AddRoomToSpaceSearchDataSource(
     spaceRoomList: SpaceRoomList,
     private val matrixClient: MatrixClient,
     coroutineDispatchers: CoroutineDispatchers,
+    // PSST (R-2701, F): walkie-talkie (PTT) rooms are never offered
+    private val psstPttHiddenRooms: PsstPttHiddenRooms,
 ) {
     @AssistedFactory
     interface Factory {
@@ -80,7 +83,8 @@ class AddRoomToSpaceSearchDataSource(
             !info.isDm &&
             info.currentUserMembership == CurrentUserMembership.JOINED &&
             info.id !in childIds &&
-            info.id !in addedIds
+            info.id !in addedIds &&
+            !psstPttHiddenRooms.isHidden(info)
     }
 
     val roomInfoList: Flow<ImmutableList<SelectRoomInfo>> = combine(

@@ -501,6 +501,7 @@ private fun TestScope.createGlobalSearchPresenter(
                     roomListService = roomListService,
                     coroutineDispatchers = testCoroutineDispatchers(),
                     roomSummaryFactory = aRoomListRoomSummaryFactory(),
+                    psstPttHiddenRooms = io.element.android.features.psstptt.api.PsstPttHiddenRooms.None,
                 )
             }
         },

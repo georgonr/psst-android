@@ -31,6 +31,7 @@ import io.element.android.features.networkmonitor.api.NetworkMonitor
 import io.element.android.features.networkmonitor.api.NetworkStatus
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.features.psstcommunity.api.PsstCommunityService
+import io.element.android.features.psstptt.api.PsstPttService
 import io.element.android.features.psstl2a.api.PsstWelcomeService
 import io.element.android.features.psstl2b.api.PsstL2bService
 import io.element.android.libraries.architecture.Presenter
@@ -75,6 +76,8 @@ class LoggedInPresenter(
     // PSST (R-2701): welcome messages (show/re-post) and joining the announcements channel of communities
     private val psstWelcomeService: PsstWelcomeService,
     private val psstCommunityService: PsstCommunityService,
+    // PSST (R-2701, F): checks which rooms are walkie-talkie (PTT) rooms, so the lists hide them
+    private val psstPttService: PsstPttService,
 ) : Presenter<LoggedInState> {
     private val localNetworkPermissionsPresenter: PermissionsPresenter =
         permissionsPresenterFactory.create(Manifest.permission.ACCESS_LOCAL_NETWORK)
@@ -102,6 +105,9 @@ class LoggedInPresenter(
         }
         LaunchedEffect(lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstCommunityService.runWhileVisible() }
+        }
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { psstPttService.runWhileVisible() }
         }
         LaunchedEffect(Unit) {
             sessionVerificationService.sessionVerifiedStatus
