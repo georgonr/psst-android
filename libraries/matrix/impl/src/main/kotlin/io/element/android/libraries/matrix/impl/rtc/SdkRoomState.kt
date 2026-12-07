@@ -42,6 +42,23 @@ internal fun Room.stateEventSets(eventType: String, dispatchers: CoroutineDispat
     .flowOn(dispatchers.io)
 
 /**
+ * PSST (R-2701-UX QA): like [stateEventSets], but as (state key, content JSON) pairs and with the stripped state of
+ * an invited room kept (it has no event id), so e.g. the walkie-talkie marker of an invite can be read.
+ */
+internal fun Room.stateContentSets(eventType: String, dispatchers: CoroutineDispatchers): Flow<List<Pair<String, String>>> = mxCallbackFlow {
+    subscribeToStateEvents(
+        stateEventTypeFromString(eventType),
+        object : RoomStateEventsListener {
+            override fun onUpdate(events: List<RoomStateEvent>) {
+                trySend(events.map { it.stateKey to it.contentJson })
+            }
+        },
+    )
+}
+    .buffer(Channel.CONFLATED)
+    .flowOn(dispatchers.io)
+
+/**
  * The subscribed type rather than the event's own: the SDK hands it back as a `StateEventType` whose
  * custom variant has no readable string. Stripped state (an invited room) has no event id and is dropped.
  */

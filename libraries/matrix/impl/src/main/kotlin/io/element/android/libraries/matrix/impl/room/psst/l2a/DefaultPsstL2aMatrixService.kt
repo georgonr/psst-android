@@ -18,7 +18,7 @@ import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
 import io.element.android.libraries.matrix.impl.RustMatrixClient
-import io.element.android.libraries.matrix.impl.rtc.stateEventSets
+import io.element.android.libraries.matrix.impl.rtc.stateContentSets
 import io.element.android.libraries.psstl2a.PsstJson
 import io.element.android.libraries.psstl2a.PsstRoomCreationSpec
 import kotlinx.coroutines.flow.Flow
@@ -91,8 +91,9 @@ class DefaultPsstL2aMatrixService(
                 observed.remove(key(roomId, eventType))
                 return@launch
             }
-            room.stateEventSets(eventType, dispatchers)
-                .onEach { events -> events.firstOrNull { it.stateKey == "" }?.let { update(roomId, eventType, it.contentJson) } }
+            // PSST (R-2701-UX QA): stripped state included, so an invite's eu.macet.psst.walkie marker is seen (A0.2).
+            room.stateContentSets(eventType, dispatchers)
+                .onEach { events -> events.firstOrNull { it.first == "" }?.let { update(roomId, eventType, it.second) } }
                 .onCompletion { room.close() }
                 .launchIn(scope)
             // null = 404: the state was never set.
