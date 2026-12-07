@@ -53,6 +53,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -146,7 +149,30 @@ class DefaultPsstWalkieService(
         }
     }
 
-    override val items: Flow<List<PsstWalkieItem>> = combine(bases, connectedRoom) { list, here -> list to here }
+    /**
+     * PSST (R-2701-UX QA): eu.macet.psst.ptt is not in the sliding sync's required state, so a walkie-talkie turned on
+     * (or off) in an existing group by an admin elsewhere only showed up after the list was re-subscribed. While the
+     * list is shown, the state of the most recent rooms is re-read now and then.
+     */
+    private suspend fun refreshPttStates() {
+        matrixClient.roomListService.allRooms.summaries.first()
+            .filter { it.info.currentUserMembership == CurrentUserMembership.JOINED && !it.info.isSpace && !hiddenRooms.isHidden(it.info) }
+            .sortedByDescending { it.latestEventTimestamp ?: 0L }
+            .take(REFRESH_ROOMS)
+            .forEach { l2a.refreshStateContent(it.roomId, PsstPttEventType.PTT) }
+    }
+
+    override val items: Flow<List<PsstWalkieItem>> = channelFlow {
+        launch {
+            while (isActive) {
+                delay(REFRESH_INTERVAL_MS)
+                refreshPttStates()
+            }
+        }
+        itemsOnce.collect { send(it) }
+    }.shareIn(sessionScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    private val itemsOnce: Flow<List<PsstWalkieItem>> = combine(bases, connectedRoom) { list, here -> list to here }
         .flatMapLatest { (list, session) ->
             val listed = list.filter { base ->
                 PsstWalkieList.isListed(
@@ -195,7 +221,6 @@ class DefaultPsstWalkieService(
                 )
             }
         }
-        .shareIn(sessionScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     override fun roomInfo(roomId: RoomId): Flow<PsstWalkieRoomInfo?> =
         combine(matrixClient.getRoomInfoFlow(roomId), pttStateFlow(roomId), markerFlow(roomId), connectedRoom) { info, ptt, marker, here ->
@@ -411,6 +436,8 @@ class DefaultPsstWalkieService(
         const val AWAIT_ATTEMPTS = 40
         const val AWAIT_DELAY_MS = 500L
         const val SEARCH_LIMIT = 20L
+        const val REFRESH_INTERVAL_MS = 20_000L
+        const val REFRESH_ROOMS = 40
     }
 }
 
