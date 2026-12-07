@@ -10,6 +10,8 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.core.extensions.runCatchingExceptions
+import io.element.android.libraries.matrix.impl.room.psst.PsstUnauthorizedException
+import io.element.android.libraries.matrix.impl.room.psst.psstWithFreshToken
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.EventId
@@ -130,8 +132,10 @@ class DefaultPsstCommunityMatrixService(
 
     private suspend fun <T> io(block: suspend () -> T): Result<T> = withContext(dispatchers.io) { runCatchingExceptions { block() } }
 
-    /** An HTTP call on the homeserver with the session's token: the body, or null on 404. */
-    private fun request(method: String, path: String, body: String?): String? {
+    /** An HTTP call on the homeserver with the session's token: the body, or null on 404 (retried once after a refresh on 401). */
+    private suspend fun request(method: String, path: String, body: String?): String? = client.psstWithFreshToken { requestOnce(method, path, body) }
+
+    private fun requestOnce(method: String, path: String, body: String?): String? {
         val session = client.session()
         val connection = URL(session.homeserverUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
         return try {
@@ -147,6 +151,7 @@ class DefaultPsstCommunityMatrixService(
             when (val code = connection.responseCode) {
                 in 200..299 -> connection.inputStream.bufferedReader().use { it.readText() }
                 404 -> if (method == "GET") null else error("HTTP 404")
+                401 -> throw PsstUnauthorizedException("HTTP 401")
                 else -> error("HTTP $code ${connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty().take(200)}")
             }
         } finally {

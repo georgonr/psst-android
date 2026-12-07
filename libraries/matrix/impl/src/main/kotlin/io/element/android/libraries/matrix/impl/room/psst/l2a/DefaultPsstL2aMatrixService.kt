@@ -17,6 +17,8 @@ import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
+import io.element.android.libraries.matrix.impl.room.psst.PsstUnauthorizedException
+import io.element.android.libraries.matrix.impl.room.psst.psstWithFreshToken
 import io.element.android.libraries.matrix.impl.RustMatrixClient
 import io.element.android.libraries.matrix.impl.rtc.stateContentSets
 import io.element.android.libraries.psstl2a.PsstJson
@@ -176,8 +178,10 @@ class DefaultPsstL2aMatrixService(
             .onFailure { Timber.e(it, "PSST: account data $eventType not written") }
     }
 
-    /** GET on the homeserver with the session's token: the body, or null on 404. */
-    private fun getJson(path: String): String? {
+    /** GET on the homeserver with the session's token: the body, or null on 404 (retried once after a refresh on 401). */
+    private suspend fun getJson(path: String): String? = client.psstWithFreshToken { getJsonOnce(path) }
+
+    private fun getJsonOnce(path: String): String? {
         val session = client.session()
         val connection = URL(session.homeserverUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
         return try {
@@ -187,6 +191,7 @@ class DefaultPsstL2aMatrixService(
             when (val code = connection.responseCode) {
                 200 -> connection.inputStream.bufferedReader().use { it.readText() }
                 404 -> null
+                401 -> throw PsstUnauthorizedException("HTTP 401")
                 else -> error("HTTP $code")
             }
         } finally {
