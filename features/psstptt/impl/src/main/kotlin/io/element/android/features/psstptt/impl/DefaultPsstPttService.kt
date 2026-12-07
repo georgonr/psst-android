@@ -104,6 +104,7 @@ class DefaultPsstPttService(
             languageTag = Locale.getDefault().toLanguageTag(),
             appForegroundStateService = appForegroundStateService,
             parentState = stateFlow(parentId),
+            refreshParentState = { l2a.refreshStateContent(parentId, PsstPttEventType.PTT) },
             displayName = ::displayName,
         )
         host.run(PttSession(parentId, pttRoomId, roomName, deps, host.scope, onEnded = host::ended))

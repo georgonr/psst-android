@@ -63,6 +63,8 @@ class PttSessionDeps(
     val languageTag: String?,
     val appForegroundStateService: AppForegroundStateService,
     val parentState: Flow<PsstPttState?>,
+    /** PSST (R-2701): re-reads the parent's state from the homeserver (it updates [parentState]). */
+    val refreshParentState: suspend () -> Unit = {},
     val displayName: suspend (room: JoinedRoom, userId: String) -> String,
 )
 
@@ -158,8 +160,9 @@ class PttSession(
         controller.start()
         controller.state.onEach { floorState -> _state.update { it.copy(floor = floorState) } }.launchIn(scope)
 
-        // Turned off by an admin: disconnect.
-        deps.parentState.filter { it != null && !it.enabled }.onEach { stop() }.launchIn(scope)
+        // Turned off by an admin (also on another device: the state is re-read while connected): disconnect.
+        deps.parentState.filter { isPttTurnedOff(it, pttRoomId.value) }.onEach { stop() }.launchIn(scope)
+        scope.launchParentStateRefresh { deps.refreshParentState() }
 
         // Element Call did not join in time.
         scope.launch {
