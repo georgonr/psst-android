@@ -61,6 +61,10 @@ import io.element.android.features.location.api.LocalMapTilerConfig
 import io.element.android.features.location.api.LocationService
 import io.element.android.features.location.api.live.ActiveLiveLocationShareManager
 import io.element.android.features.lora.api.LoRaEntryPoint
+import io.element.android.features.psstptt.api.LocalPsstWalkieUi
+import io.element.android.features.psstptt.api.PsstWalkieEntryPoint
+import io.element.android.features.psstptt.api.PsstWalkieRequest
+import io.element.android.features.psstptt.api.PsstWalkieUi
 import io.element.android.features.networkmonitor.api.NetworkMonitor
 import io.element.android.features.networkmonitor.api.NetworkStatus
 import io.element.android.features.networkmonitor.api.ui.ConnectivityIndicatorContainer
@@ -158,6 +162,9 @@ class LoggedInFlowNode(
     private val createRoomEntryPoint: CreateRoomEntryPoint,
     // PSST (R-2701): "New community" replaces the upstream space creation
     private val psstCommunityCreateEntryPoint: PsstCommunityCreateEntryPoint,
+    // PSST (R-2701-UX, A): the walkie room screen and the create flow, opened from any screen of the session
+    private val psstWalkieEntryPoint: PsstWalkieEntryPoint,
+    private val psstWalkieUi: PsstWalkieUi,
     private val activeLiveLocationShareManager: ActiveLiveLocationShareManager,
     private val locationService: LocationService,
     private val loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
@@ -244,6 +251,13 @@ class LoggedInFlowNode(
             }
         )
         setupSendingQueue()
+        // PSST (R-2701-UX, A): walkie-talkie requests (tab, header icon, profile button, after creating)
+        psstWalkieUi.requests.onEach { request ->
+            when (request) {
+                is PsstWalkieRequest.Open -> backstack.push(NavTarget.PsstWalkie(request.roomId))
+                PsstWalkieRequest.Create -> backstack.push(NavTarget.PsstWalkieCreate)
+            }
+        }.launchIn(lifecycleScope)
     }
 
     private fun setupSendingQueue() {
@@ -303,6 +317,13 @@ class LoggedInFlowNode(
         // PSST (D99): LoRa (Meshtastic), top level like the room directory
         @Parcelize
         data object LoRa : NavTarget
+
+        // PSST (R-2701-UX, A3): the walkie room screen and „+ Nová vysielačka“
+        @Parcelize
+        data class PsstWalkie(val roomId: RoomId) : NavTarget
+
+        @Parcelize
+        data object PsstWalkieCreate : NavTarget
 
         @Parcelize
         data class IncomingVerificationRequest(val data: VerificationRequest.Incoming) : NavTarget
@@ -593,6 +614,8 @@ class LoggedInFlowNode(
                 )
             }
             NavTarget.LoRa -> loRaEntryPoint.createNode(this, buildContext)
+            is NavTarget.PsstWalkie -> psstWalkieEntryPoint.createRoomNode(this, buildContext, navTarget.roomId, psstWalkieCallback())
+            NavTarget.PsstWalkieCreate -> psstWalkieEntryPoint.createCreateNode(this, buildContext, psstWalkieCallback())
             is NavTarget.IncomingVerificationRequest -> {
                 incomingVerificationEntryPoint.createNode(
                     parentNode = this,
@@ -616,6 +639,25 @@ class LoggedInFlowNode(
     internal suspend fun waitForHome() {
         waitForNavTargetAttached { navTarget ->
             navTarget is NavTarget.Home
+        }
+    }
+
+    /** PSST (R-2701-UX, A3): where the walkie room screen and the create flow navigate. */
+    private fun psstWalkieCallback() = object : PsstWalkieEntryPoint.Callback {
+        override fun openWalkie(roomId: RoomId, replaceCurrent: Boolean) {
+            if (replaceCurrent) backstack.replace(NavTarget.PsstWalkie(roomId)) else backstack.push(NavTarget.PsstWalkie(roomId))
+        }
+
+        override fun openChat(roomId: RoomId) {
+            lifecycleScope.launch { attachRoom(roomIdOrAlias = roomId.toRoomIdOrAlias()) }
+        }
+
+        override fun openSettings(roomId: RoomId) {
+            lifecycleScope.launch { attachRoom(roomIdOrAlias = roomId.toRoomIdOrAlias(), initialElement = RoomNavigationTarget.Details) }
+        }
+
+        override fun close() {
+            backstack.pop()
         }
     }
 
@@ -678,7 +720,7 @@ class LoggedInFlowNode(
             compoundDark = colors.dark,
             buildMeta = buildMeta,
         ) {
-            CompositionLocalProvider(LocalMapTilerConfig provides mapTilerConfig) {
+            CompositionLocalProvider(LocalMapTilerConfig provides mapTilerConfig, LocalPsstWalkieUi provides psstWalkieUi) {
                 val isOnline by syncService.isOnline.collectAsState()
                 // Outside the connectivity indicator so the two strips stack rather than fight: an
                 // offline banner during a call belongs under the call bar, not over it.

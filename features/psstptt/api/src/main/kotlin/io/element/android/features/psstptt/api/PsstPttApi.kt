@@ -143,6 +143,13 @@ interface PsstPttRoomExtension {
     @Composable
     fun Settings()
 
+    /**
+     * PSST (R-2701-UX, A5): the walkie-talkie icon of the room header — on: opens the walkie room screen; off and
+     * PL ≥ 50: the enable dialog; otherwise (and in DMs while off) nothing.
+     */
+    @Composable
+    fun HeaderAction() = Unit
+
     companion object {
         val None = object : PsstPttRoomExtension {
             @Composable

@@ -8,6 +8,10 @@
 
 package io.element.android.features.userprofile.shared
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import io.element.android.features.psstptt.api.LocalPsstWalkieUi
+import io.element.android.libraries.matrix.api.core.UserId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +34,9 @@ fun UserProfileMainActionsSection(
     onShareUser: () -> Unit,
     onStartDM: () -> Unit,
     onCall: (CallIntent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // PSST (R-2701-UX, A4): „Vysielačka“ — the 1:1 walkie room with this person (reused or created)
+    psstWalkieUserId: UserId? = null,
 ) {
     Row(
         modifier
@@ -56,6 +62,14 @@ fun UserProfileMainActionsSection(
                 title = stringResource(CommonStrings.common_video),
                 imageVector = CompoundIcons.VideoCall(),
                 onClick = { onCall(CallIntent.VIDEO) },
+            )
+        }
+        if (!isCurrentUser && psstWalkieUserId != null) {
+            val walkieUi = LocalPsstWalkieUi.current
+            MainActionButton(
+                title = stringResource(io.element.android.features.psstptt.api.R.string.psst_walkie_tab),
+                imageVector = ImageVector.vectorResource(io.element.android.features.psstptt.api.R.drawable.ic_psst_walkie),
+                onClick = { walkieUi.openDirect(psstWalkieUserId) },
             )
         }
         MainActionButton(

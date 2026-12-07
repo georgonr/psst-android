@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701-UX, A6): vysielačka ako samostatná funkcia. -->
+<resources>
+    <string name="psst_walkie_tab">Vysielačka</string>
+    <string name="psst_walkie_new">+ Nová vysielačka</string>
+    <string name="psst_walkie_new_title">Nová vysielačka</string>
+    <string name="psst_walkie_kind_direct">S jedným kontaktom</string>
+    <string name="psst_walkie_kind_direct_desc">Súkromná vysielačka pre vás dvoch.</string>
+    <string name="psst_walkie_kind_group">Izba s viacerými ľuďmi</string>
+    <string name="psst_walkie_kind_group_desc">Vyberte ľudí a pomenujte izbu.</string>
+    <string name="psst_walkie_kind_community">Pre komunitu</string>
+    <string name="psst_walkie_kind_community_desc">Pre členov komunity, ktorú spravujete.</string>
+    <string name="psst_walkie_community_new">Nová izba pre celú komunitu</string>
+    <string name="psst_walkie_community_existing">Zapnúť v existujúcej skupine alebo kanáli</string>
+    <string name="psst_walkie_community_none">Nespravujete žiadnu komunitu.</string>
+    <string name="psst_walkie_community_no_rooms">Nie je tu žiadna skupina ani kanál bez vysielačky, kde ste správca.</string>
+    <string name="psst_walkie_pick_contact">Vyberte kontakt</string>
+    <string name="psst_walkie_pick_people">Vyberte ľudí</string>
+    <string name="psst_walkie_pick_community">Vyberte komunitu</string>
+    <string name="psst_walkie_search_people">Hľadať ľudí</string>
+    <string name="psst_walkie_name">Názov</string>
+    <string name="psst_walkie_default_name">Vysielačka</string>
+    <string name="psst_walkie_create">Vytvoriť</string>
+    <string name="psst_walkie_create_failed">Vysielačku sa nepodarilo vytvoriť.</string>
+    <string name="psst_walkie_hold">Drž a hovor</string>
+    <string name="psst_walkie_free">Voľné</string>
+    <string name="psst_walkie_talking">Hovorí %1$s</string>
+    <string name="psst_walkie_you_talking">Vysielaš</string>
+    <string name="psst_walkie_not_connected">Nepripojené</string>
+    <string name="psst_walkie_connect">Pripojiť</string>
+    <string name="psst_walkie_disconnect">Odpojiť</string>
+    <string name="psst_walkie_chat">Rozhovor</string>
+    <string name="psst_walkie_connected_names">Pripojení: %1$s</string>
+    <string name="psst_walkie_nobody">Nikto nie je pripojený</string>
+    <string name="psst_walkie_turn_on">Zapnúť vysielačku</string>
+    <string name="psst_walkie_empty">Vysielačka je hlasový kanál ako vysielačka: podržte tlačidlo a hovorte, ostatní vás hneď počujú. Zvuk je šifrovaný end-to-end a nenahráva sa.</string>
+    <string name="psst_walkie_enable_sheet">Členovia sa budú môcť jedným ťuknutím pripojiť a hovoriť podržaním tlačidla. Hovoriť môže vždy len jeden.</string>
+    <string name="psst_walkie_more_help">Viac v pomocníkovi</string>
+    <string name="psst_walkie_settings">Nastavenia</string>
+    <string name="psst_walkie_people_connected">Pripojení</string>
+    <string name="psst_walkie_tap_connect">Ťuknite na Pripojiť a uvidíte, kto je tu.</string>
+    <string name="psst_walkie_setting_up">Vysielačka sa nastavuje…</string>
+    <string name="psst_walkie_accept">Prijať</string>
+    <string name="psst_walkie_decline">Odmietnuť</string>
+    <string name="psst_walkie_invite">Pozvánka</string>
+    <string name="psst_walkie_switch">Prepnúť vysielačku</string>
+    <string name="psst_walkie_voice_section">Hlas a video</string>
+</resources>

@@ -136,6 +136,8 @@ fun HomeTopBar(
                         }
                     }
                     HomeNavigationBarItem.Spaces -> null
+                    // PSST (R-2701-UX, A2): title „Vysielačka“
+                    HomeNavigationBarItem.Walkie -> stringResource(selectedNavigationItem.labelRes)
                 }
                 displayTitle?.let {
                     val style = when (spaceFiltersState) {

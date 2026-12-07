@@ -33,6 +33,9 @@ interface PsstPttRoomRegistry : PsstPttHiddenRooms {
     /** The PTT room last known for a parent (also after the walkie-talkie was turned off). */
     fun lastPttRoom(parentId: RoomId): RoomId?
     fun setLastPttRoom(parentId: RoomId, pttRoomId: RoomId)
+
+    /** PSST (R-2701-UX, A0.4): every parent → PTT room this device knows. */
+    fun knownParents(): Map<RoomId, RoomId>
 }
 
 @SingleIn(AppScope::class)
@@ -84,6 +87,11 @@ class DefaultPsstPttRoomRegistry(
         prefs.edit().putString("p|${parentId.value}", pttRoomId.value).apply()
         markPttRoom(pttRoomId)
     }
+
+    override fun knownParents(): Map<RoomId, RoomId> = prefs.all
+        .filterKeys { it.startsWith("p|") }
+        .mapNotNull { (key, value) -> (value as? String)?.let { RoomId(key.removePrefix("p|")) to RoomId(it) } }
+        .toMap()
 
     private companion object {
         const val KEY_PTT = "ptt"

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -461,6 +462,15 @@ private fun MainActionsSection(
                 title = stringResource(CommonStrings.common_video),
                 imageVector = CompoundIcons.VideoCall(),
                 onClick = { onCall(CallIntent.VIDEO) },
+            )
+        }
+        // PSST (R-2701-UX, A4): „Vysielačka“ in DM details — the 1:1 walkie room with this person
+        (state.roomType as? RoomDetailsType.Dm)?.otherMember?.userId?.let { otherUserId ->
+            val walkieUi = io.element.android.features.psstptt.api.LocalPsstWalkieUi.current
+            MainActionButton(
+                title = stringResource(io.element.android.features.psstptt.api.R.string.psst_walkie_tab),
+                imageVector = androidx.compose.ui.graphics.vector.ImageVector.vectorResource(io.element.android.features.psstptt.api.R.drawable.ic_psst_walkie),
+                onClick = { walkieUi.openDirect(otherUserId) },
             )
         }
         if (state.canInvite && state.roomType !is RoomDetailsType.Dm) {

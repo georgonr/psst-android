@@ -92,7 +92,8 @@ fun UserProfileView(
                 canCall = state.canCall,
                 onShareUser = onShareUser,
                 onStartDM = { state.eventSink(UserProfileEvent.StartDM) },
-                onCall = { intent -> state.dmRoomId?.let { onStartCall(it, intent) } }
+                onCall = { intent -> state.dmRoomId?.let { onStartCall(it, intent) } },
+                psstWalkieUserId = state.userId,
             )
             Spacer(modifier = Modifier.height(26.dp))
             if (!state.isCurrentUser) {

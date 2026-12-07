@@ -114,6 +114,11 @@ import io.element.android.features.messages.impl.voicemessages.composer.VoiceMes
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessageSendingFailedDialog
 import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
 import io.element.android.features.psstptt.api.LocalPsstPttRoomExtension
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
+import io.element.android.libraries.designsystem.components.tooltip.PlainTooltip
+import io.element.android.libraries.designsystem.components.tooltip.TooltipBox
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.androidutils.ui.hideKeyboard
 import io.element.android.libraries.designsystem.atomic.molecules.ComposerAlertMolecule
@@ -518,6 +523,7 @@ fun MessagesView(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RowScope.MessagesMenuActions(
     displayThreads: Boolean,
@@ -535,12 +541,22 @@ internal fun RowScope.MessagesMenuActions(
         )
         Spacer(Modifier.width(8.dp))
     }
+    // PSST (R-2701-UX, A5): the walkie-talkie icon (on: its screen; off: the enable dialog for admins)
+    LocalPsstPttRoomExtension.current.HeaderAction()
     if (displayThreads) {
-        Icon(
-            modifier = Modifier.clickable(enabled = true, onClick = onThreadsListClick),
-            imageVector = CompoundIcons.ThreadsSolid(),
-            contentDescription = stringResource(CommonStrings.common_threads),
-        )
+        // PSST (R-2701-UX, B5): the threads icon has a label (tooltip on long press, click label for accessibility)
+        val threadsLabel = stringResource(CommonStrings.common_threads)
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+            tooltip = { PlainTooltip { Text(threadsLabel) } },
+            state = rememberTooltipState(),
+        ) {
+            Icon(
+                modifier = Modifier.clickable(enabled = true, onClickLabel = threadsLabel, onClick = onThreadsListClick),
+                imageVector = CompoundIcons.ThreadsSolid(),
+                contentDescription = threadsLabel,
+            )
+        }
         Spacer(Modifier.width(8.dp))
     }
     CallMenuItem(

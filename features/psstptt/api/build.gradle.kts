@@ -16,5 +16,6 @@ android {
 dependencies {
     api(projects.libraries.psstptt)
     api(projects.libraries.matrix.api)
+    api(projects.libraries.architecture)
     implementation(libs.coroutines.core)
 }

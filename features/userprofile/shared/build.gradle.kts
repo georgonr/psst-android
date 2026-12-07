@@ -27,6 +27,7 @@ dependencies {
     implementation(projects.libraries.architecture)
     // PSST (R-2612)
     implementation(projects.features.psstl2b.api)
+    implementation(projects.features.psstptt.api) // PSST (R-2701-UX, A4)
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.matrixui)
     implementation(projects.libraries.designsystem)

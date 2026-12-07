@@ -43,4 +43,5 @@ dependencies {
     implementation(libs.serialization.json)
 
     testCommonDependencies(libs)
+    testImplementation(projects.libraries.matrix.test)
 }

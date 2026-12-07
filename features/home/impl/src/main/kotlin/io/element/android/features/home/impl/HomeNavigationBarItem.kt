@@ -10,6 +10,8 @@ package io.element.android.features.home.impl
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import io.element.android.compound.tokens.generated.CompoundIcons
 
 enum class HomeNavigationBarItem(
@@ -21,6 +23,11 @@ enum class HomeNavigationBarItem(
     ),
     Spaces(
         labelRes = R.string.screen_home_tab_spaces
+    ),
+
+    // PSST (R-2701-UX, A1): the walkie-talkie as its own tab
+    Walkie(
+        labelRes = io.element.android.features.psstptt.api.R.string.psst_walkie_tab
     );
 
     @Composable
@@ -29,6 +36,7 @@ enum class HomeNavigationBarItem(
     ) = when (this) {
         Chats -> if (isSelected) CompoundIcons.ChatSolid() else CompoundIcons.Chat()
         Spaces -> if (isSelected) CompoundIcons.SpaceSolid() else CompoundIcons.Space()
+        Walkie -> ImageVector.vectorResource(io.element.android.features.psstptt.api.R.drawable.ic_psst_walkie)
     }
 
     companion object {

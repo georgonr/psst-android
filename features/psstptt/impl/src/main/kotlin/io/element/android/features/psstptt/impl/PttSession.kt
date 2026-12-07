@@ -5,9 +5,10 @@
  *   connect  the foreground service (type microphone), the MatrixRTC session through the call stack (PttCallWidget:
  *            audio only, no UI), the microphone muted until the button is held
  *   floor    PttFloorController (take / release events, tones, 60 s maximum, conflicts), wake call after a take
- *   leave    release, hang up, stop the service, leave the PTT room — except for its creator: a restricted room
- *            needs a joined member who may invite to let the next member in, and in room version 12 only the
- *            creator may (PL 50 for invite, nobody else in `users`)
+ *   leave    release, hang up, stop the service. PSST (R-2701-UX, A0.4): the device stays joined in the PTT room
+ *            (silent push rule), so the Walkie-talkie list shows who is connected and who speaks; it leaves the PTT
+ *            room only when the parent turns the walkie-talkie off (here) or when it leaves the parent
+ *            (DefaultPsstPttService.runWhileVisible)
  *
  * Sync keeps running in the background while connected (AppForegroundStateService "in call"), so floor events and the
  * audio arrive with the screen locked.
@@ -161,7 +162,7 @@ class PttSession(
         controller.state.onEach { floorState -> _state.update { it.copy(floor = floorState) } }.launchIn(scope)
 
         // Turned off by an admin (also on another device: the state is re-read while connected): disconnect.
-        deps.parentState.filter { isPttTurnedOff(it, pttRoomId.value) }.onEach { stop() }.launchIn(scope)
+        deps.parentState.filter { isPttTurnedOff(it, pttRoomId.value) }.onEach { stop(leavePttRoom = true) }.launchIn(scope)
         scope.launchParentStateRefresh { deps.refreshParentState() }
 
         // Element Call did not join in time.
@@ -249,8 +250,8 @@ class PttSession(
         if (_state.value.connection == Connection.CONNECTED || floor?.state?.value is PsstPttSessionState.Floor.Transmitting) floor?.toggle()
     }
 
-    /** Release, hang up, stop the service, leave the PTT room. */
-    suspend fun stop() = withContext(NonCancellable + Dispatchers.Main) {
+    /** Release, hang up, stop the service; [leavePttRoom] only when the walkie-talkie was turned off (A0.4). */
+    suspend fun stop(leavePttRoom: Boolean = false) = withContext(NonCancellable + Dispatchers.Main) {
         if (isStopping) return@withContext
         isStopping = true
         floor?.stop()
@@ -265,8 +266,9 @@ class PttSession(
         PsstPttForegroundService.stop(deps.context)
         val joined = room
         room = null
+        // The creator never leaves: a restricted room needs a joined member who may invite to let the next one in.
         val isCreator = joined?.info()?.creators?.any { it == client.sessionId } == true
-        if (!isCreator) {
+        if (leavePttRoom && !isCreator) {
             client.getRoom(pttRoomId)?.leave()?.onFailure { Timber.w(it, "PSST: PTT room not left") }
         }
         joined?.destroy()

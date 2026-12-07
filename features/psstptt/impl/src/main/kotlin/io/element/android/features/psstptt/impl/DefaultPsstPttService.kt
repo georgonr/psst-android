@@ -23,7 +23,9 @@ import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.room.JoinedRoom
+import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.psst.PsstCredentialsProvider
 import io.element.android.libraries.matrix.api.room.psst.community.PsstCommunityMatrixService
 import io.element.android.libraries.matrix.api.room.psst.l2a.PsstL2aMatrixService
@@ -110,6 +112,32 @@ class DefaultPsstPttService(
         host.run(PttSession(parentId, pttRoomId, roomName, deps, host.scope, onEnded = host::ended))
     }.onFailure { Timber.w(it, "PSST: walkie-talkie connect") }
 
+    /**
+     * PSST (R-2701-UX, A0.4): the device stays in a PTT room after disconnecting; it leaves it when it left the parent, or
+     * when the parent turned the walkie-talkie off (the creator stays then: it lets the members in when it is turned on
+     * again).
+     */
+    private suspend fun leaveUnusedPttRooms(infos: List<RoomInfo>) {
+        val byId = infos.associateBy { it.id }
+        registry.knownParents().forEach { (parentId, pttRoomId) ->
+            val ptt = byId[pttRoomId]?.takeIf { it.currentUserMembership == CurrentUserMembership.JOINED } ?: return@forEach
+            if (host.sessionOf(parentId.value) != null || !leaving.add(pttRoomId.value)) return@forEach
+            // The SDK's store, not the (maybe still loading) room list: a parent that is not known yet is not "left".
+            val parentMembership = matrixClient.getRoomInfo(parentId).getOrNull()?.currentUserMembership
+            val parentLeft = parentMembership == CurrentUserMembership.LEFT || parentMembership == CurrentUserMembership.BANNED
+            val state = PsstPttState.fromJson(l2a.cachedStateContent(parentId, PsstPttEventType.PTT))
+            val turnedOff = isPttTurnedOff(state, pttRoomId.value)
+            val isCreator = ptt.creators.any { it == matrixClient.sessionId }
+            if (parentLeft || turnedOff && !isCreator) {
+                Timber.i("PSST: leaving the PTT room $pttRoomId (parent left=$parentLeft, off=$turnedOff)")
+                matrixClient.getRoom(pttRoomId)?.leave()?.onFailure { Timber.w(it, "PSST: PTT room not left") }
+            }
+            leaving.remove(pttRoomId.value)
+        }
+    }
+
+    private val leaving = ConcurrentHashMap.newKeySet<String>()
+
     /** „Hovorí <meno>“: my custom name (L2-19) or the display name. */
     private suspend fun displayName(room: JoinedRoom, userId: String): String {
         val original = room.userDisplayName(UserId(userId)).getOrNull()
@@ -118,6 +146,7 @@ class DefaultPsstPttService(
 
     override suspend fun runWhileVisible() {
         matrixClient.roomListService.allRooms.summaries.collect { summaries ->
+            leaveUnusedPttRooms(summaries.map { it.info })
             summaries.map { it.info }.filter { registry.needsCheck(it) && checked.add(it.id.value) }.forEach { info ->
                 raw.fetchState(info.id, PsstPttEventType.ROOM_CREATE).onSuccess { create ->
                     if (PsstPttSpecs.isPttRoomCreate(create)) registry.markPttRoom(info.id) else registry.markNotPttRoom(info.id)

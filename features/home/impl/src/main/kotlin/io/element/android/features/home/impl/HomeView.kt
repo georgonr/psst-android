@@ -43,6 +43,7 @@ import io.element.android.features.home.impl.components.HomeTopBar
 import io.element.android.features.home.impl.components.MultiAccountAnnouncementBottomSheet
 import io.element.android.features.home.impl.components.RoomListContentView
 import io.element.android.features.home.impl.components.RoomListMenuAction
+import io.element.android.features.psstptt.api.LocalPsstWalkieUi
 import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.features.home.impl.roomlist.RoomListContextMenu
 import io.element.android.features.home.impl.roomlist.RoomListDeclineInviteMenu
@@ -196,6 +197,8 @@ private fun HomeScaffold(
 
     val roomsLazyListState = rememberLazyListState()
     val spacesLazyListState = rememberLazyListState()
+    val walkieLazyListState = rememberLazyListState()
+    val walkieUi = LocalPsstWalkieUi.current
 
     Scaffold(
         modifier = modifier,
@@ -244,6 +247,7 @@ private fun HomeScaffold(
                         val lazyListStateTarget = when (item) {
                             HomeNavigationBarItem.Chats -> roomsLazyListState
                             HomeNavigationBarItem.Spaces -> spacesLazyListState
+                            HomeNavigationBarItem.Walkie -> walkieLazyListState
                         }
                         coroutineScope.launch {
                             if (lazyListStateTarget.firstVisibleItemIndex > 10) {
@@ -264,6 +268,10 @@ private fun HomeScaffold(
                         }
                         HomeNavigationBarItem.Spaces -> {
                             HomeFloatingActionButton(onCreateSpaceClick, CommonStrings.action_create_space)
+                        }
+                        // PSST (R-2701-UX, A2): „+ Nová vysielačka“
+                        HomeNavigationBarItem.Walkie -> {
+                            HomeFloatingActionButton(walkieUi::create, io.element.android.features.psstptt.api.R.string.psst_walkie_new)
                         }
                     }
                 },
@@ -328,6 +336,16 @@ private fun HomeScaffold(
                             onCreateSpaceClick = onCreateSpaceClick,
                             // TODO use actual callbacks for this
                             onExploreClick = {},
+                        )
+                    }
+                    // PSST (R-2701-UX, A2): my walkie-talkies
+                    HomeNavigationBarItem.Walkie -> {
+                        walkieUi.HomeTab(
+                            contentPadding = lazyColumnContentPadding + contentPadding,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(outerPadding)
+                                .consumeWindowInsets(outerPadding),
                         )
                     }
                 }

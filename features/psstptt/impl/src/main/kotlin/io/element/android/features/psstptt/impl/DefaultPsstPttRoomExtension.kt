@@ -2,6 +2,9 @@
  * PSST (R-2701, F): the walkie-talkie in a group or channel — the „Vysielačka“ bar under the top bar of the messages
  * screen (join with one tap, hold to talk, „Vysielate“ / „Hovorí <meno>“, disconnect) and the admin toggle in the room
  * details (PL ≥ 50: whoever may send the eu.macet.psst.ptt state).
+ * PSST (R-2701-UX, A5): the bar shows only while this device is connected here (the walkie room screen is the main
+ * place now); the header icon opens the walkie room screen, or for admins the enable dialog; the toggle sits in the
+ * „Hlas a video“ section of the room details.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
@@ -12,6 +15,11 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +59,9 @@ import io.element.android.features.psstptt.api.PsstPttSessionManager
 import io.element.android.features.psstptt.api.PsstPttSessionState
 import io.element.android.features.psstptt.api.PsstPttSessionState.Connection
 import io.element.android.features.psstptt.api.PsstPttSessionState.Floor
+import io.element.android.features.psstptt.api.PsstWalkieUi
 import io.element.android.features.psstptt.api.R
+import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
 import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.components.preferences.PreferenceCategory
@@ -74,6 +84,7 @@ class DefaultPsstPttRoomExtension(
     private val room: JoinedRoom,
     private val service: PsstPttService,
     private val sessionManager: PsstPttSessionManager,
+    private val walkieUi: PsstWalkieUi,
 ) : PsstPttRoomExtension {
     @Composable
     override fun Bar(modifier: Modifier) {
@@ -82,7 +93,8 @@ class DefaultPsstPttRoomExtension(
         val pttState by remember { service.stateFlow(room.roomId) }.collectAsState(null)
         val session by sessionManager.state.collectAsState()
         val here = session?.takeIf { it.parentRoomId == room.roomId }
-        if (pttState?.isUsable != true && here == null) return
+        // PSST (R-2701-UX): only while connected here; joining goes through the header icon and the walkie room screen.
+        if (here == null) return
 
         val scope = rememberCoroutineScope()
         val context = LocalContext.current
@@ -219,7 +231,8 @@ class DefaultPsstPttRoomExtension(
         var isSaving by remember { mutableStateOf(false) }
         var failed by remember { mutableStateOf(false) }
         val enabled = pttState?.enabled == true
-        PreferenceCategory(title = stringResource(R.string.psst_ptt_title)) {
+        // PSST (R-2701-UX, A5): the voice / call section of the room settings (never under security).
+        PreferenceCategory(title = stringResource(R.string.psst_walkie_voice_section)) {
             ListItem(
                 leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.MicOn())),
                 content = { Text(stringResource(R.string.psst_ptt_settings_toggle)) },
@@ -234,6 +247,55 @@ class DefaultPsstPttRoomExtension(
                         isSaving = false
                     }
                 },
+            )
+        }
+        if (failed) {
+            ErrorDialog(content = stringResource(R.string.psst_ptt_settings_failed), onSubmit = { failed = false })
+        }
+    }
+
+    @Composable
+    override fun HeaderAction() {
+        val info by room.roomInfoFlow.collectAsState()
+        if (info.isSpace) return
+        val pttState by remember { service.stateFlow(room.roomId) }.collectAsState(null)
+        val canChange by room.permissionsAsState(false) { it.canOwnUserSendState(StateEventType.Custom(PsstPttEventType.PTT)) }
+        val enabled = pttState?.isUsable == true
+        // DMs: only while it is on (the profile button is the entry); others: on, or off for admins.
+        if (!enabled && (info.isDm || !canChange)) return
+        var showEnable by remember { mutableStateOf(false) }
+        var isSaving by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        val label = stringResource(R.string.psst_walkie_tab)
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_psst_walkie),
+            contentDescription = label,
+            tint = if (enabled) ElementTheme.colors.iconPrimary else ElementTheme.colors.iconSecondary,
+            modifier = Modifier
+                .clickable(onClickLabel = label) { if (enabled) walkieUi.open(room.roomId) else showEnable = true }
+                .padding(4.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        if (showEnable) {
+            ConfirmationDialog(
+                title = stringResource(R.string.psst_walkie_tab),
+                content = stringResource(R.string.psst_walkie_enable_sheet),
+                submitText = stringResource(R.string.psst_walkie_turn_on),
+                onSubmitClick = {
+                    if (isSaving) return@ConfirmationDialog
+                    isSaving = true
+                    scope.launch {
+                        service.setEnabled(room.roomId, true)
+                            .onSuccess {
+                                showEnable = false
+                                walkieUi.open(room.roomId)
+                            }
+                            .onFailure { failed = true }
+                        isSaving = false
+                    }
+                },
+                onDismiss = { showEnable = false },
             )
         }
         if (failed) {

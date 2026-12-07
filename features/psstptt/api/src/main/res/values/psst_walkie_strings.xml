@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701-UX, A6): the walkie-talkie as its own feature. -->
+<resources>
+    <string name="psst_walkie_tab">Walkie-talkie</string>
+    <string name="psst_walkie_new">+ New walkie-talkie</string>
+    <string name="psst_walkie_new_title">New walkie-talkie</string>
+    <string name="psst_walkie_kind_direct">With one contact</string>
+    <string name="psst_walkie_kind_direct_desc">A private walkie-talkie for the two of you.</string>
+    <string name="psst_walkie_kind_group">Room with several people</string>
+    <string name="psst_walkie_kind_group_desc">Pick people and name the room.</string>
+    <string name="psst_walkie_kind_community">For a community</string>
+    <string name="psst_walkie_kind_community_desc">For the members of a community you manage.</string>
+    <string name="psst_walkie_community_new">New room for the whole community</string>
+    <string name="psst_walkie_community_existing">Turn on in an existing group or channel</string>
+    <string name="psst_walkie_community_none">You don\'t manage any community.</string>
+    <string name="psst_walkie_community_no_rooms">No group or channel without a walkie-talkie where you are an admin.</string>
+    <string name="psst_walkie_pick_contact">Choose a contact</string>
+    <string name="psst_walkie_pick_people">Choose people</string>
+    <string name="psst_walkie_pick_community">Choose a community</string>
+    <string name="psst_walkie_search_people">Search people</string>
+    <string name="psst_walkie_name">Name</string>
+    <string name="psst_walkie_default_name">Walkie-talkie</string>
+    <string name="psst_walkie_create">Create</string>
+    <string name="psst_walkie_create_failed">Could not create the walkie-talkie.</string>
+    <string name="psst_walkie_hold">Hold to talk</string>
+    <string name="psst_walkie_free">Free</string>
+    <string name="psst_walkie_talking">%1$s is talking</string>
+    <string name="psst_walkie_you_talking">You are talking</string>
+    <string name="psst_walkie_not_connected">Not connected</string>
+    <string name="psst_walkie_connect">Connect</string>
+    <string name="psst_walkie_disconnect">Disconnect</string>
+    <string name="psst_walkie_chat">Chat</string>
+    <string name="psst_walkie_connected_names">Connected: %1$s</string>
+    <string name="psst_walkie_nobody">Nobody is connected</string>
+    <string name="psst_walkie_turn_on">Turn on walkie-talkie</string>
+    <string name="psst_walkie_empty">A walkie-talkie is a voice channel: hold the button and talk, the others hear you right away. Audio is end-to-end encrypted and never recorded.</string>
+    <string name="psst_walkie_enable_sheet">Members can join with one tap and talk by holding the button. Only one person can talk at a time.</string>
+    <string name="psst_walkie_more_help">More in Help</string>
+    <string name="psst_walkie_settings">Settings</string>
+    <string name="psst_walkie_people_connected">Connected</string>
+    <string name="psst_walkie_tap_connect">Tap Connect to see who is here.</string>
+    <string name="psst_walkie_setting_up">Setting up the walkie-talkie…</string>
+    <string name="psst_walkie_accept">Accept</string>
+    <string name="psst_walkie_decline">Decline</string>
+    <string name="psst_walkie_invite">Invitation</string>
+    <string name="psst_walkie_switch">Switch walkie-talkie</string>
+    <string name="psst_walkie_voice_section">Voice and video</string>
+</resources>
