@@ -248,7 +248,9 @@ object PsstCommunitySpecs {
                 put("kick", ADMIN_LEVEL)
                 put("redact", ADMIN_LEVEL)
                 put("state_default", ADMIN_LEVEL)
-                putJsonObject("users") { put(request.creatorUserID, ADMIN_LEVEL) }
+                // PSST (R-2701): no "users" — room version 12 (the psst.pro default) rejects the creator in
+                // content.users ("Creator … must not appear in content.users"); without the key the server's default
+                // keeps the creator at 100 (v1–v11) or makes them the privileged creator (v12).
             }
             put("preset", "private_chat")
             if (description.isNotEmpty()) put("topic", description)

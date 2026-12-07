@@ -11,6 +11,7 @@ import io.element.android.libraries.psstl2a.PsstChannelCreationRequest
 import io.element.android.libraries.psstl2a.PsstChannelSpecs
 import io.element.android.libraries.psstl2a.PsstJson
 import io.element.android.libraries.psstl2a.PsstRoomCreationSpec
+import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 
 class PsstCommunityTest {
@@ -60,7 +61,7 @@ class PsstCommunityTest {
                 """{"content":{"join_rule":"public"},"state_key":"","type":"m.room.join_rules"},""" +
                 """{"content":{"history_visibility":"shared"},"state_key":"","type":"m.room.history_visibility"}],""" +
                 """"name":"Klub","power_level_content_override":{"ban":100,"events_default":100,"invite":0,"kick":100,"redact":100,""" +
-                """"state_default":100,"users":{"@a:psst.pro":100}},"preset":"private_chat","topic":"Náš klub","visibility":"private"}"""
+                """"state_default":100},"preset":"private_chat","topic":"Náš klub","visibility":"private"}"""
         )
     }
 
@@ -78,9 +79,21 @@ class PsstCommunityTest {
                 """{"content":{"history_visibility":"shared"},"state_key":"","type":"m.room.history_visibility"},""" +
                 """{"content":{"url":"mxc://psst.pro/icon"},"state_key":"","type":"m.room.avatar"}],""" +
                 """"name":"Klub","power_level_content_override":{"ban":100,"events_default":100,"invite":100,"kick":100,"redact":100,""" +
-                """"state_default":100,"users":{"@a:psst.pro":100}},"preset":"private_chat","visibility":"private"}"""
+                """"state_default":100},"preset":"private_chat","visibility":"private"}"""
         )
         assertThat(PsstCommunitySpecs.isValid(request.copy(name = "  "))).isFalse()
+    }
+
+    // PSST (R-2701): live test on psst.pro (room version 12): createRoom failed with HTTP 400 "Creator user … must not
+    // appear in content.users" and left a half-created space behind.
+    @Test
+    fun `space creation body never lists the creator in the power level users`() {
+        for (access in PsstCommunityAccess.entries) {
+            val body = PsstCommunitySpecs.createSpaceBody(PsstCommunityCreationRequest(name = "K", access = access, creatorUserID = "@a:psst.pro"))
+            val levels = body["power_level_content_override"] as JsonObject
+            assertThat(levels.containsKey("users")).isFalse()
+            assertThat(PsstJson.string(body)).doesNotContain("@a:psst.pro")
+        }
     }
 
     @Test
