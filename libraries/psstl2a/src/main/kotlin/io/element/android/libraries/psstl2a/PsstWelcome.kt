@@ -131,9 +131,21 @@ object PsstWelcomeRepost {
 
 /** What the new member's app shows. */
 object PsstWelcomeDisplay {
-    /** The newest welcome sent at or after the own join, unless the card of this room was closed. */
-    fun pick(received: List<PsstReceivedWelcome>, ownJoinTimestamp: Long?, dismissed: Boolean): PsstReceivedWelcome? {
+    /**
+     * The newest welcome sent at or after the own join, unless the card of this room was closed.
+     *
+     * PSST (R-2701): only for new members — whoever was already a member when the welcome was set
+     * ([welcomeSetTimestamp], `origin_server_ts` of the original welcome) gets no card, neither from the original nor
+     * from the re-posts for later joins. This also keeps the card away from the admin who set it.
+     */
+    fun pick(
+        received: List<PsstReceivedWelcome>,
+        ownJoinTimestamp: Long?,
+        dismissed: Boolean,
+        welcomeSetTimestamp: Long? = null,
+    ): PsstReceivedWelcome? {
         if (dismissed || ownJoinTimestamp == null) return null
+        if (welcomeSetTimestamp != null && ownJoinTimestamp <= welcomeSetTimestamp) return null
         return received.filter { it.timestamp >= ownJoinTimestamp }.maxWithOrNull(compareBy({ it.timestamp }, { it.eventID }))
     }
 }

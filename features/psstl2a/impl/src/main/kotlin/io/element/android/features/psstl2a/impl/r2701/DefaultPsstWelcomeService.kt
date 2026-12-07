@@ -129,8 +129,24 @@ class DefaultPsstWelcomeService(
     override fun cardFlow(roomId: RoomId): Flow<PsstReceivedWelcome?> = channelFlow {
         // While the room is open: its welcome events as they arrive.
         launch { community.liveEvents(roomId, PsstWelcomeEventType.WELCOME).collect { onEvent(roomId, it) } }
-        combine(changes, community.memberEvents(roomId).map(::ownJoinTimestamp).distinctUntilChanged().onStart { emit(null) }) { _, joinedAt ->
-            PsstWelcomeDisplay.pick(received(roomId), joinedAt, dismissed = prefs.getBoolean("d|${roomId.value}", false))
+        // PSST (R-2701): when the welcome was set (the original's server timestamp) — members from before get no card.
+        val welcomeSet = stateFlow(roomId).distinctUntilChanged().map { state ->
+            val originalId = state?.eventID?.takeIf { state.enabled } ?: return@map WelcomeSet(enabled = false, timestamp = null)
+            val ts = community.eventTimestamp(roomId, EventId(originalId)) ?: received(roomId).firstOrNull { it.eventID == originalId }?.timestamp
+            WelcomeSet(enabled = true, timestamp = ts)
+        }
+        combine(
+            changes,
+            community.memberEvents(roomId).map(::ownJoinTimestamp).distinctUntilChanged().onStart { emit(null) },
+            welcomeSet,
+        ) { _, joinedAt, set ->
+            if (!set.enabled) return@combine null
+            PsstWelcomeDisplay.pick(
+                received(roomId),
+                joinedAt,
+                dismissed = prefs.getBoolean("d|${roomId.value}", false),
+                welcomeSetTimestamp = set.timestamp,
+            )
         }.distinctUntilChanged().collect { send(it) }
     }
 
@@ -196,6 +212,8 @@ class DefaultPsstWelcomeService(
     }
 
     // endregion
+
+    private data class WelcomeSet(val enabled: Boolean, val timestamp: Long?)
 
     private fun membership(event: PsstRawEvent): String? = PsstJson.str(PsstJson.obj(event.contentJson)?.get("membership"))
 

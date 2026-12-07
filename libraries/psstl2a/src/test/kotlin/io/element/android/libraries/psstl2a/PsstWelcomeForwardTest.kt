@@ -75,6 +75,19 @@ class PsstWelcomeForwardTest {
     }
 
     @Test
+    fun `members who were in the room when the welcome was set get no card`() {
+        val received = listOf(
+            PsstReceivedWelcome("\$orig", 300, "original", null),
+            PsstReceivedWelcome("\$r1", 900, "re-post for a later join", "\$orig"),
+        )
+        // joined at 100, welcome set at 300: an existing member (or the admin who set it)
+        assertThat(PsstWelcomeDisplay.pick(received, ownJoinTimestamp = 100, dismissed = false, welcomeSetTimestamp = 300)).isNull()
+        assertThat(PsstWelcomeDisplay.pick(received, ownJoinTimestamp = 300, dismissed = false, welcomeSetTimestamp = 300)).isNull()
+        // joined at 800, after the welcome was set: a new member
+        assertThat(PsstWelcomeDisplay.pick(received, ownJoinTimestamp = 800, dismissed = false, welcomeSetTimestamp = 300)!!.eventID).isEqualTo("\$r1")
+    }
+
+    @Test
     fun `forwarded text post gets the source and the footer`() {
         val original = PsstJson.obj("""{"msgtype":"m.text","body":"Novinka","m.relates_to":{"rel_type":"m.thread","event_id":"${'$'}x"}}""")!!
         val from = PsstForwardedFrom(eventID = "\$p", roomID = "!c:psst.pro", via = listOf("psst.pro"))
