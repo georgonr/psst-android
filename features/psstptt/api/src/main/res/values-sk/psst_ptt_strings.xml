@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (R-2701, F): vysielačka. -->
+<resources>
+    <string name="psst_ptt_title">Vysielačka</string>
+    <string name="psst_ptt_join">Pripojiť</string>
+    <string name="psst_ptt_tap_to_join">Pripojíte sa jedným ťuknutím, hovoríte, kým držíte tlačidlo</string>
+    <string name="psst_ptt_leave">Odpojiť</string>
+    <string name="psst_ptt_talk">Hovoriť</string>
+    <string name="psst_ptt_hold_to_talk">Podržte a hovorte</string>
+    <string name="psst_ptt_stop_talking">Prestať hovoriť</string>
+    <string name="psst_ptt_transmitting">Vysielate</string>
+    <string name="psst_ptt_transmitting_seconds">Vysielate · zostáva %1$d s</string>
+    <string name="psst_ptt_speaking">Hovorí %1$s</string>
+    <string name="psst_ptt_connected">Pripojené</string>
+    <string name="psst_ptt_joining">Pripája sa…</string>
+    <string name="psst_ptt_connecting">Spája sa…</string>
+    <string name="psst_ptt_failed">K vysielačke sa nepodarilo pripojiť.</string>
+    <string name="psst_ptt_notification_channel">Vysielačka</string>
+    <string name="psst_ptt_notification_title">Vysielačka aktívna – %1$s</string>
+    <string name="psst_ptt_notification_idle">Ťuknite na Hovoriť a hovorte, ďalším ťuknutím vysielanie ukončíte.</string>
+    <string name="psst_ptt_settings_toggle">Vysielačka</string>
+    <string name="psst_ptt_settings_footer">Členovia sa pripoja jedným ťuknutím a hovoria, kým držia tlačidlo. Server vidí, že skupina má vysielačku, kto je pripojený a kedy niekto hovorí; zvuk je šifrovaný end-to-end a nenahráva sa.</string>
+    <string name="psst_ptt_settings_failed">Vysielačku sa nepodarilo zmeniť.</string>
+    <string name="psst_ptt_mic_needed">Vysielačka potrebuje prístup k mikrofónu.</string>
+    <string name="psst_ptt_in_call">Počas hovoru sa k vysielačke nedá pripojiť.</string>
+</resources>
