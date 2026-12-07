@@ -113,6 +113,7 @@ import io.element.android.features.messages.impl.topbars.ThreadTopBar
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessagePermissionRationaleDialog
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessageSendingFailedDialog
 import io.element.android.features.psstl2a.api.LocalPsstTimelineExtras
+import io.element.android.features.psstptt.api.LocalPsstPttRoomExtension
 import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.androidutils.ui.hideKeyboard
 import io.element.android.libraries.designsystem.atomic.molecules.ComposerAlertMolecule
@@ -650,6 +651,8 @@ private fun MessagesViewContent(
                 ) {
                     // PSST (R-2612): channel / discussion banner, topic tabs (features/psstl2a)
                     LocalPsstTimelineExtras.current.Header(Modifier)
+                    // PSST (R-2701, F): the walkie-talkie bar (features/psstptt)
+                    LocalPsstPttRoomExtension.current.Bar(Modifier)
                     AnimatedVisibility(
                         visible = state.pinnedMessagesBannerState is PinnedMessagesBannerState.Visible && scrollBehavior.isVisible,
                         enter = expandVertically(),

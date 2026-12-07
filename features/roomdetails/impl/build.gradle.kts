@@ -60,6 +60,7 @@ dependencies {
     // PSST (D99)
     implementation(projects.features.lora.api)
     implementation(projects.features.psstl2a.api) // PSST (R-2612)
+    implementation(projects.features.psstptt.api) // PSST (R-2701, F)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)

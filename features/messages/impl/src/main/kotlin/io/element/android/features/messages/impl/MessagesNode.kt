@@ -46,6 +46,8 @@ import io.element.android.features.messages.impl.timeline.di.TimelineItemPresent
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.psstl2a.api.PsstMessagesCallbacks
 import io.element.android.features.psstl2a.api.PsstMessagesExtension
+import io.element.android.features.psstptt.api.LocalPsstPttRoomExtension
+import io.element.android.features.psstptt.api.PsstPttRoomExtension
 import io.element.android.features.roommembermoderation.api.ModerationAction
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationRenderer
@@ -111,6 +113,8 @@ class MessagesNode(
     private val timelineController: TimelineController,
     // PSST (R-2612): channels, topics, checklists (features/psstl2a)
     private val psstMessagesExtension: PsstMessagesExtension,
+    // PSST (R-2701, F): the walkie-talkie bar (features/psstptt)
+    private val psstPttRoomExtension: PsstPttRoomExtension,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -281,6 +285,7 @@ class MessagesNode(
         CompositionLocalProvider(
             LocalTimelineItemPresenterFactories provides timelineItemPresenterFactories,
             LocalEventContentValidationState provides eventContentValidationCache,
+            LocalPsstPttRoomExtension provides psstPttRoomExtension,
         ) {
             val state = presenter.present()
 

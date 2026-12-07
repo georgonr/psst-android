@@ -25,6 +25,7 @@ import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.leaveroom.api.LeaveRoomRenderer
 import io.element.android.features.psstl2a.api.PsstRoomDetailsExtension
+import io.element.android.features.psstptt.api.PsstPttRoomExtension
 import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
 import io.element.android.libraries.architecture.appyx.launchMolecule
 import io.element.android.libraries.architecture.callback
@@ -50,6 +51,8 @@ class RoomDetailsNode(
     private val leaveRoomRenderer: LeaveRoomRenderer,
     // PSST (R-2612): channel info, topics toggle, no forwarding (features/psstl2a)
     private val psstRoomDetailsExtension: PsstRoomDetailsExtension,
+    // PSST (R-2701, F): the walkie-talkie toggle for admins (features/psstptt)
+    private val psstPttRoomExtension: PsstPttRoomExtension,
 ) : Node(buildContext, plugins = plugins), RoomDetailsNavigator {
     interface Callback : Plugin {
         fun navigateBack()
@@ -137,7 +140,10 @@ class RoomDetailsNode(
             openPollHistory = callback::navigateToPollHistory,
             openMediaGallery = callback::navigateToMediaGallery,
             psstOpenSearch = callback::psstNavigateToSearch,
-            psstSections = { psstRoomDetailsExtension.Sections(openRoom = callback::psstOpenRoom) },
+            psstSections = {
+                psstRoomDetailsExtension.Sections(openRoom = callback::psstOpenRoom)
+                psstPttRoomExtension.Settings()
+            },
             openAdminSettings = callback::navigateToAdminSettings,
             onJoinCallClick = callback::navigateToRoomCall,
             onPinnedMessagesClick = callback::navigateToPinnedMessagesList,
