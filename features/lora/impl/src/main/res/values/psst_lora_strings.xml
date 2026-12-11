@@ -4,7 +4,7 @@
     <string name="psst_lora_title" translatable="false">LoRa</string>
     <string name="psst_lora_device">psstCore device</string>
     <string name="psst_lora_find">Find psstCore device</string>
-    <string name="psst_lora_pin_hint">Enter the device PIN when connecting for the first time. After that psst connects by itself.</string>
+    <string name="psst_lora_pin_hint">Enter the device PIN within 30 seconds when connecting for the first time (if you miss it, search again and tap the device). After that psst connects by itself.</string>
     <string name="psst_lora_state_connected">Connected</string>
     <string name="psst_lora_state_connecting">Connecting…</string>
     <string name="psst_lora_state_disconnected">Disconnected</string>
