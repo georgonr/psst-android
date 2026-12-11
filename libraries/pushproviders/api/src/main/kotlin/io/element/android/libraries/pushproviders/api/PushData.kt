@@ -24,4 +24,6 @@ data class PushData(
     val roomId: RoomId,
     val unread: Int?,
     val clientSecret: String,
+    /** PSST (A-PUSH): set when the push is a walkie-talkie wake or invite of the psst server (never a real event). */
+    val psstPtt: PsstPttPushMarker? = null,
 )

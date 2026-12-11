@@ -45,4 +45,10 @@
     <string name="psst_walkie_invite">Pozvánka</string>
     <string name="psst_walkie_switch">Prepnúť vysielačku</string>
     <string name="psst_walkie_voice_section">Hlas a video</string>
+    <!-- PSST (A-PUSH): budenie / pozvánka vysielačky push správou -->
+    <string name="psst_walkie_call_channel">Volania na vysielačku</string>
+    <string name="psst_walkie_call_title">%1$s ťa volá na vysielačku</string>
+    <string name="psst_walkie_call_title_unknown">Niekto ťa volá na vysielačku</string>
+    <string name="psst_walkie_call_text">Ťuknutím otvoríte vysielačku.</string>
+    <string name="psst_walkie_call_text_reconnect">Vysielačka sa odpojila. Ťuknutím sa znova pripojíte.</string>
 </resources>

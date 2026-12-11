@@ -11,6 +11,7 @@ package io.element.android.libraries.pushproviders.firebase
 import com.google.common.truth.Truth.assertThat
 import io.element.android.libraries.matrix.test.AN_EVENT_ID
 import io.element.android.libraries.matrix.test.A_ROOM_ID
+import io.element.android.libraries.pushproviders.api.PsstPttPushMarker
 import io.element.android.libraries.pushproviders.api.PushData
 import io.element.android.tests.testutils.assertThrowsInDebug
 import org.junit.Test
@@ -70,6 +71,20 @@ class FirebasePushParserTest {
     fun `test invalid eventId`() {
         val pushParser = FirebasePushParser()
         assertThrowsInDebug { pushParser.parse(FIREBASE_PUSH_DATA.mutate("event_id", "anEventId")) }
+    }
+
+    @Test
+    fun `PSST walkie-talkie invite through Sygnal`() {
+        val pushData = FirebasePushParser().parse(
+            mapOf(
+                "room_id" to "!ptt:domain",
+                "cs" to "a-secret",
+                "type" to "eu.macet.psst.ptt_invite",
+                "psst_ptt_invite" to """{"room_id":"!walkie:domain","sender":"@alice:domain"}""",
+            )
+        )
+        assertThat(pushData?.eventId?.value).startsWith("\$psst_ptt_invite_")
+        assertThat(pushData?.psstPtt).isEqualTo(PsstPttPushMarker("!walkie:domain", "@alice:domain", isInvite = true))
     }
 
     companion object {

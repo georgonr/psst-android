@@ -89,6 +89,8 @@ dependencies {
     implementation(projects.features.call.api)
     // PSST (R-2701): custom names in notifications
     implementation(projects.features.psstl2b.api)
+    // PSST (A-PUSH): walkie-talkie wake / invite pushes
+    implementation(projects.features.psstptt.api)
     implementation(projects.features.enterprise.api)
     implementation(projects.features.lockscreen.api)
     implementation(projects.libraries.featureflag.api)

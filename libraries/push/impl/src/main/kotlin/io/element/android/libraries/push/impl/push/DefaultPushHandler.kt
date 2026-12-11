@@ -11,7 +11,9 @@ package io.element.android.libraries.push.impl.push
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import io.element.android.features.psstptt.api.PsstPttPushWake
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
+import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.core.log.logger.LoggerTag
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.push.impl.db.PushRequest
@@ -23,6 +25,8 @@ import io.element.android.libraries.push.impl.notifications.NotificationResultPr
 import io.element.android.libraries.push.impl.test.DefaultTestPush
 import io.element.android.libraries.push.impl.troubleshoot.DiagnosticPushHandler
 import io.element.android.libraries.push.impl.workmanager.SyncPendingNotificationsRequestBuilder
+import io.element.android.libraries.pushproviders.api.PsstPttPushMarker
+import io.element.android.libraries.pushproviders.api.PsstPttPushMarkers
 import io.element.android.libraries.pushproviders.api.PushData
 import io.element.android.libraries.pushproviders.api.PushHandler
 import io.element.android.libraries.pushstore.api.UserPushStoreFactory
@@ -56,6 +60,8 @@ class DefaultPushHandler(
     private val syncPendingNotificationsRequestFactory: SyncPendingNotificationsRequestBuilder.Factory,
     resultProcessor: NotificationResultProcessor,
     private val dispatchers: CoroutineDispatchers,
+    // PSST (A-PUSH): walkie-talkie wake / invite pushes
+    private val psstPttPushWake: PsstPttPushWake,
 ) : PushHandler {
     init {
         resultProcessor.start()
@@ -93,6 +99,32 @@ class DefaultPushHandler(
             io.element.android.libraries.push.impl.psst.PsstNotifLog.add("VERIFICATION WAKE session=$known")
             io.element.android.libraries.push.impl.psst.PsstNotifLog.appContext?.takeIf { known }?.let {
                 io.element.android.libraries.push.impl.psst.PsstVerificationWake.show(it)
+            }
+            return@withContext false
+        }
+        // PSST (A-PUSH): walkie-talkie wake / invite of the psst server — a marker, never a real event to resolve
+        val psstPtt = pushData.psstPtt ?: if (PsstPttPushMarkers.isPttEventId(pushData.eventId.value)) {
+            PsstPttPushMarker(roomId = null, sender = null, isInvite = pushData.eventId.value.startsWith(PsstPttPushMarkers.INVITE_EVENT_ID_PREFIX))
+        } else {
+            null
+        }
+        if (psstPtt != null) {
+            val sessionId = pushClientSecret.getUserIdFromSecret(pushData.clientSecret)
+            android.util.Log.i(
+                "PsstPush",
+                "walkie ${if (psstPtt.isInvite) "invite" else "wake"} push room=${pushData.roomId.value} via=$providerInfo session=${sessionId != null}"
+            )
+            io.element.android.libraries.push.impl.psst.PsstNotifLog.add("WALKIE ${if (psstPtt.isInvite) "INVITE" else "WAKE"} session=${sessionId != null}")
+            if (sessionId != null) {
+                runCatchingExceptions {
+                    psstPttPushWake.onWake(
+                        sessionId = sessionId,
+                        pushRoomId = pushData.roomId.value,
+                        markerRoomId = psstPtt.roomId,
+                        sender = psstPtt.sender,
+                        isInvite = psstPtt.isInvite,
+                    )
+                }.onFailure { Timber.tag(loggerTag.value).e(it, "PSST: walkie-talkie wake failed") }
             }
             return@withContext false
         }

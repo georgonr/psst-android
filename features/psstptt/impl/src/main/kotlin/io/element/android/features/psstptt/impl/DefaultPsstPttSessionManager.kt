@@ -48,6 +48,8 @@ interface PsstPttSessionHost : PsstPttSessionManager {
 class DefaultPsstPttSessionManager(
     @AppCoroutineScope override val scope: CoroutineScope,
     currentCallService: CurrentCallService,
+    // PSST (A-PUSH): remembered while connected, for the walkie-talkie wake push
+    private val lastConnection: PsstPttLastConnection,
 ) : PsstPttSessionHost {
     private val active = MutableStateFlow<PttSession?>(null)
 
@@ -62,10 +64,14 @@ class DefaultPsstPttSessionManager(
     override suspend fun run(session: PttSession) {
         active.value?.stop()
         active.value = session
+        session.state.value.let {
+            lastConnection.set(PsstPttConnection(it.sessionId.value, it.parentRoomId.value, it.pttRoomId?.value, it.roomName))
+        }
         session.start()
     }
 
     override fun ended(session: PttSession) {
+        lastConnection.clear(session.parentId.value)
         if (active.value === session) active.value = null
     }
 

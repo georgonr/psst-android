@@ -45,4 +45,10 @@
     <string name="psst_walkie_invite">Invitation</string>
     <string name="psst_walkie_switch">Switch walkie-talkie</string>
     <string name="psst_walkie_voice_section">Voice and video</string>
+    <!-- PSST (A-PUSH): walkie-talkie wake / invite push -->
+    <string name="psst_walkie_call_channel">Walkie-talkie calls</string>
+    <string name="psst_walkie_call_title">%1$s is calling you on the walkie-talkie</string>
+    <string name="psst_walkie_call_title_unknown">Someone is calling you on the walkie-talkie</string>
+    <string name="psst_walkie_call_text">Tap to open the walkie-talkie.</string>
+    <string name="psst_walkie_call_text_reconnect">The walkie-talkie was disconnected. Tap to connect again.</string>
 </resources>

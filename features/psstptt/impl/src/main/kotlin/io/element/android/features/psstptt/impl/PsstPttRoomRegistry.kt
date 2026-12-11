@@ -36,6 +36,9 @@ interface PsstPttRoomRegistry : PsstPttHiddenRooms {
 
     /** PSST (R-2701-UX, A0.4): every parent → PTT room this device knows. */
     fun knownParents(): Map<RoomId, RoomId>
+
+    /** PSST (A-PUSH): [roomId] is a known PTT room. */
+    fun isPttRoomId(roomId: String): Boolean = false
 }
 
 @SingleIn(AppScope::class)
@@ -87,6 +90,8 @@ class DefaultPsstPttRoomRegistry(
         prefs.edit().putString("p|${parentId.value}", pttRoomId.value).apply()
         markPttRoom(pttRoomId)
     }
+
+    override fun isPttRoomId(roomId: String): Boolean = roomId in ptt
 
     override fun knownParents(): Map<RoomId, RoomId> = prefs.all
         .filterKeys { it.startsWith("p|") }

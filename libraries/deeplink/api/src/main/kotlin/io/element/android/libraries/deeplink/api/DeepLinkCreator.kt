@@ -26,4 +26,17 @@ fun interface DeepLinkCreator {
      * @param eventId the event to focus on, or `null` to open at the latest message.
      */
     fun create(sessionId: SessionId, roomId: RoomId?, threadId: ThreadId?, eventId: EventId?): String
+
+    /**
+     * PSST (A-PUSH): link to the walkie-talkie screen of [roomId]: `…/<session>/psst-walkie[-connect]/<room>`.
+     * A room ID always starts with "!", so the segment cannot be mistaken for a room.
+     */
+    fun createPsstWalkie(sessionId: SessionId, roomId: RoomId, connect: Boolean): String =
+        create(sessionId, null, null, null) + "/" + (if (connect) PSST_WALKIE_CONNECT_SEGMENT else PSST_WALKIE_SEGMENT) + "/" +
+            java.net.URLEncoder.encode(roomId.value, "UTF-8")
+
+    companion object {
+        const val PSST_WALKIE_SEGMENT = "psst-walkie"
+        const val PSST_WALKIE_CONNECT_SEGMENT = "psst-walkie-connect"
+    }
 }

@@ -11,6 +11,8 @@
 package io.element.android.libraries.push.impl.push
 
 import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import io.element.android.features.psstptt.api.PsstPttPushWake
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.matrix.api.core.EventId
@@ -29,6 +31,7 @@ import io.element.android.libraries.push.impl.test.DefaultTestPush
 import io.element.android.libraries.push.impl.troubleshoot.DiagnosticPushHandler
 import io.element.android.libraries.push.impl.workmanager.FakeSyncPendingNotificationsRequestBuilder
 import io.element.android.libraries.push.impl.workmanager.SyncPendingNotificationsRequestBuilder
+import io.element.android.libraries.pushproviders.api.PsstPttPushMarker
 import io.element.android.libraries.pushproviders.api.PushData
 import io.element.android.libraries.pushstore.api.clientsecret.PushClientSecret
 import io.element.android.libraries.pushstore.test.userpushstore.FakeUserPushStore
@@ -214,6 +217,55 @@ class DefaultPushHandlerTest {
             .isCalledOnce()
     }
 
+    @Test
+    fun `PSST walkie-talkie invite push goes to the walkie wake, nothing is resolved`() = runTest {
+        val incrementPushCounterResult = lambdaRecorder<Unit> {}
+        val calls = mutableListOf<List<Any?>>()
+        val wake = object : PsstPttPushWake {
+            override suspend fun onWake(sessionId: SessionId, pushRoomId: String, markerRoomId: String?, sender: String?, isInvite: Boolean) {
+                calls += listOf(sessionId, pushRoomId, markerRoomId, sender, isInvite)
+            }
+        }
+        val submitWorkLambda = lambdaRecorder<WorkManagerRequestBuilder, Unit> {}
+        val defaultPushHandler = createDefaultPushHandler(
+            pushClientSecret = FakePushClientSecret(getUserIdFromSecretResult = { A_USER_ID }),
+            incrementPushCounterResult = incrementPushCounterResult,
+            workManagerScheduler = FakeWorkManagerScheduler(submitLambda = submitWorkLambda),
+            psstPttPushWake = wake,
+        )
+        val handled = defaultPushHandler.handle(
+            PushData(
+                eventId = EventId("\$psst_ptt_invite_1"),
+                roomId = A_ROOM_ID,
+                unread = null,
+                clientSecret = A_SECRET,
+                psstPtt = PsstPttPushMarker(roomId = "!walkie:domain", sender = "@alice:domain", isInvite = true),
+            ),
+            A_PUSHER_INFO,
+        )
+        advanceTimeBy(300.milliseconds)
+        assertThat(handled).isFalse()
+        assertThat(calls).containsExactly(listOf(A_USER_ID, A_ROOM_ID.value, "!walkie:domain", "@alice:domain", true))
+        submitWorkLambda.assertions().isNeverCalled()
+    }
+
+    @Test
+    fun `PSST walkie-talkie wake marked only by the event id`() = runTest {
+        var invite: Boolean? = null
+        val wake = object : PsstPttPushWake {
+            override suspend fun onWake(sessionId: SessionId, pushRoomId: String, markerRoomId: String?, sender: String?, isInvite: Boolean) {
+                invite = isInvite
+            }
+        }
+        val defaultPushHandler = createDefaultPushHandler(
+            pushClientSecret = FakePushClientSecret(getUserIdFromSecretResult = { A_USER_ID }),
+            incrementPushCounterResult = {},
+            psstPttPushWake = wake,
+        )
+        defaultPushHandler.handle(PushData(EventId("\$psst_ptt_wake_1"), A_ROOM_ID, null, A_SECRET), A_PUSHER_INFO)
+        assertThat(invite).isFalse()
+    }
+
     private fun TestScope.createDefaultPushHandler(
         incrementPushCounterResult: () -> Unit = { lambdaError() },
         userPushStore: FakeUserPushStore = FakeUserPushStore(),
@@ -230,6 +282,7 @@ class DefaultPushHandlerTest {
             stop = {},
         ),
         dispatchers: CoroutineDispatchers = testCoroutineDispatchers(),
+        psstPttPushWake: PsstPttPushWake = PsstPttPushWake.None,
     ): DefaultPushHandler {
         return DefaultPushHandler(
             incrementPushDataStore = object : IncrementPushDataStore {
@@ -251,6 +304,7 @@ class DefaultPushHandlerTest {
                 FakeSyncPendingNotificationsRequestBuilder()
             },
             dispatchers = dispatchers,
+            psstPttPushWake = psstPttPushWake,
         )
     }
 }

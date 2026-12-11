@@ -13,6 +13,7 @@ import android.net.Uri
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.androidutils.text.urlDecoded
+import io.element.android.libraries.deeplink.api.DeepLinkCreator
 import io.element.android.libraries.deeplink.api.DeeplinkData
 import io.element.android.libraries.deeplink.api.DeeplinkParser
 import io.element.android.libraries.matrix.api.core.EventId
@@ -37,6 +38,11 @@ class DefaultDeeplinkParser : DeeplinkParser {
 
         return when (val screenPathComponent = pathBits.elementAtOrNull(1)) {
             null -> DeeplinkData.Root(sessionId)
+            // PSST (A-PUSH): the walkie-talkie screen
+            DeepLinkCreator.PSST_WALKIE_SEGMENT, DeepLinkCreator.PSST_WALKIE_CONNECT_SEGMENT -> {
+                val roomId = pathBits.elementAtOrNull(2)?.takeIf { it.startsWith("!") }?.let(::RoomId) ?: return null
+                DeeplinkData.PsstWalkie(sessionId, roomId, connect = screenPathComponent == DeepLinkCreator.PSST_WALKIE_CONNECT_SEGMENT)
+            }
             else -> {
                 val roomId = screenPathComponent.let(::RoomId)
                 val threadId = pathBits.elementAtOrNull(2)?.takeIf { it.isNotBlank() }?.let(::ThreadId)

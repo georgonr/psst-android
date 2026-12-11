@@ -15,4 +15,9 @@ android {
 
 dependencies {
     implementation(projects.libraries.matrix.api)
+    // PSST (A-PUSH): parsing of the walkie-talkie markers (PsstPttPushMarker)
+    implementation(libs.serialization.json)
+
+    testImplementation(libs.test.junit)
+    testImplementation(libs.test.truth)
 }

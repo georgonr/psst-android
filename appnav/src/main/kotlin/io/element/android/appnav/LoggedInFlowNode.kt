@@ -62,6 +62,7 @@ import io.element.android.features.location.api.LocationService
 import io.element.android.features.location.api.live.ActiveLiveLocationShareManager
 import io.element.android.features.lora.api.LoRaEntryPoint
 import io.element.android.features.psstptt.api.LocalPsstWalkieUi
+import io.element.android.features.psstptt.api.PsstPttService
 import io.element.android.features.psstptt.api.PsstWalkieEntryPoint
 import io.element.android.features.psstptt.api.PsstWalkieRequest
 import io.element.android.features.psstptt.api.PsstWalkieUi
@@ -165,6 +166,8 @@ class LoggedInFlowNode(
     // PSST (R-2701-UX, A): the walkie room screen and the create flow, opened from any screen of the session
     private val psstWalkieEntryPoint: PsstWalkieEntryPoint,
     private val psstWalkieUi: PsstWalkieUi,
+    // PSST (A-PUSH): connect from the walkie-talkie call notification
+    private val psstPttService: PsstPttService,
     private val activeLiveLocationShareManager: ActiveLiveLocationShareManager,
     private val locationService: LocationService,
     private val loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
@@ -689,6 +692,22 @@ class LoggedInFlowNode(
             it is NavTarget.Room &&
                 it.roomIdOrAlias == roomIdOrAlias &&
                 it.initialElement == initialElement
+        }
+    }
+
+    /**
+     * PSST (A-PUSH): the walkie-talkie call notification — the walkie room screen of [roomId]; [connect]: connect at once
+     * (it was connected when the app was killed). The app is in the foreground now, so the microphone service may start.
+     */
+    suspend fun attachPsstWalkie(roomId: RoomId, connect: Boolean) {
+        waitForNavTargetAttached { navTarget ->
+            navTarget is NavTarget.Home
+        }
+        backstack.push(NavTarget.PsstWalkie(roomId))
+        if (connect) {
+            val roomName = matrixClient.getRoomInfo(roomId).getOrNull()?.let { it.name ?: it.rawName }.orEmpty()
+            psstPttService.connect(roomId, roomName)
+                .onFailure { Timber.w(it, "PSST: walkie-talkie not connected from the notification") }
         }
     }
 

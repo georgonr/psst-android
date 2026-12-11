@@ -22,4 +22,10 @@ sealed interface DeeplinkData {
 
     /** The target is a room, with the given [sessionId], [roomId] and optionally a [threadId] and [eventId]. */
     data class Room(override val sessionId: SessionId, val roomId: RoomId, val threadId: ThreadId?, val eventId: EventId?) : DeeplinkData
+
+    /**
+     * PSST (A-PUSH): the walkie-talkie screen of [roomId] (the group, channel or walkie room); [connect] = connect at once
+     * (the walkie-talkie was connected when the app was killed, and somebody calls).
+     */
+    data class PsstWalkie(override val sessionId: SessionId, val roomId: RoomId, val connect: Boolean) : DeeplinkData
 }

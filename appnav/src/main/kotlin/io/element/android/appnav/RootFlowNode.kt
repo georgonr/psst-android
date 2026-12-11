@@ -728,6 +728,8 @@ class RootFlowNode(
         attachSession(deeplinkData.sessionId).let { loggedInFlowNode ->
             when (deeplinkData) {
                 is DeeplinkData.Root -> Unit // The room list will always be shown, observing FtueState
+                // PSST (A-PUSH): the walkie-talkie call notification
+                is DeeplinkData.PsstWalkie -> loggedInFlowNode.attachPsstWalkie(deeplinkData.roomId, deeplinkData.connect)
                 is DeeplinkData.Room -> {
                     loggedInFlowNode.attachRoom(
                         roomIdOrAlias = deeplinkData.roomId.toRoomIdOrAlias(),
