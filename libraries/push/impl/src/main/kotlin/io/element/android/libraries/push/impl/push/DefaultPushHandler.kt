@@ -120,7 +120,8 @@ class DefaultPushHandler(
                     psstPttPushWake.onWake(
                         sessionId = sessionId,
                         pushRoomId = pushData.roomId.value,
-                        markerRoomId = psstPtt.roomId,
+                        // the walkie room named by the server first: this device may not know the PTT room's parent yet
+                        markerRoomId = psstPtt.parentRoomId ?: psstPtt.roomId,
                         sender = psstPtt.sender,
                         isInvite = psstPtt.isInvite,
                     )

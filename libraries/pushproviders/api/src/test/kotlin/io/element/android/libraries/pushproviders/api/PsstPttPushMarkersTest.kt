@@ -56,6 +56,18 @@ class PsstPttPushMarkersTest {
     }
 
     @Test
+    fun `gateway body invite names the walkie room (parent_room_id)`() {
+        val body = """
+            {"notification":{"room_id":"!ptt:d","type":"eu.macet.psst.ptt_invite","sender":"@alice:d",
+            "devices":[{"app_id":"eu.macet.psst","pushkey":"https://chat.psst.pro/_psst/up/upX","data":{
+            "url":"https://psst.pro/_matrix/push/v1/notify",
+            "default_payload":{"psst_ptt_invite":{"room_id":"!ptt:d","sender":"@alice:d","parent_room_id":"!walkie:d"}}}}]}}
+        """.trimIndent()
+        assertThat(PsstPttPushMarkers.fromGatewayBody(null, body))
+            .isEqualTo(PsstPttPushMarker(roomId = "!ptt:d", sender = "@alice:d", isInvite = true, parentRoomId = "!walkie:d"))
+    }
+
+    @Test
     fun `invalid json is no marker`() {
         assertThat(PsstPttPushMarkers.fromGatewayBody(null, "not json")).isNull()
     }

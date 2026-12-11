@@ -1,7 +1,7 @@
 /*
  * PSST (A-PUSH): the walkie-talkie pushes of the psst server. They carry no real event: room_id is the PTT room and
  * event_id starts with "$psst_ptt_" ("$psst_ptt_wake_…" or "$psst_ptt_invite_…"), and the body has a "psst_ptt" or
- * "psst_ptt_invite" object {"room_id","sender"} — at the top level, in the notification, or in the pusher data
+ * "psst_ptt_invite" object {"room_id","sender"[,"parent_room_id"]} — at the top level, in the notification, or in the pusher data
  * (devices[0].data[.default_payload]). Through FCM (Sygnal) the object arrives as a JSON string in the data map.
  * The psst server (D156) also sets notification.type = "eu.macet.psst.ptt_invite" and notification.sender, and may
  * omit the event ID. Parsed here once for every push provider, so they are handled the same way.
@@ -21,12 +21,14 @@ import kotlinx.serialization.json.JsonPrimitive
  *
  * @param roomId the room of the marker object ("room_id"), or null when only the event ID marked the push.
  * @param sender the user (ID or name) who calls, or null.
+ * @param parentRoomId the walkie room the PTT room belongs to ("parent_room_id", set by the psst server for invites), or null.
  * @param isInvite "$psst_ptt_invite_…" / "psst_ptt_invite": somebody calls me on the walkie-talkie.
  */
 data class PsstPttPushMarker(
     val roomId: String?,
     val sender: String?,
     val isInvite: Boolean,
+    val parentRoomId: String? = null,
 )
 
 object PsstPttPushMarkers {
@@ -97,6 +99,7 @@ object PsstPttPushMarkers {
             roomId = content?.string("room_id"),
             sender = content?.string("sender") ?: notificationSender?.takeIf { it.isNotBlank() },
             isInvite = isInvite,
+            parentRoomId = content?.string("parent_room_id")?.takeIf { it.startsWith("!") },
         )
     }
 
