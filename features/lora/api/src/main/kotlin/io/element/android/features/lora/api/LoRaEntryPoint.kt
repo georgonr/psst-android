@@ -1,5 +1,6 @@
 /*
- * PSST (D99): psst LoRa (Meshtastic) section — opened from the home screen top bar.
+ * PSST (LORA-CORE): the LoRa screen (psstCore device, contacts in range, channels, other LoRa messages) — opened from
+ * the home screen top bar.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */

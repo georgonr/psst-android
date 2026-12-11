@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (LORA-CORE): psst LoRa over psstCore (lora-work/SPEC.md §8; not managed by Localazy). -->
+<resources>
+    <string name="psst_lora_title" translatable="false">LoRa</string>
+    <string name="psst_lora_device">psstCore device</string>
+    <string name="psst_lora_find">Find psstCore device</string>
+    <string name="psst_lora_pin_hint">Enter the device PIN when connecting for the first time. After that psst connects by itself.</string>
+    <string name="psst_lora_state_connected">Connected</string>
+    <string name="psst_lora_state_connecting">Connecting…</string>
+    <string name="psst_lora_state_disconnected">Disconnected</string>
+    <string name="psst_lora_state_bt_off">Bluetooth is off</string>
+    <string name="psst_lora_battery">Battery</string>
+    <string name="psst_lora_signal">Signal</string>
+    <string name="psst_lora_firmware">Firmware</string>
+    <string name="psst_lora_preset_set">Slovak preset set (869.618 MHz, BW 62.5 kHz, SF 7, CR 5).</string>
+    <string name="psst_lora_disconnect">Disconnect</string>
+    <string name="psst_lora_forget">Forget device</string>
+    <string name="psst_lora_contacts_in_range">Contacts in range</string>
+    <string name="psst_lora_hops_flood">unknown route</string>
+    <string name="psst_lora_channels">Channels</string>
+    <string name="psst_lora_kind_private">Private</string>
+    <string name="psst_lora_kind_public">Public</string>
+    <string name="psst_lora_kind_hashtag" translatable="false">#hashtag</string>
+    <string name="psst_lora_create_private">Create a private LoRa channel</string>
+    <string name="psst_lora_join_public">Join the public channel</string>
+    <string name="psst_lora_join_hashtag">Join a #hashtag channel…</string>
+    <string name="psst_lora_remove_channel">Remove channel</string>
+    <string name="psst_lora_public_warning">The public channel and #hashtag channels are not private: anyone who knows the public key or the channel name can read the messages.</string>
+    <string name="psst_lora_other_messages">Other LoRa messages</string>
+    <string name="psst_lora_label_lora" translatable="false">📡 LoRa</string>
+    <string name="psst_lora_label_internet" translatable="false">🌐 Internet</string>
+    <string name="psst_lora_offline_offer">You\'re offline. Send via 📡 LoRa?</string>
+    <string name="psst_lora_send_via_lora">Send via LoRa</string>
+    <string name="psst_lora_only">LoRa only</string>
+    <string name="psst_lora_only_sub">Messages from this conversation go only via LoRa, not via the internet.</string>
+    <string name="psst_lora_status_sending">Sending…</string>
+    <string name="psst_lora_status_sent">Sent</string>
+    <string name="psst_lora_status_delivered">Delivered</string>
+    <string name="psst_lora_status_not_delivered">Not delivered</string>
+    <string name="psst_lora_too_long">The message is too long for LoRa (%1$d/%2$d B).</string>
+    <string name="psst_lora_contact_linked">📡 LoRa contact linked</string>
+    <string name="psst_lora_channel_linked">📡 LoRa channel joined: %1$s</string>
+    <string name="psst_lora_no_slot">The device has no free slot for another channel.</string>
+    <string name="psst_lora_migration_title">LoRa now uses psstCore</string>
+    <string name="psst_lora_migration_body">psst no longer supports Meshtastic radios. LoRa messages now go through psstCore devices (MeshCore protocol). Your previous radio has been disconnected.</string>
+    <string name="psst_lora_got_it">Got it</string>
+    <string name="psst_lora_bt_rationale">psst connects to your psstCore (LoRa) device to send messages without the internet.</string>
+
+    <!-- PSST (LORA-CORE): additional texts not listed in the spec table -->
+    <string name="psst_lora_bt_unsupported">This device has no Bluetooth LE.</string>
+    <string name="psst_lora_bt_turn_on">Turn on Bluetooth</string>
+    <string name="psst_lora_searching">Searching…</string>
+    <string name="psst_lora_hops">%1$d hops</string>
+    <string name="psst_lora_resend">Send again</string>
+    <string name="psst_lora_message_hint">Message</string>
+    <string name="psst_lora_join">Join</string>
+    <string name="psst_lora_hashtag_hint" translatable="false">#</string>
+</resources>

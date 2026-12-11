@@ -352,8 +352,6 @@ licensee {
     allowUrl("https://asm.ow2.io/license.html")
     allowUrl("https://www.gnu.org/licenses/agpl-3.0.txt")
     allowUrl("https://github.com/mhssn95/compose-color-picker/blob/main/LICENSE")
-    // PSST (D99): BouncyCastle (psst LoRa crypto) — the Bouncy Castle Licence, an MIT licence text
-    allowUrl("https://www.bouncycastle.org/licence.html")
     ignoreDependencies("com.github.matrix-org", "matrix-analytics-events")
     // Ignore dependency that are not third-party licenses to us.
     ignoreDependencies(groupId = "io.element.android")

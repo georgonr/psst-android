@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (LORA-CORE): psst LoRa cez psstCore (lora-work/SPEC.md §8), slovenčina v kodifikovanej podobe. -->
+<resources>
+    <string name="psst_lora_device">Zariadenie psstCore</string>
+    <string name="psst_lora_find">Vyhľadať zariadenie psstCore</string>
+    <string name="psst_lora_pin_hint">Pri prvom pripojení zadajte PIN zariadenia. Potom sa psst pripája sám.</string>
+    <string name="psst_lora_state_connected">Pripojené</string>
+    <string name="psst_lora_state_connecting">Pripája sa…</string>
+    <string name="psst_lora_state_disconnected">Odpojené</string>
+    <string name="psst_lora_state_bt_off">Bluetooth je vypnutý</string>
+    <string name="psst_lora_battery">Batéria</string>
+    <string name="psst_lora_signal">Signál</string>
+    <string name="psst_lora_firmware">Firmvér</string>
+    <string name="psst_lora_preset_set">Nastavený slovenský preset (869,618 MHz, BW 62,5 kHz, SF 7, CR 5).</string>
+    <string name="psst_lora_disconnect">Odpojiť</string>
+    <string name="psst_lora_forget">Zabudnúť zariadenie</string>
+    <string name="psst_lora_contacts_in_range">Kontakty v dosahu</string>
+    <string name="psst_lora_hops_flood">neznáma trasa</string>
+    <string name="psst_lora_channels">Kanály</string>
+    <string name="psst_lora_kind_private">Súkromný</string>
+    <string name="psst_lora_kind_public">Verejný</string>
+    <string name="psst_lora_create_private">Vytvoriť súkromný LoRa kanál</string>
+    <string name="psst_lora_join_public">Pripojiť sa k verejnému kanálu</string>
+    <string name="psst_lora_join_hashtag">Pripojiť sa k #hashtag kanálu…</string>
+    <string name="psst_lora_remove_channel">Odstrániť kanál</string>
+    <string name="psst_lora_public_warning">Verejný kanál a #hashtag kanály nie sú súkromné: správy si prečíta každý, kto pozná verejný kľúč alebo názov kanála.</string>
+    <string name="psst_lora_other_messages">Iné LoRa správy</string>
+    <string name="psst_lora_offline_offer">Nie ste pripojení k internetu. Poslať cez 📡 LoRa?</string>
+    <string name="psst_lora_send_via_lora">Poslať cez LoRa</string>
+    <string name="psst_lora_only">Len LoRa</string>
+    <string name="psst_lora_only_sub">Správy z tohto rozhovoru idú len cez LoRa, nie cez internet.</string>
+    <string name="psst_lora_status_sending">Odosiela sa…</string>
+    <string name="psst_lora_status_sent">Odoslané</string>
+    <string name="psst_lora_status_delivered">Doručené</string>
+    <string name="psst_lora_status_not_delivered">Nedoručené</string>
+    <string name="psst_lora_too_long">Správa je pre LoRa príliš dlhá (%1$d/%2$d B).</string>
+    <string name="psst_lora_contact_linked">📡 LoRa kontakt prepojený</string>
+    <string name="psst_lora_channel_linked">📡 LoRa kanál pripojený: %1$s</string>
+    <string name="psst_lora_no_slot">Zariadenie nemá voľné miesto pre ďalší kanál.</string>
+    <string name="psst_lora_migration_title">LoRa odteraz cez psstCore</string>
+    <string name="psst_lora_migration_body">psst už nepodporuje rádiá Meshtastic. Správy cez LoRa teraz posiela cez zariadenia psstCore (protokol MeshCore). Predchádzajúce rádio sme odpojili.</string>
+    <string name="psst_lora_got_it">Rozumiem</string>
+    <string name="psst_lora_bt_rationale">psst sa pripája k vášmu zariadeniu psstCore (LoRa), aby mohol posielať správy bez internetu.</string>
+
+    <string name="psst_lora_bt_unsupported">Toto zariadenie nemá Bluetooth LE.</string>
+    <string name="psst_lora_bt_turn_on">Zapnúť Bluetooth</string>
+    <string name="psst_lora_searching">Hľadá sa…</string>
+    <string name="psst_lora_hops">Počet skokov: %1$d</string>
+    <string name="psst_lora_resend">Poslať znova</string>
+    <string name="psst_lora_message_hint">Správa</string>
+    <string name="psst_lora_join">Pripojiť sa</string>
+</resources>
