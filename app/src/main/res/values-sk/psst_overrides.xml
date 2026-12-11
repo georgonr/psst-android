@@ -11,4 +11,7 @@
     <!-- PSST (A-PUSH): Nastavenia → Upozornenia → doručovanie upozornení (Google (FCM) / psst push) -->
     <string name="screen_advanced_settings_push_provider_android">Doručovanie upozornení</string>
     <string name="screen_advanced_settings_choose_distributor_dialog_title_android">Ako doručovať upozornenia</string>
+    <!-- PSST (A-PUSH): upstream „Oznámenia riešení problémov“ is not Slovak grammar -->
+    <string name="troubleshoot_notifications_entry_point_title">Riešenie problémov s upozorneniami</string>
+    <string name="troubleshoot_notifications_screen_title">Riešenie problémov s upozorneniami</string>
 </resources>
