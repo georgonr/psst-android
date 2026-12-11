@@ -11,9 +11,11 @@ package config
 data class PushProvidersConfig(
     val includeFirebase: Boolean,
     val includeUnifiedPush: Boolean,
+    // PSST (A-PUSH)
+    val includePsstPush: Boolean = false,
 ) {
     init {
-        require(includeFirebase || includeUnifiedPush) {
+        require(includeFirebase || includeUnifiedPush || includePsstPush) {
             "At least one push provider must be included"
         }
     }

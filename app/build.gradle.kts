@@ -302,6 +302,10 @@ dependencies {
     if (ModulesConfig.pushProvidersConfig.includeUnifiedPush) {
         implementation(projects.libraries.pushproviders.unifiedpush)
     }
+    // PSST (A-PUSH): psst push in every flavour (also gives fdroid its Set<PushProvider>)
+    if (ModulesConfig.pushProvidersConfig.includePsstPush) {
+        implementation(projects.libraries.pushproviders.psstpush)
+    }
 
     // Google Play Services fused location backend. Discovered at runtime via ServiceLoader by the
     // location feature.

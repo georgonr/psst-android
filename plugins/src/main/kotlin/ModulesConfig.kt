@@ -14,6 +14,7 @@ object ModulesConfig {
     val pushProvidersConfig = PushProvidersConfig(
         includeFirebase = BuildTimeConfig.PUSH_CONFIG_INCLUDE_FIREBASE,
         includeUnifiedPush = BuildTimeConfig.PUSH_CONFIG_INCLUDE_UNIFIED_PUSH,
+        includePsstPush = BuildTimeConfig.PUSH_CONFIG_INCLUDE_PSST_PUSH,
     )
 
     // PSST: no PostHog / Sentry at all, the analytics "noop" module is used.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (A-PUSH): psst push (notifications without Google Play services). Slovak in values-sk. -->
+<resources>
+    <string name="psst_push_distributor_name">psst push (without Google services)</string>
+    <string name="psst_push_channel_name">Notification connection</string>
+    <string name="psst_push_channel_description">Keeps the connection for notifications when Google services are not available.</string>
+    <string name="psst_push_notification_title">Notification connection</string>
+    <string name="psst_push_notification_text">psst is ready to receive messages and calls.</string>
+
+    <string name="psst_push_test_stream_title">psst push connection</string>
+    <string name="psst_push_test_stream_description">Checks that the connection for notifications is open.</string>
+    <string name="psst_push_test_stream_success">The connection for notifications is open.</string>
+    <string name="psst_push_test_stream_failure">The connection for notifications is not open. Check the internet connection and that psst may run in the background (battery: unrestricted).</string>
+    <string name="psst_push_test_gateway_title">psst push gateway</string>
+    <string name="psst_push_test_gateway_description">Checks that the psst push gateway answers.</string>
+    <string name="psst_push_test_gateway_success">The psst push gateway works.</string>
+    <string name="psst_push_test_gateway_failure">The psst push gateway does not answer: %1$s</string>
+    <string name="psst_push_test_pusher_title">Registration on the server</string>
+    <string name="psst_push_test_pusher_description">Checks that the server knows where to send this device\'s notifications.</string>
+    <string name="psst_push_test_pusher_success">This device is registered for notifications on the server.</string>
+    <string name="psst_push_test_pusher_failure">This device is not registered for notifications on the server.</string>
+    <string name="psst_push_test_pusher_error">The registration could not be checked: %1$s</string>
+</resources>

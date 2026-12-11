@@ -48,6 +48,10 @@ object BuildTimeConfig {
     // Sygnal at chat.psst.pro, event_id_only). UnifiedPush is removed so the app never asks for a second app.
     const val PUSH_CONFIG_INCLUDE_FIREBASE: Boolean = true
     const val PUSH_CONFIG_INCLUDE_UNIFIED_PUSH: Boolean = false
+
+    // PSST (A-PUSH): psst push (built-in distributor, psst's own ntfy server) in every flavour — notifications without
+    // Google Play services; with them FCM stays the automatic choice.
+    const val PUSH_CONFIG_INCLUDE_PSST_PUSH: Boolean = true
     val PUSHER_APP_ID_RELEASE: String? = "eu.macet.psst"
     val PUSHER_APP_ID_DEBUG: String? = "eu.macet.psst.debug"
     val PUSHER_APP_ID_NIGHTLY: String? = "eu.macet.psst.nightly"

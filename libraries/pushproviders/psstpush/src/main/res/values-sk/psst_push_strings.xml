@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PSST (A-PUSH): psst push (upozornenia bez služieb Google). -->
+<resources>
+    <string name="psst_push_distributor_name">psst push (bez služieb Google)</string>
+    <string name="psst_push_channel_name">Spojenie pre upozornenia</string>
+    <string name="psst_push_channel_description">Udržiava spojenie pre upozornenia, keď služby Google nie sú k dispozícii.</string>
+    <string name="psst_push_notification_title">Spojenie pre upozornenia</string>
+    <string name="psst_push_notification_text">psst je pripravený prijímať správy a hovory.</string>
+
+    <string name="psst_push_test_stream_title">Spojenie psst push</string>
+    <string name="psst_push_test_stream_description">Overí, či je spojenie pre upozornenia otvorené.</string>
+    <string name="psst_push_test_stream_success">Spojenie pre upozornenia je otvorené.</string>
+    <string name="psst_push_test_stream_failure">Spojenie pre upozornenia nie je otvorené. Skontrolujte pripojenie na internet a či psst môže bežať na pozadí (batéria: bez obmedzenia).</string>
+    <string name="psst_push_test_gateway_title">Brána psst push</string>
+    <string name="psst_push_test_gateway_description">Overí, či brána psst push odpovedá.</string>
+    <string name="psst_push_test_gateway_success">Brána psst push funguje.</string>
+    <string name="psst_push_test_gateway_failure">Brána psst push neodpovedá: %1$s</string>
+    <string name="psst_push_test_pusher_title">Registrácia na serveri</string>
+    <string name="psst_push_test_pusher_description">Overí, či server vie, kam posielať upozornenia tohto zariadenia.</string>
+    <string name="psst_push_test_pusher_success">Toto zariadenie je na serveri zaregistrované pre upozornenia.</string>
+    <string name="psst_push_test_pusher_failure">Toto zariadenie nie je na serveri zaregistrované pre upozornenia.</string>
+    <string name="psst_push_test_pusher_error">Registráciu sa nepodarilo overiť: %1$s</string>
+</resources>
