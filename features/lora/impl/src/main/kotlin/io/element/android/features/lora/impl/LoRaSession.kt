@@ -15,6 +15,7 @@
  */
 package io.element.android.features.lora.impl
 
+import android.util.Log
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -81,7 +82,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import timber.log.Timber
 import java.security.SecureRandom
 import java.util.UUID
 
@@ -180,7 +180,7 @@ class LoRaSession(
         when (choice) {
             is SlotChoice.Existing -> Unit
             is SlotChoice.Free -> if (!manager.client.setChannel(choice.index, name, secret)) return SlotChoice.NoFreeSlot
-            SlotChoice.NoFreeSlot -> Timber.tag(TAG).w("channel set: no free slot")
+            SlotChoice.NoFreeSlot -> Log.w(TAG, "channel set: no free slot")
         }
         return choice
     }
@@ -207,9 +207,9 @@ class LoRaSession(
         roomSettingsService.sendRawMessage(roomId, content)
             .onSuccess {
                 update { it.copy(cardsSent = it.cardsSent + (roomId.value to self.publicKeyHex)) }
-                Timber.tag(TAG).i("card sent: room=${roomId.value.take(8)}… pubkey=${self.publicKeyHex.take(8)}…")
+                Log.i(TAG, "card sent: room=${roomId.value.take(8)}… pubkey=${self.publicKeyHex.take(8)}…")
             }
-            .onFailure { Timber.tag(TAG).w("card not sent: ${it.javaClass.simpleName}") }
+            .onFailure { Log.w(TAG, "card not sent: ${it.javaClass.simpleName}") }
     }
 
     // MARK: timeline intake (§3, §5)
@@ -225,7 +225,7 @@ class LoRaSession(
         withContext(Dispatchers.IO) {
             update { it.copy(contacts = it.contacts + (card.userId to PsstLoRaContact(card.userId, card.pubkeyHex, card.name, roomId.value, originServerTs))) }
         }
-        Timber.tag(TAG).i("card accepted: pubkey=${card.pubkeyHex.take(8)}… room=${roomId.value.take(8)}…")
+        Log.i(TAG, "card accepted: pubkey=${card.pubkeyHex.take(8)}… room=${roomId.value.take(8)}…")
         if (manager.state.value.isReady) {
             manager.client.addContact(Hex.decode(card.pubkeyHex), card.name)
         }
@@ -240,7 +240,7 @@ class LoRaSession(
         withContext(Dispatchers.IO) {
             update { it.copy(channels = it.channels + (roomId.value to LinkedChannel(roomId.value, channel.name, channel.secretHex))) }
         }
-        Timber.tag(TAG).i("channel share accepted: room=${roomId.value.take(8)}…")
+        Log.i(TAG, "channel share accepted: room=${roomId.value.take(8)}…")
         putChannelOnRadio(channel.name, Hex.decode(channel.secretHex))
     }
 
@@ -261,7 +261,7 @@ class LoRaSession(
         return roomSettingsService.sendRawMessage(roomId, PsstLoRaEvents.channelContent(MeshCoreChannel(name, secretHex)))
             .fold(
                 onSuccess = {
-                    Timber.tag(TAG).i("private channel created and shared: room=${roomId.value.take(8)}…")
+                    Log.i(TAG, "private channel created and shared: room=${roomId.value.take(8)}…")
                     null
                 },
                 onFailure = { ChannelError.Failed },
@@ -333,7 +333,7 @@ class LoRaSession(
     }
 
     private suspend fun sendDirect(id: String, pubkeyHex: String, text: String) {
-        Timber.tag(TAG).i("message sent: direct to=${pubkeyHex.take(8)}… bytes=${Utf8.byteLength(text)}")
+        Log.i(TAG, "message sent: direct to=${pubkeyHex.take(8)}… bytes=${Utf8.byteLength(text)}")
         when (val outcome = manager.client.sendDirect(Hex.decode(pubkeyHex), text)) {
             is SendOutcome.Sent -> {
                 tracker.expect(outcome.expectedAck, id, outcome.estTimeoutMs)
@@ -357,7 +357,7 @@ class LoRaSession(
             channelSecretHex = secretHex,
         )
         update { it.withMessage(m) }
-        Timber.tag(TAG).i("message sent: channel idx=${slot.index} bytes=${Utf8.byteLength(text)}")
+        Log.i(TAG, "message sent: channel idx=${slot.index} bytes=${Utf8.byteLength(text)}")
         val ok = manager.client.sendChannel(slot.index, text)
         update { s -> s.updateMessage(m.id) { it.copy(status = if (ok) LoRaMessageStatus.Sent else LoRaMessageStatus.NotDelivered) } }
         return true
@@ -415,7 +415,7 @@ class LoRaSession(
             targetPubkeyHex = null,
         )
         update { it.withMessage(m) }
-        Timber.tag(TAG).i("message received: direct from=${f.pubKeyPrefixHex.take(8)}… snr=${f.snr} rssi=$rssi bytes=${Utf8.byteLength(f.text)} psstContact=${contact != null}")
+        Log.i(TAG, "message received: direct from=${f.pubKeyPrefixHex.take(8)}… snr=${f.snr} rssi=$rssi bytes=${Utf8.byteLength(f.text)} psstContact=${contact != null}")
         notify(m, senderLabel = contact?.let { displayNameOf(it.userId) } ?: radioName ?: f.pubKeyPrefixHex.take(8))
     }
 
@@ -441,7 +441,7 @@ class LoRaSession(
             channelSecretHex = secretHex,
         )
         update { it.withMessage(m) }
-        Timber.tag(TAG).i("message received: channel idx=${f.channelIndex} snr=${f.snr} rssi=$rssi bytes=${Utf8.byteLength(parts.text)} linked=${link != null}")
+        Log.i(TAG, "message received: channel idx=${f.channelIndex} snr=${f.snr} rssi=$rssi bytes=${Utf8.byteLength(parts.text)} linked=${link != null}")
         notify(m, senderLabel = contact?.let { displayNameOf(it.userId) } ?: parts.senderName ?: slot?.name.orEmpty())
     }
 

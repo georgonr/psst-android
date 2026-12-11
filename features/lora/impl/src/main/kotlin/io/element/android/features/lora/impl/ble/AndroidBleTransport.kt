@@ -13,6 +13,7 @@
  */
 package io.element.android.features.lora.impl.ble
 
+import android.util.Log
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withTimeoutOrNull
-import timber.log.Timber
 import java.util.ArrayDeque
 import java.util.UUID
 
@@ -127,7 +127,7 @@ class AndroidBleTransport(private val context: Context) {
         }
 
         override fun onScanFailed(errorCode: Int) {
-            Timber.tag(TAG).w("BLE scan failed: $errorCode")
+            Log.w(TAG, "BLE scan failed: $errorCode")
             _scanning.value = false
         }
     }
@@ -142,7 +142,7 @@ class AndroidBleTransport(private val context: Context) {
             scanner.startScan(listOf(filter), settings, scanCallback)
             _scanning.value = true
         } catch (e: SecurityException) {
-            Timber.tag(TAG).w(e, "scan not permitted")
+            Log.w(TAG, "scan not permitted", e)
         }
     }
 
@@ -152,7 +152,7 @@ class AndroidBleTransport(private val context: Context) {
         try {
             adapter?.bluetoothLeScanner?.stopScan(scanCallback)
         } catch (e: Exception) {
-            Timber.tag(TAG).w(e, "stopScan")
+            Log.w(TAG, "stopScan", e)
         }
     }
 
@@ -183,7 +183,7 @@ class AndroidBleTransport(private val context: Context) {
         if (a == null || !BluetoothAdapter.checkBluetoothAddress(address)) return@post setLink(LinkState.Disconnected("invalid device address"))
         setLink(LinkState.Connecting)
         notifyRetries = 0
-        Timber.tag(TAG).i("connect: gatt to ${address.takeLast(5)}")
+        Log.i(TAG, "connect: gatt to ${address.takeLast(5)}")
         gatt = a.getRemoteDevice(address).connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
     }
 
@@ -237,7 +237,7 @@ class AndroidBleTransport(private val context: Context) {
     private var opRunning = false
     private var current: Op? = null
     private val opTimeout = Runnable {
-        Timber.tag(TAG).w("GATT operation timed out: ${current?.javaClass?.simpleName}")
+        Log.w(TAG, "GATT operation timed out: ${current?.javaClass?.simpleName}")
         val op = current
         if (op is Op.Write) op.done.complete(false)
         finishOp()
@@ -269,7 +269,7 @@ class AndroidBleTransport(private val context: Context) {
                 Op.Discover -> g.discoverServices()
             }
         } catch (e: SecurityException) {
-            Timber.tag(TAG).w(e, "GATT op not permitted")
+            Log.w(TAG, "GATT op not permitted", e)
             false
         }
         if (!started) {
@@ -331,7 +331,7 @@ class AndroidBleTransport(private val context: Context) {
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
             handler.post {
                 if (current == Op.Mtu) finishOp()
-                Timber.tag(TAG).i("connect: mtu=$mtu status=$status")
+                Log.i(TAG, "connect: mtu=$mtu status=$status")
                 enqueue(Op.Discover)
             }
         }
@@ -375,10 +375,10 @@ class AndroidBleTransport(private val context: Context) {
                 val op = current as? Op.Notify ?: return@post
                 finishOp()
                 if (status == BluetoothGatt.GATT_SUCCESS) {
-                    Timber.tag(TAG).i("connect: notifications on, link ready")
+                    Log.i(TAG, "connect: notifications on, link ready")
                     setLink(LinkState.Ready)
                 } else {
-                    Timber.tag(TAG).w("connect: enabling notifications failed, status $status")
+                    Log.w(TAG, "connect: enabling notifications failed, status $status")
                     retryNotify(op.c)
                 }
             }
@@ -392,11 +392,11 @@ class AndroidBleTransport(private val context: Context) {
         }
         when (newState) {
             BluetoothProfile.STATE_CONNECTED -> {
-                Timber.tag(TAG).i("connect: gatt connected")
+                Log.i(TAG, "connect: gatt connected")
                 enqueue(Op.Mtu)
             }
             BluetoothProfile.STATE_DISCONNECTED -> {
-                Timber.tag(TAG).i("link lost: gatt status $status")
+                Log.i(TAG, "link lost: gatt status $status")
                 closeGatt(if (status == BluetoothGatt.GATT_SUCCESS) "link closed" else "gatt status $status")
             }
         }
@@ -407,7 +407,7 @@ class AndroidBleTransport(private val context: Context) {
         rx = service?.getCharacteristic(UUID.fromString(PsstCoreBle.RX))
         tx = service?.getCharacteristic(TX_UUID)
         if (status != BluetoothGatt.GATT_SUCCESS || rx == null || tx == null) {
-            Timber.tag(TAG).w("connect: Nordic UART service not found (status $status)")
+            Log.w(TAG, "connect: Nordic UART service not found (status $status)")
             closeGatt("not a psstCore device")
             return
         }
@@ -416,7 +416,7 @@ class AndroidBleTransport(private val context: Context) {
             enqueue(Op.Notify(tx!!))
         } else {
             // the radio only talks over an authenticated bond: the system pairing dialog asks for the device PIN
-            Timber.tag(TAG).i("connect: not bonded, starting pairing")
+            Log.i(TAG, "connect: not bonded, starting pairing")
             setLink(LinkState.Pairing)
             registerBondReceiver()
             if (device.bondState != BluetoothDevice.BOND_BONDING && !device.createBond()) {
@@ -442,12 +442,12 @@ class AndroidBleTransport(private val context: Context) {
         if (address != g.device.address) return
         when (state) {
             BluetoothDevice.BOND_BONDED -> {
-                Timber.tag(TAG).i("connect: bonded")
+                Log.i(TAG, "connect: bonded")
                 unregisterBondReceiver()
                 tx?.let { enqueue(Op.Notify(it)) }
             }
             BluetoothDevice.BOND_NONE -> if (previous == BluetoothDevice.BOND_BONDING) {
-                Timber.tag(TAG).w("connect: pairing failed or cancelled")
+                Log.w(TAG, "connect: pairing failed or cancelled")
                 closeGatt("pairing failed")
             }
         }

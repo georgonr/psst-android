@@ -12,6 +12,7 @@
  */
 package io.element.android.features.lora.impl
 
+import android.util.Log
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -49,7 +50,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import java.io.File
 import java.security.MessageDigest
 
@@ -78,7 +78,7 @@ class LoRaManager(
     val client = PsstCoreClient(
         scope = appScope,
         write = transport::write,
-        log = { Timber.tag(TAG).i(it) },
+        log = { Log.i(TAG, it) },
     )
 
     private val wantConnect = MutableStateFlow(false)
@@ -131,7 +131,7 @@ class LoRaManager(
             override suspend fun onSessionDeleted(userId: String, wasLastSession: Boolean) {
                 // LoRa messages, cards and channel secrets of an account go with the account (logout)
                 LoRaAccountStore(accountFile(context, userId)).delete()
-                Timber.tag(TAG).i("account data deleted (logout)")
+                Log.i(TAG, "account data deleted (logout)")
             }
         })
         appScope.launch(Dispatchers.IO) { checkMigration() }
@@ -157,7 +157,7 @@ class LoRaManager(
         // Meshtastic-era data: X25519 key (wrapped by a Keystore key), cards, radio id, conversations
         oldDir.deleteRecursively()
         runCatching { secretKeyRepository.deleteKey(OLD_KEY_ALIAS) }
-        Timber.tag(TAG).i("old Meshtastic LoRa data deleted")
+        Log.i(TAG, "old Meshtastic LoRa data deleted")
     }
 
     // MARK: lifecycle
@@ -173,7 +173,7 @@ class LoRaManager(
                 override fun onReceive(c: Context, intent: Intent) {
                     val s = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
                     if (s == BluetoothAdapter.STATE_ON) {
-                        Timber.tag(TAG).i("bluetooth on: reconnecting")
+                        Log.i(TAG, "bluetooth on: reconnecting")
                         reconnectAttempts = 0
                         reconnectIfRemembered()
                     }
@@ -214,7 +214,7 @@ class LoRaManager(
         _name.value = radio.displayName
         reconnectAttempts = 0
         wantConnect.value = true
-        Timber.tag(TAG).i("connect: user chose a device")
+        Log.i(TAG, "connect: user chose a device")
         transport.connect(radio.address)
     }
 
@@ -258,20 +258,20 @@ class LoRaManager(
     private suspend fun handshake() {
         val self = client.start()
         if (self == null) {
-            Timber.tag(TAG).w("connect: no SELF_INFO, dropping the link")
+            Log.w(TAG, "connect: no SELF_INFO, dropping the link")
             transport.disconnect()
             if (wantConnect.value) scheduleReconnect()
             return
         }
         if (!SlovakPreset.matches(self.radio)) {
             val ok = client.setRadioParams(SlovakPreset.params)
-            Timber.tag(TAG).i("preset set: ok=$ok (was ${self.radio.freqKhz} kHz / ${self.radio.bwHz} Hz / SF ${self.radio.sf} / CR ${self.radio.cr})")
+            Log.i(TAG, "preset set: ok=$ok (was ${self.radio.freqKhz} kHz / ${self.radio.bwHz} Hz / SF ${self.radio.sf} / CR ${self.radio.cr})")
             presetJustSet.value = ok
         } else {
-            Timber.tag(TAG).i("preset ok")
+            Log.i(TAG, "preset ok")
         }
         handshakeDone.value = true
-        Timber.tag(TAG).i("connected: ready")
+        Log.i(TAG, "connected: ready")
     }
 
     private fun scheduleReconnect() {
@@ -279,7 +279,7 @@ class LoRaManager(
         reconnectJob?.cancel()
         val delayMs = minOf(MAX_BACKOFF_MS, MIN_BACKOFF_MS * (1L shl minOf(reconnectAttempts, 4)))
         reconnectAttempts++
-        Timber.tag(TAG).i("reconnect in ${delayMs / 1000} s")
+        Log.i(TAG, "reconnect in ${delayMs / 1000} s")
         reconnectJob = appScope.launch {
             delay(delayMs)
             if (wantConnect.value && transport.link.value is LinkState.Disconnected && transport.bluetoothProblem() == null) {
