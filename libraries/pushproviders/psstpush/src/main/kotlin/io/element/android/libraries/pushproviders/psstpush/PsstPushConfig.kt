@@ -4,7 +4,8 @@
  *  - stream:  GET  {PUSH_BASE}/{topic}/json?since=<last ntfy id | unix time | 10m>  (ntfy JSON lines: open, keepalive
  *             every 45 s, message — `message` is the exact Matrix push-gateway body, as a UnifiedPush distributor
  *             would deliver it)
- *  - pusher:  kind http, pushkey = {PUSH_BASE}/{topic}, data.url = {PUSH_BASE}/_matrix/push/v1/notify,
+ *  - pusher:  kind http, pushkey = {PUSH_BASE}/{topic}, data.url = {GATEWAY_URL} (https://psst.pro/_matrix/push/v1/notify:
+ *             Synapse requires exactly this path, and on chat.psst.pro it belongs to Sygnal),
  *             format event_id_only, app_id = the same as the FCM pusher (BuildConfig.PUSHER_APP_ID, eu.macet.psst)
  *  - topic:   "up" + 32 random [A-Za-z0-9] per installation and account
  *
@@ -16,7 +17,8 @@ object PsstPushConfig {
     /** The single place of the base URL (may later become https://push.psst.pro). */
     const val PUSH_BASE: String = "https://chat.psst.pro/_psst/up"
 
-    const val GATEWAY_PATH = "/_matrix/push/v1/notify"
+    /** The Matrix push gateway (psst-wake → ntfy). Synapse accepts only the path /_matrix/push/v1/notify. */
+    const val GATEWAY_URL: String = "https://psst.pro/_matrix/push/v1/notify"
 
     /** The push provider name; also stored as the current provider of a session, so it must never change. */
     const val NAME = "psst push"
@@ -35,7 +37,7 @@ object PsstPushConfig {
     /** The stream counts as connected when an open / keepalive / message arrived this recently (keepalive: 45 s). */
     const val CONNECTED_WITHIN_MS = 2 * 60 * 1000L
 
-    fun gatewayUrl(base: String = PUSH_BASE) = base + GATEWAY_PATH
+    fun gatewayUrl() = GATEWAY_URL
 
     fun pushKey(topic: String, base: String = PUSH_BASE) = "$base/$topic"
 

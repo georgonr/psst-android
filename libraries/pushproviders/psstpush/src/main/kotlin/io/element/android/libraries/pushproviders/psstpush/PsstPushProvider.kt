@@ -1,6 +1,6 @@
 /*
  * PSST (A-PUSH): psst push as a push provider next to Firebase. Registers the Matrix pusher
- * (pushkey {PUSH_BASE}/{topic}, gateway {PUSH_BASE}/_matrix/push/v1/notify, the app_id of the FCM pusher via the
+ * (pushkey {PUSH_BASE}/{topic}, gateway {GATEWAY_URL}, the app_id of the FCM pusher via the
  * shared PusherSubscriber) and keeps the stream service running while an account uses it. Switching FCM ↔ psst push
  * goes through DefaultPushService.registerWith, which removes the old provider's pusher first.
  *

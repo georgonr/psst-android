@@ -48,12 +48,12 @@ class PsstPushProviderTest {
         register.assertions().isCalledOnce().with(
             io.element.android.tests.testutils.lambda.any(),
             value("https://chat.psst.pro/_psst/up/$topic"),
-            value("https://chat.psst.pro/_psst/up/_matrix/push/v1/notify"),
+            value("https://psst.pro/_matrix/push/v1/notify"),
         )
         assertThat(store.activeTopics()).containsExactly(topic)
         assertThat(syncs).isEqualTo(1)
         assertThat(provider.getPushConfig(FakeMatrixClient().sessionId))
-            .isEqualTo(Config(url = "https://chat.psst.pro/_psst/up/_matrix/push/v1/notify", pushKey = "https://chat.psst.pro/_psst/up/$topic"))
+            .isEqualTo(Config(url = "https://psst.pro/_matrix/push/v1/notify", pushKey = "https://chat.psst.pro/_psst/up/$topic"))
     }
 
     @Test

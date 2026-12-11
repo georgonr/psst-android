@@ -1,5 +1,5 @@
 /*
- * PSST (A-PUSH): troubleshoot — GET {PUSH_BASE}/_matrix/push/v1/notify answers {"unifiedpush":{"gateway":"matrix"}}.
+ * PSST (A-PUSH): troubleshoot — GET {GATEWAY_URL} answers {"unifiedpush":{"gateway":"matrix"}}.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
