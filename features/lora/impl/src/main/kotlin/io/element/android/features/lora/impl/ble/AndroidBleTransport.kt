@@ -92,6 +92,10 @@ class AndroidBleTransport(private val context: Context) {
     private var bondReceiverRegistered = false
     private var notifyRetries = 0
 
+    // PSST (LORA-CORE): only a connection the user started may open the system pairing dialog; an automatic
+    // reconnect to a device that is not bonded (bond removed, pairing cancelled) stops instead of asking again.
+    private var allowPairing = false
+
     // MARK: permissions / adapter
 
     fun bluetoothProblem(): BluetoothProblem? {
@@ -171,8 +175,9 @@ class AndroidBleTransport(private val context: Context) {
 
     // MARK: connection
 
-    fun connect(address: String) = handler.post {
+    fun connect(address: String, userInitiated: Boolean = false) = handler.post {
         if (gatt != null) return@post
+        allowPairing = userInitiated
         val a = adapter
         when (bluetoothProblem()) {
             BluetoothProblem.Unsupported -> return@post setLink(LinkState.Disconnected("bluetooth unsupported"))
@@ -414,6 +419,12 @@ class AndroidBleTransport(private val context: Context) {
         val device = g.device
         if (device.bondState == BluetoothDevice.BOND_BONDED) {
             enqueue(Op.Notify(tx!!))
+        } else if (_link.value == LinkState.Pairing) {
+            // services discovered again (second MTU callback): pairing is already running
+            return
+        } else if (!allowPairing) {
+            Log.i(TAG, "connect: not bonded and not started by the user, no pairing dialog")
+            closeGatt(REASON_NOT_PAIRED)
         } else {
             // the radio only talks over an authenticated bond: the system pairing dialog asks for the device PIN
             Log.i(TAG, "connect: not bonded, starting pairing")
@@ -448,7 +459,7 @@ class AndroidBleTransport(private val context: Context) {
             }
             BluetoothDevice.BOND_NONE -> if (previous == BluetoothDevice.BOND_BONDING) {
                 Log.w(TAG, "connect: pairing failed or cancelled")
-                closeGatt("pairing failed")
+                closeGatt(REASON_NOT_PAIRED)
             }
         }
     }
@@ -467,6 +478,9 @@ class AndroidBleTransport(private val context: Context) {
 
     companion object {
         const val TAG = "PsstCore"
+
+        /** Disconnect reason after which psst does not reconnect by itself (the user must choose the device again). */
+        const val REASON_NOT_PAIRED = "not paired"
         private val TX_UUID: UUID = UUID.fromString(PsstCoreBle.TX)
         private const val OP_TIMEOUT_MS = 10_000L
         private const val NOTIFY_RETRY_MS = 1_500L

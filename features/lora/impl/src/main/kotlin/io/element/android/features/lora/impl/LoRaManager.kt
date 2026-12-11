@@ -215,7 +215,7 @@ class LoRaManager(
         reconnectAttempts = 0
         wantConnect.value = true
         Log.i(TAG, "connect: user chose a device")
-        transport.connect(radio.address)
+        transport.connect(radio.address, userInitiated = true)
     }
 
     /** "Odpojiť": stays disconnected until the next app start / Bluetooth on / user action. */
@@ -249,7 +249,14 @@ class LoRaManager(
                 handshakeDone.value = false
                 presetJustSet.value = false
                 client.reset()
-                if (wantConnect.value && link.reason != "disconnected by app") scheduleReconnect()
+                if (link.reason == AndroidBleTransport.REASON_NOT_PAIRED) {
+                    // PSST (LORA-CORE): no reconnect loop with pairing dialogs — the user chooses the device again
+                    wantConnect.value = false
+                    reconnectJob?.cancel()
+                    Log.i(TAG, "not paired: automatic reconnect stopped")
+                } else if (wantConnect.value && link.reason != "disconnected by app") {
+                    scheduleReconnect()
+                }
             }
             LinkState.Connecting, LinkState.Pairing -> Unit
         }
