@@ -90,6 +90,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.element.android.features.messages.impl.timeline.psst.hidingExpiredMessages
+import io.element.android.features.messages.impl.timeline.psst.interleavePsstLoRa
+import io.element.android.features.lora.api.PsstLoRaRoomExtension
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import io.element.android.features.messages.impl.timeline.psst.withoutForeignCustomState
 import io.element.android.libraries.matrix.api.room.psst.PsstRoomSettingsService
 import timber.log.Timber
@@ -125,6 +129,8 @@ class TimelinePresenter(
     private val psstRoomSettingsService: PsstRoomSettingsService,
     // PSST (R-2612): cleared history, custom names, local search index
     private val psstL2bService: PsstL2bService,
+    // PSST (LORA-CORE): LoRa messages of this room, interleaved by time
+    private val psstLoRaRoomExtension: PsstLoRaRoomExtension = PsstLoRaRoomExtension.None,
 ) : Presenter<TimelineState> {
     private val tag = "TimelinePresenter"
 
@@ -397,6 +403,8 @@ class TimelinePresenter(
 
         LaunchedEffect(Unit) {
             timelineItemsFactory.timelineItems
+                // PSST (LORA-CORE): LoRa messages (stored on this phone) between the Matrix items, by time
+                .combine(psstLoRaRoomExtension.timelineMessages.onStart { emit(emptyList()) }) { items, lora -> interleavePsstLoRa(items, lora) }
                 .map { newTimelineItems ->
                     newTimelineItems.toImmutableList() to timelineItemIndexer.process(newTimelineItems)
                 }

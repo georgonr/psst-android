@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.location.api.LiveLocationSharingBanner
+import io.element.android.features.lora.api.LocalPsstLoRaRoomExtension
 import io.element.android.features.messages.api.timeline.voicemessages.composer.VoiceMessageComposerEvent
 import io.element.android.features.messages.impl.actionlist.ActionListEvent
 import io.element.android.features.messages.impl.actionlist.ActionListView
@@ -747,6 +748,16 @@ private fun MessagesViewComposerBottomSheetContents(
                                 state.voiceMessageComposerState.eventSink(VoiceMessageComposerEvent.PsstTrim(startMs, endMs))
                             }
                         }
+                    // PSST (LORA-CORE): LoRa-only banner / offline offer / byte counter above the composer
+                    val psstComposerText = when (val editor = state.composerState.textEditorState) {
+                        is TextEditorState.Markdown -> editor.state.text.value().toString()
+                        is TextEditorState.Rich -> editor.richTextEditorState.messageMarkdown
+                    }
+                    LocalPsstLoRaRoomExtension.current.ComposerBar(
+                        composerText = psstComposerText,
+                        onSendViaLoRa = { state.composerState.eventSink(MessageComposerEvent.SendMessage) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     MessageComposerView(
                         state = state.composerState,
                         voiceMessageState = state.voiceMessageComposerState,

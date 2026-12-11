@@ -10,12 +10,13 @@ package io.element.android.features.messages.impl.timeline.factories.event
 
 import dev.zacsweers.metro.Inject
 import io.element.android.features.location.api.Location
-import io.element.android.features.lora.api.PsstLoRaService
+import io.element.android.features.lora.api.PsstLoRaRoomExtension
 import io.element.android.features.messages.impl.timeline.model.event.RtcNotificationState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEventContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLegacyCallInviteContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLocationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateEventContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.libraries.dateformatter.api.DateFormatter
@@ -64,11 +65,11 @@ class TimelineItemContentFactory(
     private val sessionId: SessionId,
     private val dateFormatter: DateFormatter,
     private val stringProvider: StringProvider,
-    // PSST (D99): LoRa cards ("Link with LoRa") are picked up from chat messages
-    private val psstLoRaService: PsstLoRaService,
+    // PSST (LORA-CORE): psstCore cards / channel shares are taken in from the timeline and shown as one compact line
+    private val psstLoRaRoomExtension: PsstLoRaRoomExtension = PsstLoRaRoomExtension.None,
 ) {
     suspend fun create(eventTimelineItem: EventTimelineItem): TimelineItemEventContent {
-        offerToLoRa(eventTimelineItem)
+        psstLoRaLine(eventTimelineItem)?.let { return TimelineItemStateEventContent(body = it) }
         return create(
             itemContent = eventTimelineItem.content,
             eventId = eventTimelineItem.eventId,
@@ -91,16 +92,22 @@ class TimelineItemContentFactory(
         return copy(psstChecklist = PsstChecklistAggregator.aggregate(checklist, item.sender.value, reactions))
     }
 
-    /** PSST (D99): a text / notice message carrying a LoRa card links its sender (only its own card, newest wins). */
-    private fun offerToLoRa(item: EventTimelineItem) {
-        val content = item.content as? MessageContent ?: return
+    /**
+     * PSST (LORA-CORE): a notice / text carrying `eu.macet.psst.meshcore_card` or `eu.macet.psst.meshcore_channel` is
+     * offered to LoRa (acceptance rules there) and replaced by "📡 LoRa kontakt prepojený" / "📡 LoRa kanál pripojený: …".
+     * Cards from the earlier LoRa design are not special any more: they stay plain messages.
+     */
+    private suspend fun psstLoRaLine(item: EventTimelineItem): String? {
+        val content = item.content as? MessageContent ?: return null
         val body = when (val type = content.type) {
-            is TextMessageType -> type.body
             is NoticeMessageType -> type.body
-            else -> return
+            is TextMessageType -> type.body
+            else -> return null
         }
-        if (!body.contains(PSST_LORA_CARD_PREFIX)) return
-        psstLoRaService.onMatrixTextMessage(body, item.sender.value, isOwn = item.sender == sessionId, timestampMs = item.timestamp)
+        // cheap: the bodies of both events start like this (the event JSON is read only for them)
+        if (!body.startsWith(PSST_LORA_BODY_PREFIX)) return null
+        val json = item.timelineItemDebugInfoProvider().originalJson
+        return psstLoRaRoomExtension.timelineLine(json, item.sender.value, item.timestamp)
     }
 
     suspend fun create(
@@ -188,4 +195,5 @@ class TimelineItemContentFactory(
     }
 }
 
-private const val PSST_LORA_CARD_PREFIX = "psstlab1:"
+// PSST (LORA-CORE): "📡 psst LoRa (psstCore)" / "📡 psst LoRa kanál / channel: <name>"
+private const val PSST_LORA_BODY_PREFIX = "📡 psst LoRa"

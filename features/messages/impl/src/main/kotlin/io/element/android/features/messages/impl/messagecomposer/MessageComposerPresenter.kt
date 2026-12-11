@@ -33,6 +33,8 @@ import im.vector.app.features.analytics.plan.Composer
 import im.vector.app.features.analytics.plan.Interaction
 import io.element.android.features.contentscanner.api.ContentScannerService
 import io.element.android.features.location.api.LocationService
+import io.element.android.features.lora.api.PsstLoRaRoomExtension
+import io.element.android.features.lora.api.PsstLoRaSendResult
 import io.element.android.features.messages.api.timeline.TextPillificator
 import io.element.android.features.messages.impl.MessagesNavigator
 import io.element.android.features.messages.impl.attachments.Attachment
@@ -107,6 +109,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -147,6 +150,8 @@ class MessageComposerPresenter(
     private val contentScannerService: ContentScannerService,
     private val contentValidationCache: EventContentValidationCache,
     private val dispatchers: CoroutineDispatchers,
+    // PSST (LORA-CORE): LoRa-only rooms and the offline offer send text over the radio
+    private val psstLoRaRoomExtension: PsstLoRaRoomExtension = PsstLoRaRoomExtension.None,
 ) : Presenter<MessageComposerState> {
     @AssistedFactory
     interface Factory {
@@ -177,6 +182,8 @@ class MessageComposerPresenter(
         val localCoroutineScope = rememberCoroutineScope()
 
         val roomInfo by room.roomInfoFlow.collectAsState()
+        // PSST (LORA-CORE)
+        val psstLoRaIsOnly by psstLoRaRoomExtension.isLoRaOnly.collectAsState(initial = false)
 
         val richTextEditorState = richTextEditorStateFactory.remember()
         if (isTesting) {
@@ -284,6 +291,8 @@ class MessageComposerPresenter(
                     )
                 }
                 is MessageComposerEvent.SendUri -> {
+                    // PSST (LORA-CORE): LoRa carries only text; no attachments in LoRa-only rooms
+                    if (psstLoRaIsOnly) return
                     val inReplyToEventId = (messageComposerContext.composerMode as? MessageComposerMode.Reply)?.eventId
                     sessionCoroutineScope.launch {
                         val localMedia = createLocalMedia(
@@ -302,6 +311,8 @@ class MessageComposerPresenter(
                     localCoroutineScope.setMode(event.composerMode, markdownTextEditorState, richTextEditorState)
                 }
                 MessageComposerEvent.AddAttachment -> localCoroutineScope.launch {
+                    // PSST (LORA-CORE): LoRa carries only text; no attachments in LoRa-only rooms
+                    if (psstLoRaRoomExtension.isLoRaOnly.first()) return@launch
                     showAttachmentSourcePicker = true
                 }
                 MessageComposerEvent.DismissAttachmentMenu -> showAttachmentSourcePicker = false
@@ -553,6 +564,21 @@ class MessageComposerPresenter(
                     }
                 return@launch
             }
+        }
+
+        // PSST (LORA-CORE): in LoRa-only rooms (or offline with a LoRa link) text goes over the radio, never Matrix
+        if (capturedMode is MessageComposerMode.Normal || capturedMode is MessageComposerMode.Reply) {
+            when (psstLoRaRoomExtension.interceptSend(message.markdown)) {
+                PsstLoRaSendResult.NotHandled -> Unit
+                PsstLoRaSendResult.SentViaLoRa -> {
+                    resetComposer(markdownTextEditorState, richTextEditorState, fromEdit = false)
+                    return@launch
+                }
+                PsstLoRaSendResult.Blocked -> return@launch
+            }
+        } else if (psstLoRaRoomExtension.isLoRaOnly.first()) {
+            // edits and captions cannot travel over LoRa; in a LoRa-only room nothing goes to Matrix
+            return@launch
         }
 
         // Reset composer right away

@@ -127,12 +127,6 @@ class RoomDetailsPresenterTest {
                 room = room,
                 service = io.element.android.libraries.matrix.test.room.psst.FakePsstRoomSettingsService(),
             ),
-            psstLoRaLinkPresenter = io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkPresenter(
-                room = room,
-                matrixClient = matrixClient,
-                roomService = io.element.android.libraries.matrix.test.room.psst.FakePsstRoomSettingsService(),
-                lora = io.element.android.features.lora.test.FakePsstLoRaService(),
-            ),
         )
     }
 

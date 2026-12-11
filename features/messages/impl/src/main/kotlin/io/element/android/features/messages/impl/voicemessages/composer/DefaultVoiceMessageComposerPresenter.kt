@@ -26,6 +26,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesBinding
 import im.vector.app.features.analytics.plan.Composer
+import io.element.android.features.lora.api.PsstLoRaRoomExtension
 import io.element.android.features.messages.api.MessageComposerContext
 import io.element.android.features.messages.api.timeline.voicemessages.composer.VoiceMessageComposerEvent
 import io.element.android.features.messages.api.timeline.voicemessages.composer.VoiceMessageComposerPresenter
@@ -66,7 +67,9 @@ class DefaultVoiceMessageComposerPresenter(
     mediaSenderFactory: MediaSenderFactory,
     private val player: VoiceMessageComposerPlayer,
     private val messageComposerContext: MessageComposerContext,
-    permissionsPresenterFactory: PermissionsPresenter.Factory
+    permissionsPresenterFactory: PermissionsPresenter.Factory,
+    // PSST (LORA-CORE): LoRa carries only text; no voice messages in LoRa-only rooms
+    private val psstLoRaRoomExtension: PsstLoRaRoomExtension = PsstLoRaRoomExtension.None,
 ) : VoiceMessageComposerPresenter {
     @ContributesBinding(RoomScope::class)
     @AssistedFactory
@@ -89,6 +92,7 @@ class DefaultVoiceMessageComposerPresenter(
         // event sink of an earlier composition — read the recording to send from a State that is always current.
         val latestRecorderState by rememberUpdatedState(recorderState)
         val playerState by player.state.collectAsState(initial = VoiceMessageComposerPlayer.State.Initial)
+        val psstLoRaIsOnly by psstLoRaRoomExtension.isLoRaOnly.collectAsState(initial = false) // PSST (LORA-CORE)
         val keepScreenOn by remember { derivedStateOf { rawRecorderState is VoiceRecorderState.Recording } }
         val permissionState by rememberUpdatedState(permissionsPresenter.present())
         var isSending by remember { mutableStateOf(false) }
@@ -128,6 +132,7 @@ class DefaultVoiceMessageComposerPresenter(
                 VoiceMessageRecorderEvent.Start -> {
                     Timber.v("Voice message record button pressed")
                     when {
+                        psstLoRaIsOnly -> Unit // PSST (LORA-CORE)
                         permissionState.permissionGranted -> {
                             localCoroutineScope.startRecording()
                         }
@@ -193,6 +198,7 @@ class DefaultVoiceMessageComposerPresenter(
                 is VoiceMessageComposerEvent.RecorderEvent -> handleVoiceMessageRecorderEvent(event.recorderEvent)
                 is VoiceMessageComposerEvent.PlayerEvent -> handleVoiceMessagePlayerEvent(event.playerEvent)
                 is VoiceMessageComposerEvent.SendVoiceMessage -> {
+                    if (psstLoRaIsOnly) return // PSST (LORA-CORE)
                     // Capture reply info eagerly before any coroutine dispatch, since CloseSpecialMode
                     // may reset composerMode before the coroutine runs.
                     val inReplyToEventId = (messageComposerContext.composerMode as? MessageComposerMode.Reply)?.eventId

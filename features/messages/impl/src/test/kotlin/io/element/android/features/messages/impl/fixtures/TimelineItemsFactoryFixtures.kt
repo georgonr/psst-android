@@ -54,7 +54,7 @@ internal fun TestScope.aTimelineItemsFactoryCreator(): TimelineItemsFactory.Crea
 internal fun aTimelineItemContentFactory(
     timelineEventFormatter: TimelineEventFormatter = aTimelineEventFormatter(),
     matrixClient: FakeMatrixClient = FakeMatrixClient(),
-    psstLoRaService: io.element.android.features.lora.api.PsstLoRaService = io.element.android.features.lora.test.FakePsstLoRaService(),
+    psstLoRaRoomExtension: io.element.android.features.lora.api.PsstLoRaRoomExtension = io.element.android.features.lora.test.FakePsstLoRaRoomExtension(),
 ): TimelineItemContentFactory = TimelineItemContentFactory(
     messageFactory = TimelineItemContentMessageFactory(
         fileSizeFormatter = FakeFileSizeFormatter(),
@@ -80,7 +80,7 @@ internal fun aTimelineItemContentFactory(
     sessionId = matrixClient.sessionId,
     dateFormatter = FakeDateFormatter(),
     stringProvider = FakeStringProvider(),
-    psstLoRaService = psstLoRaService,
+    psstLoRaRoomExtension = psstLoRaRoomExtension,
 )
 
 internal fun TestScope.aTimelineItemsFactory(

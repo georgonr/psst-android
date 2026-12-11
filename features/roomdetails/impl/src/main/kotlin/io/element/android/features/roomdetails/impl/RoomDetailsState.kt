@@ -56,8 +56,6 @@ data class RoomDetailsState(
     // PSST (D95, D96)
     val psstSettings: io.element.android.features.roomdetails.impl.psst.settings.PsstRoomSettingsState =
         io.element.android.features.roomdetails.impl.psst.settings.aPsstRoomSettingsState(canChange = false),
-    // PSST (D99): "Link with LoRa" (DM only)
-    val psstLoRa: io.element.android.features.roomdetails.impl.psst.lora.PsstLoRaLinkState? = null,
     val eventSink: (RoomDetailsEvent) -> Unit
 ) {
     val roomBadges = buildList {

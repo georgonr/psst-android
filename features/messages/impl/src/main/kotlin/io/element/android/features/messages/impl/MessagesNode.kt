@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,9 @@ import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.features.knockrequests.api.banner.KnockRequestsBannerRenderer
+import io.element.android.features.lora.api.LocalPsstLoRaLinked
+import io.element.android.features.lora.api.LocalPsstLoRaRoomExtension
+import io.element.android.features.lora.api.PsstLoRaRoomExtension
 import io.element.android.features.messages.impl.actionlist.ActionListPresenter
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemActionPostProcessor
 import io.element.android.features.messages.impl.attachments.Attachment
@@ -115,6 +119,8 @@ class MessagesNode(
     private val psstMessagesExtension: PsstMessagesExtension,
     // PSST (R-2701, F): the walkie-talkie bar (features/psstptt)
     private val psstPttRoomExtension: PsstPttRoomExtension,
+    // PSST (LORA-CORE): LoRa messages, composer bar and labels (features/lora)
+    private val psstLoRaRoomExtension: PsstLoRaRoomExtension,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -282,10 +288,14 @@ class MessagesNode(
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
         val canUseOverlay = !isTalkbackActive() && !hasExternalKeyboard()
+        // PSST (LORA-CORE): rooms linked to LoRa label Matrix messages as internet ones
+        val psstLoRaLinked by psstLoRaRoomExtension.hasLink.collectAsState(initial = false)
         CompositionLocalProvider(
             LocalTimelineItemPresenterFactories provides timelineItemPresenterFactories,
             LocalEventContentValidationState provides eventContentValidationCache,
             LocalPsstPttRoomExtension provides psstPttRoomExtension,
+            LocalPsstLoRaRoomExtension provides psstLoRaRoomExtension,
+            LocalPsstLoRaLinked provides psstLoRaLinked,
         ) {
             val state = presenter.present()
 

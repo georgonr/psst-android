@@ -77,5 +77,4 @@ dependencies {
     testImplementation(projects.features.reportroom.test)
     testImplementation(projects.features.verifysession.test)
     testImplementation(projects.services.analytics.test)
-    testImplementation(projects.features.lora.test)
 }

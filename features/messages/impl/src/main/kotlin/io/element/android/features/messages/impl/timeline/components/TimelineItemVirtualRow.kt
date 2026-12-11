@@ -11,6 +11,8 @@ package io.element.android.features.messages.impl.timeline.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import io.element.android.features.lora.api.LocalPsstLoRaRoomExtension
+import io.element.android.features.messages.impl.timeline.model.virtual.TimelineItemPsstLoRaModel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -63,6 +65,10 @@ fun TimelineItemVirtualRow(
             // Empty model trick to avoid timeline jumping during forward pagination.
             is TimelineItemLastForwardIndicatorModel -> {
                 Spacer(modifier = Modifier)
+            }
+            // PSST (LORA-CORE): a LoRa message of this room
+            is TimelineItemPsstLoRaModel -> {
+                LocalPsstLoRaRoomExtension.current.TimelineMessage(virtual.model.message, Modifier)
             }
             is TimelineItemTypingNotificationModel -> {
                 TypingNotificationView(

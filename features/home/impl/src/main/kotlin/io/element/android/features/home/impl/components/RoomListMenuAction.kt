@@ -12,6 +12,6 @@ enum class RoomListMenuAction {
     InviteFriends,
     ReportBug,
 
-    // PSST (D99): the LoRa (Meshtastic) section
+    // PSST (D99, LORA-CORE): the LoRa (psstCore) section
     LoRa,
 }

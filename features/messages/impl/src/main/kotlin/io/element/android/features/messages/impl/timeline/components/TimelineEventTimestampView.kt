@@ -27,6 +27,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.lora.api.LocalPsstLoRaLinked
+import io.element.android.features.lora.api.LocalPsstLoRaRoomExtension
 import io.element.android.features.messages.impl.timeline.TimelineEvent
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.messages.impl.timeline.model.event.isEdited
@@ -107,6 +109,11 @@ fun TimelineEventTimestampView(
                 style = ElementTheme.typography.fontBodyXsRegular,
                 color = tint,
             )
+            Spacer(modifier = Modifier.width(4.dp))
+        }
+        // PSST (LORA-CORE): in rooms with a LoRa link, Matrix messages say they came over the internet
+        if (LocalPsstLoRaLinked.current) {
+            LocalPsstLoRaRoomExtension.current.InternetLabel(Modifier)
             Spacer(modifier = Modifier.width(4.dp))
         }
         Text(

@@ -61,6 +61,7 @@ import io.element.android.features.location.api.LocalMapTilerConfig
 import io.element.android.features.location.api.LocationService
 import io.element.android.features.location.api.live.ActiveLiveLocationShareManager
 import io.element.android.features.lora.api.LoRaEntryPoint
+import io.element.android.features.lora.api.PsstLoRaService
 import io.element.android.features.psstptt.api.LocalPsstWalkieUi
 import io.element.android.features.psstptt.api.PsstPttService
 import io.element.android.features.psstptt.api.PsstWalkieEntryPoint
@@ -168,6 +169,8 @@ class LoggedInFlowNode(
     private val psstWalkieUi: PsstWalkieUi,
     // PSST (A-PUSH): connect from the walkie-talkie call notification
     private val psstPttService: PsstPttService,
+    // PSST (LORA-CORE): the session's LoRa (psstCore) service: radio, cards, channels, notices
+    private val psstLoRaService: PsstLoRaService,
     private val activeLiveLocationShareManager: ActiveLiveLocationShareManager,
     private val locationService: LocationService,
     private val loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
@@ -222,6 +225,8 @@ class LoggedInFlowNode(
                 analyticsRoomListStateWatcher.start()
                 appNavigationStateService.onNavigateToSession(id, matrixClient.sessionId)
                 loggedInFlowProcessor.observeEvents(sessionCoroutineScope)
+                // PSST (LORA-CORE): reconnects a remembered radio, takes in LoRa messages, sends pending cards
+                psstLoRaService.start()
                 mediaPreviewConfigMigration()
                 sessionCoroutineScope.launch {
                     // Wait for the network to be connected before pre-fetching the max file upload size
@@ -317,7 +322,7 @@ class LoggedInFlowNode(
         @Parcelize
         data object RoomDirectory : NavTarget
 
-        // PSST (D99): LoRa (Meshtastic), top level like the room directory
+        // PSST (D99, LORA-CORE): LoRa (psstCore), top level like the room directory
         @Parcelize
         data object LoRa : NavTarget
 
@@ -754,6 +759,8 @@ class LoggedInFlowNode(
                             if (ftueState is FtueState.Complete) {
                                 PermanentChild(permanentNavModel = permanentNavModel, navTarget = NavTarget.LoggedInPermanent)
                             }
+                            // PSST (LORA-CORE): one-time notice after the switch from the earlier LoRa design
+                            psstLoRaService.MigrationNotice()
                         }
                     }
                 }

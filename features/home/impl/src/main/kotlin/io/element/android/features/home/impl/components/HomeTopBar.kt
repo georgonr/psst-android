@@ -201,7 +201,7 @@ private fun RowScope.RoomListMenuItems(
     canReportBug: Boolean,
     spaceFiltersState: SpaceFiltersState,
 ) {
-    // PSST (D99): LoRa (Meshtastic) — opens on the top-level back stack, so home hierarchy changes never close it
+    // PSST (D99, LORA-CORE): LoRa (psstCore) — opens on the top-level back stack, so home hierarchy changes never close it
     IconButton(
         onClick = { onMenuActionClick(RoomListMenuAction.LoRa) },
     ) {
