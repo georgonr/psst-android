@@ -96,6 +96,13 @@ class DefaultPushService(
         }
         Timber.d("Ensure pusher is registered")
         val currentPushProvider = getCurrentPushProvider(matrixClient.sessionId)
+            // PSST (A-PUSH): a provider with no distributor on this device (Firebase without Google Play services, e.g.
+            // GrapheneOS) is chosen again: the first available one, i.e. psst push.
+            ?.takeIf { provider ->
+                provider.getDistributors().isNotEmpty().also { available ->
+                    if (!available) Timber.w("Current push provider ${provider.name} is not available on this device, choosing again")
+                }
+            }
         val result = if (currentPushProvider == null) {
             Timber.d("Register with the first available push provider with at least one distributor")
             val pushProvider = getAvailablePushProviders()

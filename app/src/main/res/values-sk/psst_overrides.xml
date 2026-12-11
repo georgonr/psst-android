@@ -8,4 +8,7 @@
     <string name="screen_notification_settings_sound_element_fade">psst (stíšený)</string>
     <string name="screen_advanced_settings_element_call_base_url">Vlastná základná URL adresa hovorov</string>
     <string name="screen_advanced_settings_element_call_base_url_description">Nastaviť vlastnú základnú URL adresu pre hovory.</string>
+    <!-- PSST (A-PUSH): Nastavenia → Upozornenia → doručovanie upozornení (Google (FCM) / psst push) -->
+    <string name="screen_advanced_settings_push_provider_android">Doručovanie upozornení</string>
+    <string name="screen_advanced_settings_choose_distributor_dialog_title_android">Ako doručovať upozornenia</string>
 </resources>

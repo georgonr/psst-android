@@ -17,4 +17,7 @@
     <string name="screen_notification_settings_sound_element_fade">psst (soft)</string>
     <string name="screen_advanced_settings_element_call_base_url">Custom call base URL</string>
     <string name="screen_advanced_settings_element_call_base_url_description">Set a custom base URL for calls.</string>
+    <!-- PSST (A-PUSH): Settings → Notifications → notification delivery (Google (FCM) / psst push) -->
+    <string name="screen_advanced_settings_push_provider_android">Notification delivery</string>
+    <string name="screen_advanced_settings_choose_distributor_dialog_title_android">How to deliver notifications</string>
 </resources>

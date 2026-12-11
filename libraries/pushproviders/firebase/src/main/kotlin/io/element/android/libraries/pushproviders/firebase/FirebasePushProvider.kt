@@ -89,6 +89,7 @@ class FirebasePushProvider(
     }
 
     companion object {
-        private val firebaseDistributor = Distributor("Firebase", "Firebase")
+        // PSST (A-PUSH): shown as "Google (FCM)" in the notification delivery chooser; the value stays "Firebase".
+        private val firebaseDistributor = Distributor("Firebase", "Google (FCM)")
     }
 }

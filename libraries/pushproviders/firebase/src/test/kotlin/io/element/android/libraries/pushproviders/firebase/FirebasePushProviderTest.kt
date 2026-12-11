@@ -36,7 +36,7 @@ class FirebasePushProviderTest {
             isPlayServiceAvailable = FakeIsPlayServiceAvailable(isAvailable = true)
         )
         val result = firebasePushProvider.getDistributors()
-        assertThat(result).containsExactly(Distributor("Firebase", "Firebase"))
+        assertThat(result).containsExactly(Distributor("Firebase", "Google (FCM)"))
     }
 
     @Test
@@ -52,7 +52,7 @@ class FirebasePushProviderTest {
     fun `getCurrentDistributor always returns the unique distributor`() = runTest {
         val firebasePushProvider = createFirebasePushProvider()
         val result = firebasePushProvider.getCurrentDistributor(A_SESSION_ID)
-        assertThat(result).isEqualTo(Distributor("Firebase", "Firebase"))
+        assertThat(result).isEqualTo(Distributor("Firebase", "Google (FCM)"))
     }
 
     @Test
