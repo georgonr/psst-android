@@ -32,12 +32,17 @@ import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.preferences.api.store.AppPreferencesStore
 import io.element.android.libraries.preferences.api.store.NotificationSound
+import io.element.android.libraries.preferences.api.store.NotificationSoundChannelConfig
 import io.element.android.libraries.push.api.notifications.NotificationSoundUpdater
 import io.element.android.libraries.push.impl.R
 import io.element.android.services.toolbox.api.strings.StringProvider
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 /* ==========================================================================================
@@ -47,6 +52,12 @@ internal const val SILENT_NOTIFICATION_CHANNEL_ID = "DEFAULT_SILENT_NOTIFICATION
 // PSST: new id → Android forgets remembered channel settings; the channel is recreated with IMPORTANCE_HIGH (pop-up),
 // the "Messages" name (D53, D61). Older ids are deleted below.
 internal const val NOISY_NOTIFICATION_CHANNEL_ID_BASE = "PSST_MESSAGES_V4"
+// PSST (A-PUSH, D157): bounded wait for the sound settings + the last known channel versions
+private const val CONFIG_READ_TIMEOUT_MS = 2_000L
+private const val LAST_VERSIONS_PREFS = "psst_notification_channels"
+private const val KEY_MESSAGE_VERSION = "message_sound_version"
+private const val KEY_CALL_VERSION = "call_ringtone_version"
+
 private val LEGACY_NOISY_NOTIFICATION_CHANNEL_ID_BASES = listOf(
     "DEFAULT_NOISY_NOTIFICATION_CHANNEL_ID_V2",
     "PSST_NOISY_NOTIFICATION_CHANNEL_ID_V3",
@@ -111,6 +122,9 @@ class DefaultNotificationChannels(
     // Serializes concurrent recreate* calls; readers stay lock-free via @Volatile on the id fields.
     private val recreateLock = Any()
 
+    // PSST (A-PUSH, D157): channels created after the preferences store became readable
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     init {
         io.element.android.libraries.push.impl.psst.PsstNotifLog.appContext = context.applicationContext
         createNotificationChannels()
@@ -123,24 +137,49 @@ class DefaultNotificationChannels(
         if (!supportNotificationChannels()) {
             return
         }
-
-        val accentColor = NotificationConfig.NOTIFICATION_ACCENT_COLOR
-
         // Single-snapshot read; keep this path minimal — extra ContentResolver lookups here would
         // risk a cold-start ANR.
-        val config = runBlocking {
-            val initial = appPreferencesStore.getNotificationSoundChannelConfig()
-            // Pre-dialog builds mapped the noisy `SystemDefault` to our bundled message.mp3.
-            // Now `SystemDefault` means Android's system tone, so untouched legacy state would
-            // silently flip sound. Promote it to `ElementDefault` once, gated on version==0 so the
-            // migration is idempotent.
-            if (initial.messageSoundVersion == 0 && initial.messageSound == NotificationSound.SystemDefault) {
-                appPreferencesStore.setMessageSoundAndIncrementVersion(NotificationSound.ElementDefault, title = null)
-                appPreferencesStore.getNotificationSoundChannelConfig()
-            } else {
-                initial
-            }
+        // PSST (A-PUSH, D157): never wait for the preferences store without a limit. A DataStore edit started from a
+        // main-thread coroutine runs its transform on the main thread, so a blocking read here (main thread) waits for a
+        // write that waits for us — the app froze right after login (Pixel 8, b65 and b66). After the limit the channels
+        // keep their last known ids and are created with the stored config in the background as soon as it is readable.
+        val config = runBlocking(Dispatchers.IO) {
+            withTimeoutOrNull(CONFIG_READ_TIMEOUT_MS) { readSoundChannelConfig() }
         }
+        if (config == null) {
+            Timber.w("PSST: notification sound settings not readable in time — channels follow in the background")
+            val prefs = context.getSharedPreferences(LAST_VERSIONS_PREFS, Context.MODE_PRIVATE)
+            currentNoisyChannelId = noisyNotificationChannelId(prefs.getInt(KEY_MESSAGE_VERSION, 1))
+            currentRingingCallChannelId = ringingCallNotificationChannelId(prefs.getInt(KEY_CALL_VERSION, 0))
+            backgroundScope.launch {
+                runCatchingExceptions { applyNotificationChannels(readSoundChannelConfig()) }
+                    .onFailure { Timber.e(it, "PSST: notification channels not created") }
+            }
+            return
+        }
+        applyNotificationChannels(config)
+    }
+
+    private suspend fun readSoundChannelConfig(): NotificationSoundChannelConfig {
+        val initial = appPreferencesStore.getNotificationSoundChannelConfig()
+        // Pre-dialog builds mapped the noisy `SystemDefault` to our bundled message.mp3.
+        // Now `SystemDefault` means Android's system tone, so untouched legacy state would
+        // silently flip sound. Promote it to `ElementDefault` once, gated on version==0 so the
+        // migration is idempotent.
+        return if (initial.messageSoundVersion == 0 && initial.messageSound == NotificationSound.SystemDefault) {
+            appPreferencesStore.setMessageSoundAndIncrementVersion(NotificationSound.ElementDefault, title = null)
+            appPreferencesStore.getNotificationSoundChannelConfig()
+        } else {
+            initial
+        }
+    }
+
+    private fun applyNotificationChannels(config: NotificationSoundChannelConfig) {
+        val accentColor = NotificationConfig.NOTIFICATION_ACCENT_COLOR
+        context.getSharedPreferences(LAST_VERSIONS_PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_MESSAGE_VERSION, config.messageSoundVersion)
+            .putInt(KEY_CALL_VERSION, config.callRingtoneVersion)
+            .apply()
 
         currentNoisyChannelId = noisyNotificationChannelId(config.messageSoundVersion)
         currentRingingCallChannelId = ringingCallNotificationChannelId(config.callRingtoneVersion)
